@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Security
+
+- `where_raw()` / `whereRaw()` now pass array values (used with `IN` / `NOT IN`) through `$wpdb->prepare()`. Before, each value was only run through `esc_sql()` and left unquoted, which allowed SQL injection ([#1039](https://github.com/alleyinteractive/mantle-framework/pull/1039)).
+
 ### Fixed
 
 - `Collection::where()` accepts a non-string operator, as in Laravel, instead of throwing a `TypeError` ([#1018](https://github.com/alleyinteractive/mantle-framework/pull/1018)).
