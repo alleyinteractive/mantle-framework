@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `where_raw()` / `whereRaw()` now pass array values (used with `IN` / `NOT IN`) through `$wpdb->prepare()`. Before, each value was only run through `esc_sql()` and left unquoted, which allowed SQL injection ([#1039](https://github.com/alleyinteractive/mantle-framework/pull/1039)).
 
+### PHP 8.6
+
+Completes PHP 8.6 support, which started in 1.23.0 with the move off `spl_object_hash()` ([#1014](https://github.com/alleyinteractive/mantle-framework/pull/1014)). Tracked in [#1012](https://github.com/alleyinteractive/mantle-framework/issues/1012).
+
+- Mantle now installs on PHP 8.6 without `--ignore-platform-req`. Its Laminas Validator dependencies (through `alleyinteractive/wp-type-extensions` 5.1 and `alleyinteractive/wp-match-blocks` 5.0) now support PHP 8.6.
+- Testing: `mantle-framework/testing-dependencies` now requires `alleyinteractive/wp-match-blocks`, which the block assertions (`assertStringHasBlock()`, `assertPostHasBlock()`, and others) call but no package declared. It allows `^4.0 || ^5.0`: PHP 8.3 resolves 4.x, and PHP 8.4+ resolves 5.0 ([#1036](https://github.com/alleyinteractive/mantle-framework/pull/1036)).
+
 ### Fixed
 
 - `Collection::where()` accepts a non-string operator, as in Laravel, instead of throwing a `TypeError` ([#1018](https://github.com/alleyinteractive/mantle-framework/pull/1018)).
