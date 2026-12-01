@@ -195,11 +195,24 @@ trait Query_Bindings {
 
 		// Handle an array of values, commonly used with IN/NOT IN.
 		if ( is_array( $value ) ) {
-			$value = collect( $value )
-				->map( 'esc_sql' )
+			$value = array_values( $value );
+
+			if ( empty( $value ) ) {
+				return " {$boolean} {$table}.{$column} {$operator} ()";
+			}
+
+			$placeholders = collect( $value )
+				->map( fn ( mixed $item ): string => match ( true ) {
+					is_int( $item )   => '%d',
+					is_float( $item ) => '%f',
+					default           => '%s',
+				} )
 				->implode( ', ' );
 
-			return " {$boolean} {$table}.{$column} {$operator} ({$value})";
+			return $wpdb->prepare(
+				" {$boolean} {$table}.{$column} {$operator} ({$placeholders})", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				...$value,
+			);
 		}
 
 		return $wpdb->prepare(
