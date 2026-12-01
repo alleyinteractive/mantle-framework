@@ -21,6 +21,7 @@ Completes PHP 8.6 support, which started in 1.23.0 with the move off `spl_object
 ### Fixed
 
 - `Collection::where()` accepts a non-string operator, as in Laravel, instead of throwing a `TypeError` ([#1018](https://github.com/alleyinteractive/mantle-framework/pull/1018)).
+- `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 - Remove redundant return tags and document that `preg_replace_array()` can return `null` on a regex error. Native signatures are unchanged.
 
 ### Added
