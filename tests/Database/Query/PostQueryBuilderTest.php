@@ -574,6 +574,28 @@ class PostQueryBuilderTest extends FrameworkTestCase {
 		);
 	}
 
+	public function test_where_in_raw_escapes_array_values(): void {
+		$post_id = static::factory()->post->create();
+		static::factory()->post->create_many( 3 );
+
+		$results = Builder::create( Testable_Post::class )
+			->whereRaw( 'ID', 'IN', [ $post_id, '0) OR 1=1 -- ' ] )
+			->get();
+
+		$this->assertSame( [ $post_id ], $results->pluck( 'id' )->all() );
+	}
+
+	public function test_where_in_raw_with_strings(): void {
+		$post_id = static::factory()->post->create( [ 'post_title' => "It's a title" ] );
+		static::factory()->post->create( [ 'post_title' => 'Another title' ] );
+
+		$results = Builder::create( Testable_Post::class )
+			->whereRaw( 'post_title', 'IN', [ "It's a title", 'Missing title' ] )
+			->get();
+
+		$this->assertSame( [ $post_id ], $results->pluck( 'id' )->all() );
+	}
+
 	public function test_where_raw_or(): void {
 		$post_id = static::get_random_post_id();
 
