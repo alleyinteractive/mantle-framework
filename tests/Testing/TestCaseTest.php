@@ -17,7 +17,7 @@ if ( FrameworkTestCase::phpunit_version_compare( '11.0.0', '<' ) ) {
 		}
 
 		public function test_placeholder(): void {
-			$this->assertTrue( true );
+			$this->expectNotToPerformAssertions();
 		}
 	}
 } else {
@@ -60,7 +60,7 @@ if ( FrameworkTestCase::phpunit_version_compare( '11.0.0', '<' ) ) {
 		public function test_cleanup_globals_between_runs_first_run(): void {
 			$GLOBALS['page'] = 2;
 
-			$this->assertEquals( 2, $GLOBALS['page'] );
+			$this->assertSame( 2, $GLOBALS['page'] );
 
 			putenv( 'WP_ENVIRONMENT_TYPE=testing' );
 		}
@@ -70,14 +70,38 @@ if ( FrameworkTestCase::phpunit_version_compare( '11.0.0', '<' ) ) {
 			$this->assertEmpty( getenv( 'WP_ENVIRONMENT_TYPE' ) );
 		}
 
+		public function test_multisite_skip_messages(): void {
+			$message = 'Custom skip reason.';
+			$helper  = is_multisite() ? 'skipWithMultisite' : 'skipWithoutMultisite';
+			$default = is_multisite() ? 'Test does not run on Multisite' : 'Test only runs on Multisite';
+
+			// The opposite helper must not skip the test.
+			if ( is_multisite() ) {
+				$this->skipWithoutMultisite( $message );
+			} else {
+				$this->skipWithMultisite( $message );
+			}
+
+			foreach ( [ [], [ $message ] ] as $arguments ) {
+				try {
+					$this->{$helper}( ...$arguments );
+					$this->fail( 'Expected the test to be skipped.' );
+				} catch ( \PHPUnit\Framework\SkippedTest $exception ) {
+					$this->assertSame( $arguments[0] ?? $default, $exception->getMessage() );
+				}
+			}
+		}
+
 		public function test_switch_to_site_restored(): void {
 			$this->skipWithoutMultisite();
 
 			$blog_id = static::factory()->blog->create();
 
+			$this->assertIsInt( $blog_id );
+
 			switch_to_blog( $blog_id );
 
-			$this->assertEquals( $blog_id, get_current_blog_id() );
+			$this->assertSame( $blog_id, get_current_blog_id() );
 		}
 
 		public function test_user_reset_after_test(): void {
@@ -88,7 +112,9 @@ if ( FrameworkTestCase::phpunit_version_compare( '11.0.0', '<' ) ) {
 
 		public function test_query_reset_after_test(): void {
 			$post = static::factory()->post->create_and_get();
-			$this->get( $post )->assertQueryTrue( 'is_single', 'is_singular' );
+			$this->get( $post )
+				->assertOk()
+				->assertQueryTrue( 'is_single', 'is_singular' );
 
 			$this->assertNotEmpty( $GLOBALS['wp_query']->get_queried_object() );
 			$this->assertNotEmpty( $GLOBALS['wp_query']->query );
@@ -107,7 +133,7 @@ if ( FrameworkTestCase::phpunit_version_compare( '11.0.0', '<' ) ) {
 		#[After( -10 )]
 		public function assertions_on_teardown(): void {
 			if ( is_multisite() ) {
-				$this->assertEquals( 1, get_current_blog_id() );
+				$this->assertSame( 1, get_current_blog_id() );
 			}
 
 			$this->assertGuest();

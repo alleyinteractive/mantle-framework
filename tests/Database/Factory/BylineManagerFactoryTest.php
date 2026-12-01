@@ -8,6 +8,8 @@ use Mantle\Testing\FrameworkTestCase;
 use PHPUnit\Framework\Attributes\Group;
 use WP_Post;
 
+use function Mantle\Support\Helpers\with;
+
 /**
  * @group factory
  */
@@ -24,7 +26,7 @@ class BylineManagerFactoryTest extends FrameworkTestCase {
 	public function test_create_profile(): void {
 		$profile = static::factory()->byline_manager_profile->create_and_get();
 
-		$this->assertInstanceOf( Profile::class, $profile );
+		$this->assertInstanceOf( Profile::class, with( $profile ) );
 		$this->assertNotEmpty( $profile->post->post_title );
 		$this->assertNotEmpty( get_post_meta( $profile->post->ID, 'first_name', true ) );
 		$this->assertNotEmpty( get_post_meta( $profile->post->ID, 'last_name', true ) );
@@ -35,7 +37,7 @@ class BylineManagerFactoryTest extends FrameworkTestCase {
 			'display_name' => 'John Doe',
 		] );
 
-		$this->assertInstanceOf( Profile::class, $author );
+		$this->assertInstanceOf( Profile::class, with( $author ) );
 		$this->assertSame( 'John Doe', $author->post->post_title );
 	}
 
@@ -43,10 +45,9 @@ class BylineManagerFactoryTest extends FrameworkTestCase {
 		$user   = static::factory()->user->create_and_get();
 		$author = static::factory()->byline_manager_profile->with_linked_user( $user->ID )->create_and_get();
 
-		$this->assertInstanceOf( Profile::class, $author );
-
-		$this->assertEquals( $user->user_login, $author->post->post_name );
-		$this->assertEquals( $user->ID, get_post_meta( $author->post->ID, 'user_id', true ) );
+		$this->assertInstanceOf( Profile::class, with( $author ) );
+		$this->assertSame( $user->user_login, $author->post->post_name );
+		$this->assertSame( (string) $user->ID, get_post_meta( $author->post->ID, 'user_id', true ) );
 	}
 
 	public function test_create_post_with_guest_author(): void {
@@ -54,12 +55,11 @@ class BylineManagerFactoryTest extends FrameworkTestCase {
 		$author_2 = static::factory()->byline_manager_profile->create_and_get();
 		$post     = static::factory()->post->with_byline_manager_authors( $author->post->ID, $author_2 )->create_and_get();
 
-		$this->assertInstanceOf( WP_Post::class, $post );
-
+		$this->assertInstanceOf( WP_Post::class, with( $post ) );
 		$byline_entries = Utils::get_byline_entries_for_post( $post );
 
 		$this->assertCount( 2, $byline_entries );
-		$this->assertEquals(
+		$this->assertSame(
 			collect( [ $author, $author_2 ] )->pluck( 'post.post_title' )->all(),
 			collect( $byline_entries )->pluck( 'post.post_title' )->all(),
 		);
@@ -70,12 +70,11 @@ class BylineManagerFactoryTest extends FrameworkTestCase {
 		$user     = static::factory()->user->create_and_get();
 		$post     = static::factory()->post->with_byline_manager_authors( $author, $user )->create_and_get();
 
-		$this->assertInstanceOf( WP_Post::class, $post );
-
+		$this->assertInstanceOf( WP_Post::class, with( $post ) );
 		$byline_entries = Utils::get_byline_entries_for_post( $post );
 
 		$this->assertCount( 2, $byline_entries );
-		$this->assertEquals(
+		$this->assertSame(
 			[ $author->post->post_title, $user->display_name ],
 			collect( $byline_entries )->pluck( 'post.post_title' )->all(),
 		);
@@ -85,15 +84,14 @@ class BylineManagerFactoryTest extends FrameworkTestCase {
 		$author   = static::factory()->byline_manager_profile->create_and_get();
 		$post     = static::factory()->post->with_byline_manager_authors( $author, 'John Doe' )->create_and_get();
 
-		$this->assertInstanceOf( WP_Post::class, $post );
-
+		$this->assertInstanceOf( WP_Post::class, with( $post ) );
 		$byline_entries = Utils::get_byline_entries_for_post( $post );
 
 		$this->assertCount( 2, $byline_entries );
-		$this->assertEquals(
+		$this->assertSame(
 			[ $author->post->post_title, 'John Doe' ],
 			collect( $byline_entries )->map(
-				fn ( $entry ) => $entry instanceof Profile ? $entry->post->post_title : $entry->atts['text']
+				static fn ( $entry ) => $entry instanceof Profile ? $entry->post->post_title : $entry->atts['text']
 			)->all(),
 		);
 	}
@@ -104,13 +102,11 @@ class BylineManagerFactoryTest extends FrameworkTestCase {
 			'display_name' => 'John Doe',
 		], $author )->create_and_get();
 
-		$this->assertInstanceOf( WP_Post::class, $post );
-
+		$this->assertInstanceOf( WP_Post::class, with( $post ) );
 		$byline_entries = Utils::get_byline_entries_for_post( $post );
 
-
 		$this->assertCount( 2, $byline_entries );
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'John Doe', 'Jane Smith' ],
 			collect( $byline_entries )->pluck( 'post.post_title' )->all(),
 		);

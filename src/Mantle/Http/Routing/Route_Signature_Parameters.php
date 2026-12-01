@@ -24,8 +24,8 @@ class Route_Signature_Parameters {
 	/**
 	 * Extract the route action's signature parameters.
 	 *
-	 * @param  array<mixed> $action Route action.
-	 * @param  string|null  $sub_class Route subclass to compare against.
+	 * @param array<mixed> $action Route action.
+	 * @param string|null  $sub_class Route subclass to compare against.
 	 * @return array<mixed>
 	 *
 	 * @throws HttpException Thrown on missing callback.
@@ -46,14 +46,14 @@ class Route_Signature_Parameters {
 
 		return is_null( $sub_class ) ? $parameters : array_filter(
 			$parameters,
-			fn ( \ReflectionParameter $p ) => Reflector::is_parameter_subclass_of( $p, $sub_class ),
+			static fn ( \ReflectionParameter $p ) => Reflector::is_parameter_subclass_of( $p, $sub_class ),
 		);
 	}
 
 	/**
 	 * Get the parameters for the given class / method by string.
 	 *
-	 * @param  string $uses Route callback.
+	 * @param string $uses Route callback.
 	 * @return array<\ReflectionParameter>
 	 */
 	protected static function from_class_method_string( string $uses ): array {

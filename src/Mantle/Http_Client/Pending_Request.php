@@ -161,6 +161,7 @@ class Pending_Request {
 	 * Set or get the URL for the request.
 	 *
 	 * @param string|null $url URL for the request, optional.
+	 * @phpstan-return ($url is null ? string|null : static)
 	 */
 	public function url( string|null $url = null ): static|string|null {
 		if ( is_null( $url ) ) {
@@ -200,6 +201,7 @@ class Pending_Request {
 	 * Set or get the method for the request.
 	 *
 	 * @param string|Http_Method|null $method Http Method for the request, optional.
+	 * @phpstan-return ($method is null ? Http_Method : static)
 	 */
 	public function method( string|Http_Method|null $method = null ): static|Http_Method {
 		if ( is_null( $method ) ) {
@@ -234,8 +236,8 @@ class Pending_Request {
 	/**
 	 * Attach a raw body to the request.
 	 *
-	 * @param  string $content Content to attach.
-	 * @param  string $content_type Content mime type.
+	 * @param string $content Content to attach.
+	 * @param string $content_type Content mime type.
 	 */
 	public function with_body( string $content, string $content_type ): static {
 		$this->body_format( 'body' );
@@ -311,7 +313,7 @@ class Pending_Request {
 	/**
 	 * Indicate the type of content that should be returned by the server.
 	 *
-	 * @param  string $content_type Content type.
+	 * @param string $content_type Content type.
 	 */
 	public function accept( $content_type ): static {
 		return $this->with_headers( [ 'Accept' => $content_type ] );
@@ -320,7 +322,7 @@ class Pending_Request {
 	/**
 	 * Add the given headers to the request.
 	 *
-	 * @param  array<string, mixed> $headers Headers to add.
+	 * @param array<string, mixed> $headers Headers to add.
 	 */
 	public function with_headers( array $headers ): static {
 		// WordPress sends a repeated header as the literal string "Array", so the last value wins.
@@ -365,7 +367,7 @@ class Pending_Request {
 	/**
 	 * Retrieve a specific header for the request.
 	 *
-	 * @param  string $key Header key.
+	 * @param string $key Header key.
 	 */
 	public function header( string $key ): mixed {
 		return $this->headers()[ $key ] ?? null;
@@ -387,8 +389,8 @@ class Pending_Request {
 	/**
 	 * Specify an authorization token for the request.
 	 *
-	 * @param  string $token
-	 * @param  string $type
+	 * @param string $token
+	 * @param string $type
 	 */
 	public function with_token( string $token, string $type = 'Bearer' ): static {
 		return $this->with_header( 'Authorization', trim( "{$type} {$token}" ) );
@@ -397,7 +399,7 @@ class Pending_Request {
 	/**
 	 * Specify the user agent for the request.
 	 *
-	 * @param  string $user_agent User agent to set.
+	 * @param string $user_agent User agent to set.
 	 */
 	public function with_user_agent( string $user_agent ): static {
 		$this->options['user-agent'] = $user_agent;
@@ -415,7 +417,7 @@ class Pending_Request {
 	/**
 	 * Specify the cookies that should be included with the request.
 	 *
-	 * @param  \WP_Http_Cookie[] $cookies Cookies to pass.
+	 * @param \WP_Http_Cookie[] $cookies Cookies to pass.
 	 */
 	public function with_cookies( array $cookies ): static {
 		$this->options['cookies'] = array_merge_recursive(
@@ -464,7 +466,7 @@ class Pending_Request {
 	/**
 	 * Specify the timeout (in seconds) for the request.
 	 *
-	 * @param  int $seconds
+	 * @param int $seconds
 	 */
 	public function timeout( int $seconds ): static {
 		$this->options['timeout'] = $seconds;
@@ -473,6 +475,9 @@ class Pending_Request {
 
 	/**
 	 * Add middleware for the request to the end of the stack.
+	 *
+	 * Middleware receives a copy of the request, so changes it makes apply to
+	 * that request only and don't carry over to later requests.
 	 *
 	 * @param callable $middleware Middleware to call.
 	 */
@@ -484,6 +489,9 @@ class Pending_Request {
 
 	/**
 	 * Prepend middleware for the request to the beginning of the stack.
+	 *
+	 * Middleware receives a copy of the request, so changes it makes apply to
+	 * that request only and don't carry over to later requests.
 	 *
 	 * @param callable $middleware Middleware to call.
 	 */
@@ -509,7 +517,7 @@ class Pending_Request {
 	 */
 	public function without_middleware( ?string $middleware = null ): static {
 		if ( $middleware ) {
-			return $this->filter_middleware( fn ( callable $item ) => ! $item instanceof $middleware );
+			return $this->filter_middleware( static fn ( callable $item ) => ! $item instanceof $middleware );
 		}
 
 		$this->middleware = [];
@@ -583,8 +591,8 @@ class Pending_Request {
 	/**
 	 * Issue a GET request to the given URL.
 	 *
-	 * @param  string|null                      $url URL to retrieve.
-	 * @param  array<string, mixed>|string|null $query Query parameters (assumed to be urlencoded).
+	 * @param string|null                      $url URL to retrieve.
+	 * @param array<string, mixed>|string|null $query Query parameters (assumed to be urlencoded).
 	 * @return Response
 	 */
 	public function get( ?string $url = null, array|string|null $query = null ): mixed {
@@ -598,8 +606,8 @@ class Pending_Request {
 	/**
 	 * Issue a HEAD request to the given URL.
 	 *
-	 * @param  string|null                      $url URL to retrieve.
-	 * @param  array<string, mixed>|string|null $query Query parameters (assumed to be urlencoded).
+	 * @param string|null                      $url URL to retrieve.
+	 * @param array<string, mixed>|string|null $query Query parameters (assumed to be urlencoded).
 	 * @return Response
 	 */
 	public function head( ?string $url = null, array|string|null $query = null ): mixed {
@@ -613,8 +621,8 @@ class Pending_Request {
 	/**
 	 * Issue a POST request to the given URL.
 	 *
-	 * @param  string|null               $url URL to post.
-	 * @param  array<string, mixed>|null $data Data to send with the request.
+	 * @param string|null               $url URL to post.
+	 * @param array<string, mixed>|null $data Data to send with the request.
 	 * @return Response
 	 */
 	public function post( ?string $url = null, ?array $data = null ): mixed {
@@ -628,8 +636,8 @@ class Pending_Request {
 	/**
 	 * Issue a PATCH request to the given URL.
 	 *
-	 * @param  string|null               $url URL to patch.
-	 * @param  array<string, mixed>|null $data Data to send with the request.
+	 * @param string|null               $url URL to patch.
+	 * @param array<string, mixed>|null $data Data to send with the request.
 	 * @return Response
 	 */
 	public function patch( ?string $url = null, ?array $data = null ): mixed {
@@ -643,8 +651,8 @@ class Pending_Request {
 	/**
 	 * Issue a PUT request to the given URL.
 	 *
-	 * @param  string|null               $url URL to put.
-	 * @param  array<string, mixed>|null $data Data to send with the request.
+	 * @param string|null               $url URL to put.
+	 * @param array<string, mixed>|null $data Data to send with the request.
 	 * @return Response
 	 */
 	public function put( ?string $url = null, ?array $data = null ): mixed {
@@ -658,8 +666,8 @@ class Pending_Request {
 	/**
 	 * Issue a DELETE request to the given URL.
 	 *
-	 * @param  string|null               $url URL to delete.
-	 * @param  array<string, mixed>|null $data Data to send with the request.
+	 * @param string|null               $url URL to delete.
+	 * @param array<string, mixed>|null $data Data to send with the request.
 	 * @return Response
 	 */
 	public function delete( ?string $url = null, ?array $data = null ): mixed {
@@ -675,40 +683,44 @@ class Pending_Request {
 	 *
 	 * @throws InvalidArgumentException If the request does not have a URL set.
 	 *
-	 * @param  string|Http_Method|null $method HTTP Method, optional.
-	 * @param  string                  $url URL for the request, optional.
-	 * @param  array<string, mixed>    $options Options for the request.
+	 * @param string|Http_Method|null $method HTTP Method, optional.
+	 * @param string                  $url URL for the request, optional.
+	 * @param array<string, mixed>    $options Options for the request.
 	 */
 	public function send( string|Http_Method|null $method = null, ?string $url = null, array $options = [] ): Response {
+		// Per-call state (URL, method, query, body) is applied to a copy so it
+		// doesn't leak into later requests made with the same client.
+		$request = clone $this;
+
 		if ( ! is_null( $url ) ) {
-			$this->set_url( $url );
-		} elseif ( empty( $this->url ) && ! empty( $this->base_url ) ) {
-			$this->set_url();
+			$request->set_url( $url );
+		} elseif ( empty( $request->url ) && ! empty( $request->base_url ) ) {
+			$request->set_url();
 		}
 
-		if ( empty( $this->url ) ) {
+		if ( empty( $request->url ) ) {
 			throw new InvalidArgumentException( 'A URL must be provided for the request.' );
 		}
 
 		if ( $method ) {
-			$this->set_method( $method );
+			$request->set_method( $method );
 		}
 
-		$this->options = array_merge( $this->options, $options );
+		$request->options = array_merge( $request->options, $options );
 
-		$this->prepare_request();
+		$request->prepare_request();
 
 		return retry(
-			$this->options['retry'],
-			function ( int $attempts ) {
+			$request->options['retry'],
+			static function ( int $attempts ) use ( $request ) {
 				$response = ( new Pipeline() )
-					->send( $this )
-					->through( $this->middleware )
+					->send( $request )
+					->through( $request->middleware )
 					->then(
-						fn () => Response::create(
+						static fn () => Response::create(
 							wp_remote_request(
-								$this->url,
-								$this->get_request_args(),
+								$request->url,
+								$request->get_request_args(),
 							),
 						),
 					);
@@ -718,8 +730,8 @@ class Pending_Request {
 				if (
 					! $response->successful()
 					&& (
-						$this->options['throw_exception']
-						|| $attempts < $this->options['retry']
+						$request->options['throw_exception']
+						|| $attempts < $request->options['retry']
 					)
 				) {
 					throw new Http_Client_Exception( $response );
@@ -727,7 +739,7 @@ class Pending_Request {
 
 				return $response;
 			},
-			$this->options['retry_delay'] ?? 0,
+			$request->options['retry_delay'] ?? 0,
 		);
 	}
 
@@ -735,7 +747,7 @@ class Pending_Request {
 	 * Create a pool request from the current pending request.
 	 *
 	 * @param callable $callback Callback to build the HTTP pool.
-	 * @phpstan-param (callable(Pool $pool): array<int|string, Response>) $callback
+	 * @phpstan-param (callable(Pool $pool): array<int|string, Pooled_Pending_Request>) $callback
 	 * @return array<int|string, Response>
 	 */
 	public function pool( callable $callback ): array {

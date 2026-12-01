@@ -9,8 +9,10 @@ class HookUsageCommandTest extends FrameworkTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		if ( ! isset( $this->app[ \Mantle\Contracts\Console\Kernel::class ] ) ) {
-			$this->app[ \Mantle\Contracts\Console\Kernel::class ] = $this->app->make(
+		$app = app();
+
+		if ( ! isset( $app[ \Mantle\Contracts\Console\Kernel::class ] ) ) {
+			$app[ \Mantle\Contracts\Console\Kernel::class ] = $app->make(
 				\Mantle\Framework\Console\Kernel::class,
 			);
 		}

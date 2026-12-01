@@ -20,8 +20,8 @@ class UrlGeneratorTest extends FrameworkTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->router = $this->app['router'];
-		$this->url    = $this->app['url'];
+		$this->router = app()['router'];
+		$this->url    = app()['url'];
 
 		$request = new Request( [], [], [], [], [], [
 			'SERVER_NAME' => wp_parse_url( home_url(), PHP_URL_HOST ),
@@ -31,7 +31,7 @@ class UrlGeneratorTest extends FrameworkTestCase {
 		$this->url->set_request( $request );
 	}
 
-	public function test_home_url_check() {
+	public function test_home_url_check(): void {
 		// Ensure that home_url() generates the correct URL for asserting against.
 		$this->assertStringEndsNotWith( '/', home_url( '/no/trailing/slash' ) );
 		$this->assertStringEndsWith( '/', home_url( '/no/trailing/slash/' ) );
@@ -39,13 +39,19 @@ class UrlGeneratorTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider urlGenerationProvider
+	 *
+	 * @param string                      $expected Expected path.
+	 * @param array<int|string, mixed>    $args Arguments for the URL generator.
 	 */
 	#[DataProvider( 'urlGenerationProvider' )]
-	public function test_basic_generation( $expected, $args ) {
-		$this->assertEquals( home_url( $expected ), $this->url->to( ...$args ) );
+	public function test_basic_generation( string $expected, array $args ): void {
+		$this->assertSame( home_url( $expected ), $this->url->to( ...$args ) );
 	}
 
-	public static function urlGenerationProvider() {
+	/**
+	 * @return array<string, array{string, array<int|string, mixed>}>
+	 */
+	public static function urlGenerationProvider(): array {
 		return [
 			'/'                              => [ '/', [ '/' ] ],
 			'/foo'                           => [ '/foo', [ '/foo' ] ],
@@ -62,29 +68,28 @@ class UrlGeneratorTest extends FrameworkTestCase {
 		];
 	}
 
-	public function test_route_generation() {
-		/** @var \Mantle\Http\Routing\Router $router */
-		$router = $this->app['router'];
+	public function test_route_generation(): void {
+		$router = $this->router;
 
-		$router->get( '/foo/bar', fn () => 'hello' )->name( 'get' );
-		$router->get( '/trailing/slash/', fn () => 'hello' )->name( 'trailing-slash' );
-		$router->post( '/baz/post', fn () => 'hello' )->name( 'post' );
-		$router->get( '/foo/bar/{biz}', fn () => 'hello' )->name( 'get-with-param' );
+		$router->get( '/foo/bar', static fn () => 'hello' )->name( 'get' );
+		$router->get( '/trailing/slash/', static fn () => 'hello' )->name( 'trailing-slash' );
+		$router->post( '/baz/post', static fn () => 'hello' )->name( 'post' );
+		$router->get( '/foo/bar/{biz}', static fn () => 'hello' )->name( 'get-with-param' );
 
 		$router->sync_routes_to_url_generator();
 
-		$this->assertEquals( '/foo/bar', $this->url->route( 'get', [], false ) );
-		$this->assertEquals( home_url( '/foo/bar' ), $this->url->route( 'get', [], true ) );
-		$this->assertEquals( '/foo/bar?query=string', $this->url->route( 'get', [ 'query' => 'string' ], false ) );
+		$this->assertSame( '/foo/bar', $this->url->route( 'get', [], false ) );
+		$this->assertSame( home_url( '/foo/bar' ), $this->url->route( 'get', [], true ) );
+		$this->assertSame( '/foo/bar?query=string', $this->url->route( 'get', [ 'query' => 'string' ], false ) );
 
 		// TODO: Reinforce trailing slash.
-		// $this->assertEquals( '/trailing/slash/', $this->url->route( 'trailing-slash', [], false ) );
-		// $this->assertEquals( home_url( '/trailing/slash/' ), $this->url->route( 'trailing-slash', [], true ) );
+		// $this->assertSame( '/trailing/slash/', $this->url->route( 'trailing-slash', [], false ) );
+		// $this->assertSame( home_url( '/trailing/slash/' ), $this->url->route( 'trailing-slash', [], true ) );
 
-		$this->assertEquals( '/baz/post', $this->url->route( 'post', [], false ) );
-		$this->assertEquals( home_url( '/baz/post' ), $this->url->route( 'post', [], true ) );
+		$this->assertSame( '/baz/post', $this->url->route( 'post', [], false ) );
+		$this->assertSame( home_url( '/baz/post' ), $this->url->route( 'post', [], true ) );
 
-		$this->assertEquals( '/foo/bar/biz', $this->url->route( 'get-with-param', [ 'biz' => 'biz' ], false ) );
-		$this->assertEquals( home_url( '/foo/bar/biz' ), $this->url->route( 'get-with-param', [ 'biz' => 'biz' ], true ) );
+		$this->assertSame( '/foo/bar/biz', $this->url->route( 'get-with-param', [ 'biz' => 'biz' ], false ) );
+		$this->assertSame( home_url( '/foo/bar/biz' ), $this->url->route( 'get-with-param', [ 'biz' => 'biz' ], true ) );
 	}
 }

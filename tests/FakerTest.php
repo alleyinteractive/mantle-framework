@@ -5,10 +5,7 @@ use Faker\Factory;
 use Mantle\Faker\Faker_Provider;
 
 class FakerTest extends \PHPUnit\Framework\TestCase {
-	/**
-	 * @var Factory&Faker_Provider
-	 */
-	protected $faker;
+	protected \Faker\Generator $faker;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -17,7 +14,7 @@ class FakerTest extends \PHPUnit\Framework\TestCase {
 		$this->faker->addProvider( new Faker_Provider( $this->faker ) );
 	}
 
-	public function test_block() {
+	public function test_block(): void {
 		$this->assertSame(
 			'<!-- wp:namespace/block /-->',
 			$this->faker->block( 'namespace/block' )
@@ -39,7 +36,7 @@ class FakerTest extends \PHPUnit\Framework\TestCase {
 		);
 	}
 
-	public function test_paragraph() {
+	public function test_paragraph(): void {
 		$block = $this->faker->paragraph_block();
 
 		$this->assertStringContainsString( '<!-- wp:paragraph -->' . PHP_EOL . '<p>', $block );

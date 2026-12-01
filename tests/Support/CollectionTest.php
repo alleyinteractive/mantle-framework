@@ -18,17 +18,19 @@ use Mantle\Support\Stringable;
 use Mantle\Testing\FrameworkTestCase;
 use Mockery as m;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ReflectionClass;
 use stdClass;
 
 use function Mantle\Support\Helpers\collect;
+use function Mantle\Support\Helpers\with;
 
 class CollectionTest extends FrameworkTestCase {
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFirstReturnsFirstItemInCollection($collection)
+	public function testFirstReturnsFirstItemInCollection(string $collection ): void
 	{
 		$c = new $collection(['foo', 'bar']);
 		$this->assertSame('foo', $c->first());
@@ -36,12 +38,14 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFirstWithCallback($collection)
+	public function testFirstWithCallback(string $collection ): void
 	{
 		$data = new $collection(['foo', 'bar', 'baz']);
-		$result = $data->first(function ($value) {
+		$result = $data->first(static function ($value) {
 			return $value === 'bar';
 		});
 		$this->assertSame('bar', $result);
@@ -49,12 +53,14 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFirstWithCallbackAndDefault($collection)
+	public function testFirstWithCallbackAndDefault(string $collection ): void
 	{
 		$data = new $collection(['foo', 'bar']);
-		$result = $data->first(function ($value) {
+		$result = $data->first(static function ($value) {
 			return $value === 'baz';
 		}, 'default');
 		$this->assertSame('default', $result);
@@ -62,9 +68,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFirstWithDefaultAndWithoutCallback($collection)
+	public function testFirstWithDefaultAndWithoutCallback(string $collection ): void
 	{
 		$data = new $collection;
 		$result = $data->first(null, 'default');
@@ -73,9 +81,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFirstWhere($collection)
+	public function testFirstWhere(string $collection ): void
 	{
 		$data = new $collection([
 			['material' => 'paper', 'type' => 'book'],
@@ -90,9 +100,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testLastReturnsLastItemInCollection($collection)
+	public function testLastReturnsLastItemInCollection(string $collection ): void
 	{
 		$c = new $collection(['foo', 'bar']);
 		$this->assertSame('bar', $c->last());
@@ -100,29 +112,33 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testLastWithCallback($collection)
+	public function testLastWithCallback(string $collection ): void
 	{
 		$data = new $collection([100, 200, 300]);
-		$result = $data->last(function ($value) {
+		$result = $data->last(static function ($value) {
 			return $value < 250;
 		});
-		$this->assertEquals(200, $result);
-		$result = $data->last(function ($value, $key) {
+		$this->assertSame(200, $result);
+		$result = $data->last(static function ($value, $key) {
 			return $key < 2;
 		});
-		$this->assertEquals(200, $result);
+		$this->assertSame(200, $result);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testLastWithCallbackAndDefault($collection)
+	public function testLastWithCallbackAndDefault(string $collection ): void
 	{
 		$data = new $collection(['foo', 'bar']);
-		$result = $data->last(function ($value) {
+		$result = $data->last(static function ($value) {
 			return $value === 'baz';
 		}, 'default');
 		$this->assertSame('default', $result);
@@ -130,16 +146,18 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testLastWithDefaultAndWithoutCallback($collection)
+	public function testLastWithDefaultAndWithoutCallback(string $collection ): void
 	{
 		$data = new $collection;
 		$result = $data->last(null, 'default');
 		$this->assertSame('default', $result);
 	}
 
-	public function testPopReturnsAndRemovesLastItemInCollection()
+	public function testPopReturnsAndRemovesLastItemInCollection(): void
 	{
 		$c = new Collection(['foo', 'bar']);
 
@@ -147,21 +165,23 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertSame('foo', $c->first());
 	}
 
-	public function testShiftReturnsAndRemovesFirstItemInCollection()
+	public function testShiftReturnsAndRemovesFirstItemInCollection(): void
 	{
 		$data = new Collection(['Taylor', 'Otwell']);
 
 		$this->assertSame('Taylor', $data->shift());
 		$this->assertSame('Otwell', $data->first());
 		$this->assertSame('Otwell', $data->shift());
-		$this->assertEquals(null, $data->first());
+		$this->assertNull($data->first());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testEmptyCollectionIsEmpty($collection)
+	public function testEmptyCollectionIsEmpty(string $collection ): void
 	{
 		$c = new $collection;
 
@@ -170,9 +190,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testEmptyCollectionIsNotEmpty($collection)
+	public function testEmptyCollectionIsNotEmpty(string $collection ): void
 	{
 		$c = new $collection(['foo', 'bar']);
 
@@ -182,9 +204,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCollectionIsConstructed($collection)
+	public function testCollectionIsConstructed(string $collection ): void
 	{
 		$data = new $collection('foo');
 		$this->assertSame(['foo'], $data->all());
@@ -204,23 +228,27 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testCollectionShuffleWithSeed($collection)
-//	{
-//		$data = new $collection(range(0, 100, 10));
-//
-//		$firstRandom = $data->shuffle(1234);
-//		$secondRandom = $data->shuffle(1234);
-//
-//		$this->assertEquals($firstRandom, $secondRandom);
-//	}
+	public function testCollectionShuffleWithSeed(string $collection ): void
+	{
+		$data = new $collection(range(0, 100, 10));
+
+		$firstRandom = $data->shuffle(1234);
+		$secondRandom = $data->shuffle(1234);
+
+		$this->assertEquals($firstRandom, $secondRandom);
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSkipMethod($collection)
+	public function testSkipMethod(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6]);
 
@@ -231,9 +259,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSkipUntil($collection)
+	public function testSkipUntil(string $collection ): void
 	{
 		$data = new $collection([1, 1, 2, 2, 3, 3, 4, 4]);
 
@@ -241,7 +271,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$this->assertSame([3, 3, 4, 4], $data->all());
 
-		$data = $data->skip_until(function ($value, $key) {
+		$data = $data->skip_until(static function ($value, $key) {
 			return $value > 3;
 		})->values();
 
@@ -250,9 +280,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSkipWhile($collection)
+	public function testSkipWhile(string $collection ): void
 	{
 		$data = new $collection([1, 1, 2, 2, 3, 3, 4, 4]);
 
@@ -260,7 +292,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$this->assertSame([2, 2, 3, 3, 4, 4], $data->all());
 
-		$data = $data->skip_while(function ($value, $key) {
+		$data = $data->skip_while(static function ($value, $key) {
 			return $value < 3;
 		})->values();
 
@@ -269,45 +301,46 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGetArrayableItems($collection)
+	public function testGetArrayableItems(string $collection ): void
 	{
 		$data = new $collection;
 
-		$class = new ReflectionClass($collection);
-		$method = $class->getMethod('get_arrayable_items');
-
 		$items = new TestArrayableObject;
-		$array = $method->invokeArgs($data, [$items]);
+		$array = invade($data)->get_arrayable_items($items);
 		$this->assertSame(['foo' => 'bar'], $array);
 
 		$items = new TestJsonableObject;
-		$array = $method->invokeArgs($data, [$items]);
+		$array = invade($data)->get_arrayable_items($items);
 		$this->assertSame(['foo' => 'bar'], $array);
 
 		$items = new TestJsonSerializeObject;
-		$array = $method->invokeArgs($data, [$items]);
+		$array = invade($data)->get_arrayable_items($items);
 		$this->assertSame(['foo' => 'bar'], $array);
 
 		$items = new TestJsonSerializeWithScalarValueObject;
-		$array = $method->invokeArgs($data, [$items]);
+		$array = invade($data)->get_arrayable_items($items);
 		$this->assertSame(['foo'], $array);
 
 		$items = new $collection(['foo' => 'bar']);
-		$array = $method->invokeArgs($data, [$items]);
+		$array = invade($data)->get_arrayable_items($items);
 		$this->assertSame(['foo' => 'bar'], $array);
 
 		$items = ['foo' => 'bar'];
-		$array = $method->invokeArgs($data, [$items]);
+		$array = invade($data)->get_arrayable_items($items);
 		$this->assertSame(['foo' => 'bar'], $array);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testToArrayCallsToArrayOnEachItemInCollection($collection)
+	public function testToArrayCallsToArrayOnEachItemInCollection(string $collection ): void
 	{
 		$item1 = m::mock(Arrayable::class);
 		$item1->shouldReceive('to_array')->once()->andReturn('foo.array');
@@ -316,14 +349,16 @@ class CollectionTest extends FrameworkTestCase {
 		$c = new $collection([$item1, $item2]);
 		$results = $c->to_array();
 
-		$this->assertEquals(['foo.array', 'bar.array'], $results);
+		$this->assertSame(['foo.array', 'bar.array'], $results);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testJsonSerializeCallsToArrayOrJsonSerializeOnEachItemInCollection($collection)
+	public function testJsonSerializeCallsToArrayOrJsonSerializeOnEachItemInCollection(string $collection ): void
 	{
 		$item1 = m::mock(JsonSerializable::class);
 		$item1->shouldReceive('jsonSerialize')->once()->andReturn('foo.json');
@@ -332,34 +367,38 @@ class CollectionTest extends FrameworkTestCase {
 		$c = new $collection([$item1, $item2]);
 		$results = $c->jsonSerialize();
 
-		$this->assertEquals(['foo.json', 'bar.array'], $results);
+		$this->assertSame(['foo.json', 'bar.array'], $results);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testToJsonEncodesTheJsonSerializeResult($collection)
+	public function testToJsonEncodesTheJsonSerializeResult(string $collection ): void
 	{
 		$c = $this->getMockBuilder($collection)->onlyMethods(['jsonSerialize'])->getMock();
 		$c->expects($this->once())->method('jsonSerialize')->willReturn('foo');
 		$results = $c->to_json();
-		$this->assertJsonStringEqualsJsonString(json_encode('foo'), $results);
+		$this->assertJsonStringEqualsJsonString('"foo"', $results);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCastingToStringJsonEncodesTheToArrayResult($collection)
+	public function testCastingToStringJsonEncodesTheToArrayResult(string $collection ): void
 	{
 		$c = $this->getMockBuilder($collection)->onlyMethods(['jsonSerialize'])->getMock();
 		$c->expects($this->once())->method('jsonSerialize')->willReturn('foo');
 
-		$this->assertJsonStringEqualsJsonString(json_encode('foo'), (string) $c);
+		$this->assertJsonStringEqualsJsonString('"foo"', (string) $c);
 	}
 
-	public function testOffsetAccess()
+	public function testOffsetAccess(): void
 	{
 		$c = new Collection(['name' => 'taylor']);
 		$this->assertSame('taylor', $c['name']);
@@ -372,7 +411,7 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertSame('jason', $c[0]);
 	}
 
-	public function testArrayAccessOffsetExists()
+	public function testArrayAccessOffsetExists(): void
 	{
 		$c = new Collection(['foo', 'bar']);
 		$this->assertTrue($c->offsetExists(0));
@@ -380,14 +419,14 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertFalse($c->offsetExists(1000));
 	}
 
-	public function testArrayAccessOffsetGet()
+	public function testArrayAccessOffsetGet(): void
 	{
 		$c = new Collection(['foo', 'bar']);
 		$this->assertSame('foo', $c->offsetGet(0));
 		$this->assertSame('bar', $c->offsetGet(1));
 	}
 
-	public function testArrayAccessOffsetSet()
+	public function testArrayAccessOffsetSet(): void
 	{
 		$c = new Collection(['foo', 'foo']);
 
@@ -398,7 +437,7 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertSame('qux', $c[2]);
 	}
 
-	public function testArrayAccessOffsetUnset()
+	public function testArrayAccessOffsetUnset(): void
 	{
 		$c = new Collection(['foo', 'bar']);
 
@@ -406,18 +445,18 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertFalse(isset($c[1]));
 	}
 
-	public function testForgetSingleKey()
+	public function testForgetSingleKey(): void
 	{
 		$c = new Collection(['foo', 'bar']);
 		$c = $c->forget(0)->all();
-		$this->assertFalse(isset($c['foo']));
+		$this->assertArrayNotHasKey(0, $c);
 
 		$c = new Collection(['foo' => 'bar', 'baz' => 'qux']);
 		$c = $c->forget('foo')->all();
-		$this->assertFalse(isset($c['foo']));
+		$this->assertArrayNotHasKey('foo', $c);
 	}
 
-	public function testForgetArrayOfKeys()
+	public function testForgetArrayOfKeys(): void
 	{
 		$c = new Collection(['foo', 'bar', 'baz']);
 		$c = $c->forget([0, 2])->all();
@@ -434,9 +473,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCountable($collection)
+	public function testCountable(string $collection ): void
 	{
 		$c = new $collection(['foo', 'bar']);
 		$this->assertCount(2, $c);
@@ -444,249 +485,254 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCountableByWithoutPredicate($collection)
+	public function testCountableByWithoutPredicate(string $collection ): void
 	{
 		$c = new $collection(['foo', 'foo', 'foo', 'bar', 'bar', 'foobar']);
-		$this->assertEquals(['foo' => 3, 'bar' => 2, 'foobar' => 1], $c->count_by()->all());
+		$this->assertSame(['foo' => 3, 'bar' => 2, 'foobar' => 1], $c->count_by()->all());
 
 		$c = new $collection([true, true, false, false, false]);
-		$this->assertEquals([true => 2, false => 3], $c->count_by()->all());
+		$this->assertSame([true => 2, false => 3], $c->count_by()->all());
 
 		$c = new $collection([1, 5, 1, 5, 5, 1]);
-		$this->assertEquals([1 => 3, 5 => 3], $c->count_by()->all());
+		$this->assertSame([1 => 3, 5 => 3], $c->count_by()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCountableByWithPredicate($collection)
+	public function testCountableByWithPredicate(string $collection ): void
 	{
 		$c = new $collection(['alice', 'aaron', 'bob', 'carla']);
-		$this->assertEquals(['a' => 2, 'b' => 1, 'c' => 1], $c->count_by(function ($name) {
+		$this->assertSame(['a' => 2, 'b' => 1, 'c' => 1], $c->count_by(static function ($name) {
 			return substr($name, 0, 1);
 		})->all());
 
 		$c = new $collection([1, 2, 3, 4, 5]);
-		$this->assertEquals([true => 2, false => 3], $c->count_by(function ($i) {
+		$this->assertEquals([true => 2, false => 3], $c->count_by(static function ($i) {
 			return $i % 2 === 0;
 		})->all());
 	}
 
-	public function testIterable()
+	public function testIterable(): void
 	{
 		$c = new Collection(['foo']);
-		$this->assertInstanceOf(ArrayIterator::class, $c->getIterator());
-		$this->assertEquals(['foo'], $c->getIterator()->getArrayCopy());
+		$iterator = with($c->getIterator());
+		$this->assertInstanceOf(ArrayIterator::class, $iterator);
+		$this->assertSame(['foo'], $iterator->getArrayCopy());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFilter($collection)
+	public function testFilter(string $collection ): void
 	{
 		$c = new $collection([['id' => 1, 'name' => 'Hello'], ['id' => 2, 'name' => 'World']]);
-		$this->assertEquals([1 => ['id' => 2, 'name' => 'World']], $c->filter(function ($item) {
+		$this->assertSame([1 => ['id' => 2, 'name' => 'World']], $c->filter(static function ($item) {
 			return $item['id'] == 2;
 		})->all());
 
 		$c = new $collection(['', 'Hello', '', 'World']);
-		$this->assertEquals(['Hello', 'World'], $c->filter()->values()->to_array());
+		$this->assertSame(['Hello', 'World'], $c->filter()->values()->to_array());
 
 		$c = new $collection(['id' => 1, 'first' => 'Hello', 'second' => 'World']);
-		$this->assertEquals(['first' => 'Hello', 'second' => 'World'], $c->filter(function ($item, $key) {
+		$this->assertSame(['first' => 'Hello', 'second' => 'World'], $c->filter(static function ($item, $key) {
 			return $key != 'id';
 		})->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testHigherOrderKeyBy($collection)
-//	{
-//		$c = new $collection([
-//			['id' => 'id1', 'name' => 'first'],
-//			['id' => 'id2', 'name' => 'second'],
-//		]);
-//
-//		$this->assertEquals(['id1' => 'first', 'id2' => 'second'], $c->keyBy->id->map->name->all());
-//	}
+	public function testHigherOrderKeyBy(string $collection ): void
+	{
+		$c = new $collection([
+			['id' => 'id1', 'name' => 'first'],
+			['id' => 'id2', 'name' => 'second'],
+		]);
+
+		$this->assertSame(['id1' => 'first', 'id2' => 'second'], $c->key_by->id->map->name->all());
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testHigherOrderUnique($collection)
-//	{
-//		$c = new $collection([
-//			['id' => '1', 'name' => 'first'],
-//			['id' => '1', 'name' => 'second'],
-//		]);
-//
-//		$this->assertCount(1, $c->unique->id);
-//	}
+	public function testHigherOrderUnique(string $collection ): void
+	{
+		$c = new $collection([
+			['id' => '1', 'name' => 'first'],
+			['id' => '1', 'name' => 'second'],
+		]);
+
+		$this->assertCount(1, $c->unique->id);
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testHigherOrderFilter($collection)
-//	{
-//		$c = new $collection([
-//			new class {
-//				public $name = 'Alex';
-//
-//				public function active()
-//				{
-//					return true;
-//				}
-//			},
-//			new class {
-//				public $name = 'John';
-//
-//				public function active()
-//				{
-//					return false;
-//				}
-//			},
-//		]);
-//
-//		$this->assertCount(1, $c->filter->active());
-//	}
+	public function testHigherOrderFilter(string $collection ): void
+	{
+		$c = new $collection([
+			new class {
+				public string $name = 'Alex';
+
+				public function active(): bool
+				{
+					return true;
+				}
+			},
+			new class {
+				public string $name = 'John';
+
+				public function active(): bool
+				{
+					return false;
+				}
+			},
+		]);
+
+		$this->assertCount(1, $c->filter->active());
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testWhere($collection)
-//	{
-//		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
-//
-//		$this->assertEquals(
-//			[['v' => 3], ['v' => '3']],
-//			$c->where('v', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 3], ['v' => '3']],
-//			$c->where('v', '=', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 3], ['v' => '3']],
-//			$c->where('v', '==', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 3], ['v' => '3']],
-//			$c->where('v', 'garbage', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 3]],
-//			$c->where('v', '===', 3)->values()->all()
-//		);
-//
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2], ['v' => 4]],
-//			$c->where('v', '<>', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2], ['v' => 4]],
-//			$c->where('v', '!=', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2], ['v' => '3'], ['v' => 4]],
-//			$c->where('v', '!==', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3']],
-//			$c->where('v', '<=', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 3], ['v' => '3'], ['v' => 4]],
-//			$c->where('v', '>=', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2]],
-//			$c->where('v', '<', 3)->values()->all()
-//		);
-//		$this->assertEquals(
-//			[['v' => 4]],
-//			$c->where('v', '>', 3)->values()->all()
-//		);
-//
-//		$object = (object) ['foo' => 'bar'];
-//
-//		$this->assertEquals(
-//			[],
-//			$c->where('v', $object)->values()->all()
-//		);
-//
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
-//			$c->where('v', '<>', $object)->values()->all()
-//		);
-//
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
-//			$c->where('v', '!=', $object)->values()->all()
-//		);
-//
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
-//			$c->where('v', '!==', $object)->values()->all()
-//		);
-//
-//		$this->assertEquals(
-//			[],
-//			$c->where('v', '>', $object)->values()->all()
-//		);
-//
-//		$c = new $collection([['v' => 1], ['v' => $object]]);
-//		$this->assertEquals(
-//			[['v' => $object]],
-//			$c->where('v', $object)->values()->all()
-//		);
-//
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => $object]],
-//			$c->where('v', '<>', null)->values()->all()
-//		);
-//
-//		$this->assertEquals(
-//			[],
-//			$c->where('v', '<', null)->values()->all()
-//		);
-//
-//		$c = new $collection([['v' => 1], ['v' => new HtmlString('hello')]]);
-//		$this->assertEquals(
-//			[['v' => new HtmlString('hello')]],
-//			$c->where('v', 'hello')->values()->all()
-//		);
-//
-//		$c = new $collection([['v' => 1], ['v' => 'hello']]);
-//		$this->assertEquals(
-//			[['v' => 'hello']],
-//			$c->where('v', new HtmlString('hello'))->values()->all()
-//		);
-//
-//		$c = new $collection([['v' => 1], ['v' => 2], ['v' => null]]);
-//		$this->assertEquals(
-//			[['v' => 1], ['v' => 2]],
-//			$c->where('v')->values()->all()
-//		);
-//	}
+	public function testWhere(string $collection ): void
+	{
+		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
+
+		$this->assertSame(
+			[['v' => 3], ['v' => '3']],
+			$c->where('v', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 3], ['v' => '3']],
+			$c->where('v', '=', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 3], ['v' => '3']],
+			$c->where('v', '==', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 3], ['v' => '3']],
+			$c->where('v', 'garbage', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 3]],
+			$c->where('v', '===', 3)->values()->all()
+		);
+
+		$this->assertSame(
+			[['v' => 1], ['v' => 2], ['v' => 4]],
+			$c->where('v', '<>', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 1], ['v' => 2], ['v' => 4]],
+			$c->where('v', '!=', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 1], ['v' => 2], ['v' => '3'], ['v' => 4]],
+			$c->where('v', '!==', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3']],
+			$c->where('v', '<=', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 3], ['v' => '3'], ['v' => 4]],
+			$c->where('v', '>=', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 1], ['v' => 2]],
+			$c->where('v', '<', 3)->values()->all()
+		);
+		$this->assertSame(
+			[['v' => 4]],
+			$c->where('v', '>', 3)->values()->all()
+		);
+
+		$object = (object) ['foo' => 'bar'];
+
+		$this->assertSame(
+			[],
+			$c->where('v', $object)->values()->all()
+		);
+
+		$this->assertSame(
+			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
+			$c->where('v', '<>', $object)->values()->all()
+		);
+
+		$this->assertSame(
+			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
+			$c->where('v', '!=', $object)->values()->all()
+		);
+
+		$this->assertSame(
+			[['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
+			$c->where('v', '!==', $object)->values()->all()
+		);
+
+		$this->assertSame(
+			[],
+			$c->where('v', '>', $object)->values()->all()
+		);
+
+		$c = new $collection([['v' => 1], ['v' => $object]]);
+		$this->assertSame(
+			[['v' => $object]],
+			$c->where('v', $object)->values()->all()
+		);
+
+		$this->assertSame(
+			[['v' => 1], ['v' => $object]],
+			$c->where('v', '<>', null)->values()->all()
+		);
+
+		$this->assertSame(
+			[],
+			$c->where('v', '<', null)->values()->all()
+		);
+
+		$c = new $collection([['v' => 1], ['v' => 2], ['v' => null]]);
+		$this->assertSame(
+			[['v' => 1], ['v' => 2]],
+			$c->where('v')->values()->all()
+		);
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereStrict($collection)
+	public function testWhereStrict(string $collection ): void
 	{
 		$c = new $collection([['v' => 3], ['v' => '3']]);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[['v' => 3]],
 			$c->where_strict('v', 3)->values()->all()
 		);
@@ -694,9 +740,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereInstanceOf($collection)
+	public function testWhereInstanceOf(string $collection ): void
 	{
 		$c = new $collection([new stdClass, new stdClass, new $collection, new stdClass]);
 		$this->assertCount(3, $c->where_instance_of(stdClass::class));
@@ -704,213 +752,245 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereIn($collection)
+	public function testWhereIn(string $collection ): void
 	{
 		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
-		$this->assertEquals([['v' => 1], ['v' => 3], ['v' => '3']], $c->where_in('v', [1, 3])->values()->all());
+		$this->assertSame([['v' => 1], ['v' => 3], ['v' => '3']], $c->where_in('v', [1, 3])->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereInStrict($collection)
+	public function testWhereInStrict(string $collection ): void
 	{
 		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
-		$this->assertEquals([['v' => 1], ['v' => 3]], $c->where_in_strict('v', [1, 3])->values()->all());
+		$this->assertSame([['v' => 1], ['v' => 3]], $c->where_in_strict('v', [1, 3])->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereNotIn($collection)
+	public function testWhereNotIn(string $collection ): void
 	{
 		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
-		$this->assertEquals([['v' => 2], ['v' => 4]], $c->where_not_in('v', [1, 3])->values()->all());
+		$this->assertSame([['v' => 2], ['v' => 4]], $c->where_not_in('v', [1, 3])->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereNotInStrict($collection)
+	public function testWhereNotInStrict(string $collection ): void
 	{
 		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
-		$this->assertEquals([['v' => 2], ['v' => '3'], ['v' => 4]], $c->where_not_in_strict('v', [1, 3])->values()->all());
+		$this->assertSame([['v' => 2], ['v' => '3'], ['v' => 4]], $c->where_not_in_strict('v', [1, 3])->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testValues($collection)
+	public function testValues(string $collection ): void
 	{
 		$c = new $collection([['id' => 1, 'name' => 'Hello'], ['id' => 2, 'name' => 'World']]);
-		$this->assertEquals([['id' => 2, 'name' => 'World']], $c->filter(function ($item) {
+		$this->assertSame([['id' => 2, 'name' => 'World']], $c->filter(static function ($item) {
 			return $item['id'] == 2;
 		})->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testBetween($collection)
+	public function testBetween(string $collection ): void
 	{
 		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
 
-		$this->assertEquals([['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
+		$this->assertSame([['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]],
 												$c->where_between('v', [2, 4])->values()->all());
-		$this->assertEquals([['v' => 1]], $c->where_between('v', [-1, 1])->all());
-		$this->assertEquals([['v' => 3], ['v' => '3']], $c->where_between('v', [3, 3])->values()->all());
+		$this->assertSame([['v' => 1]], $c->where_between('v', [-1, 1])->all());
+		$this->assertSame([['v' => 3], ['v' => '3']], $c->where_between('v', [3, 3])->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereNotBetween($collection)
+	public function testWhereNotBetween(string $collection ): void
 	{
 		$c = new $collection([['v' => 1], ['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]]);
 
-		$this->assertEquals([['v' => 1]], $c->where_not_between('v', [2, 4])->values()->all());
-		$this->assertEquals([['v' => 2], ['v' => 3], ['v' => 3], ['v' => 4]], $c->where_not_between('v', [-1, 1])->values()->all());
-		$this->assertEquals([['v' => 1], ['v' => '2'], ['v' => '4']], $c->where_not_between('v', [3, 3])->values()->all());
+		$this->assertSame([['v' => 1]], $c->where_not_between('v', [2, 4])->values()->all());
+		$this->assertSame([['v' => 2], ['v' => 3], ['v' => '3'], ['v' => 4]], $c->where_not_between('v', [-1, 1])->values()->all());
+		$this->assertSame([['v' => 1], ['v' => 2], ['v' => 4]], $c->where_not_between('v', [3, 3])->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFlatten($collection)
+	public function testFlatten(string $collection ): void
 	{
 		// Flat arrays are unaffected
 		$c = new $collection(['#foo', '#bar', '#baz']);
-		$this->assertEquals(['#foo', '#bar', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz'], $c->flatten()->all());
 
 		// Nested arrays are flattened with existing flat items
 		$c = new $collection([['#foo', '#bar'], '#baz']);
-		$this->assertEquals(['#foo', '#bar', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz'], $c->flatten()->all());
 
 		// Sets of nested arrays are flattened
 		$c = new $collection([['#foo', '#bar'], ['#baz']]);
-		$this->assertEquals(['#foo', '#bar', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz'], $c->flatten()->all());
 
 		// Deeply nested arrays are flattened
 		$c = new $collection([['#foo', ['#bar']], ['#baz']]);
-		$this->assertEquals(['#foo', '#bar', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz'], $c->flatten()->all());
 
 		// Nested collections are flattened alongside arrays
 		$c = new $collection([new $collection(['#foo', '#bar']), ['#baz']]);
-		$this->assertEquals(['#foo', '#bar', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz'], $c->flatten()->all());
 
 		// Nested collections containing plain arrays are flattened
 		$c = new $collection([new $collection(['#foo', ['#bar']]), ['#baz']]);
-		$this->assertEquals(['#foo', '#bar', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz'], $c->flatten()->all());
 
 		// Nested arrays containing collections are flattened
 		$c = new $collection([['#foo', new $collection(['#bar'])], ['#baz']]);
-		$this->assertEquals(['#foo', '#bar', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz'], $c->flatten()->all());
 
 		// Nested arrays containing collections containing arrays are flattened
 		$c = new $collection([['#foo', new $collection(['#bar', ['#zap']])], ['#baz']]);
-		$this->assertEquals(['#foo', '#bar', '#zap', '#baz'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#zap', '#baz'], $c->flatten()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFlattenWithDepth($collection)
+	public function testFlattenWithDepth(string $collection ): void
 	{
 		// No depth flattens recursively
 		$c = new $collection([['#foo', ['#bar', ['#baz']]], '#zap']);
-		$this->assertEquals(['#foo', '#bar', '#baz', '#zap'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz', '#zap'], $c->flatten()->all());
 
 		// Specifying a depth only flattens to that depth
 		$c = new $collection([['#foo', ['#bar', ['#baz']]], '#zap']);
-		$this->assertEquals(['#foo', ['#bar', ['#baz']], '#zap'], $c->flatten(1)->all());
+		$this->assertSame(['#foo', ['#bar', ['#baz']], '#zap'], $c->flatten(1)->all());
 
 		$c = new $collection([['#foo', ['#bar', ['#baz']]], '#zap']);
-		$this->assertEquals(['#foo', '#bar', ['#baz'], '#zap'], $c->flatten(2)->all());
+		$this->assertSame(['#foo', '#bar', ['#baz'], '#zap'], $c->flatten(2)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFlattenIgnoresKeys($collection)
+	public function testFlattenIgnoresKeys(string $collection ): void
 	{
 		// No depth ignores keys
 		$c = new $collection(['#foo', ['key' => '#bar'], ['key' => '#baz'], 'key' => '#zap']);
-		$this->assertEquals(['#foo', '#bar', '#baz', '#zap'], $c->flatten()->all());
+		$this->assertSame(['#foo', '#bar', '#baz', '#zap'], $c->flatten()->all());
 
 		// Depth of 1 ignores keys
 		$c = new $collection(['#foo', ['key' => '#bar'], ['key' => '#baz'], 'key' => '#zap']);
-		$this->assertEquals(['#foo', '#bar', '#baz', '#zap'], $c->flatten(1)->all());
+		$this->assertSame(['#foo', '#bar', '#baz', '#zap'], $c->flatten(1)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMergeNull($collection)
+	public function testMergeNull(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello']);
-		$this->assertEquals(['name' => 'Hello'], $c->merge(null)->all());
+		$this->assertSame(['name' => 'Hello'], $c->merge(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMergeArray($collection)
+	public function testMergeArray(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello']);
-		$this->assertEquals(['name' => 'Hello', 'id' => 1], $c->merge(['id' => 1])->all());
+		$this->assertSame(['name' => 'Hello', 'id' => 1], $c->merge(['id' => 1])->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMergeCollection($collection)
+	public function testMergeCollection(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello']);
-		$this->assertEquals(['name' => 'World', 'id' => 1], $c->merge(new $collection(['name' => 'World', 'id' => 1]))->all());
+		$this->assertSame(['name' => 'World', 'id' => 1], $c->merge(new $collection(['name' => 'World', 'id' => 1]))->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMergeRecursiveNull($collection)
+	public function testMergeRecursiveNull(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello']);
-		$this->assertEquals(['name' => 'Hello'], $c->merge_recursive(null)->all());
+		$this->assertSame(['name' => 'Hello'], $c->merge_recursive(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMergeRecursiveArray($collection)
+	public function testMergeRecursiveArray(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello', 'id' => 1]);
-		$this->assertEquals(['name' => 'Hello', 'id' => [1, 2]], $c->merge_recursive(['id' => 2])->all());
+		$this->assertSame(['name' => 'Hello', 'id' => [1, 2]], $c->merge_recursive(['id' => 2])->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMergeRecursiveCollection($collection)
+	public function testMergeRecursiveCollection(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello', 'id' => 1, 'meta' => ['tags' => ['a', 'b'], 'roles' => 'admin']]);
-		$this->assertEquals(
+		$this->assertSame(
 			['name' => 'Hello', 'id' => 1, 'meta' => ['tags' => ['a', 'b', 'c'], 'roles' => ['admin', 'editor']]],
 			$c->merge_recursive(new $collection(['meta' => ['tags' => ['c'], 'roles' => 'editor']]))->all()
 		);
@@ -918,32 +998,38 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReplaceNull($collection)
+	public function testReplaceNull(string $collection ): void
 	{
 		$c = new $collection(['a', 'b', 'c']);
-		$this->assertEquals(['a', 'b', 'c'], $c->replace(null)->all());
+		$this->assertSame(['a', 'b', 'c'], $c->replace(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReplaceArray($collection)
+	public function testReplaceArray(string $collection ): void
 	{
 		$c = new $collection(['a', 'b', 'c']);
-		$this->assertEquals(['a', 'd', 'e'], $c->replace([1 => 'd', 2 => 'e'])->all());
+		$this->assertSame(['a', 'd', 'e'], $c->replace([1 => 'd', 2 => 'e'])->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReplaceCollection($collection)
+	public function testReplaceCollection(string $collection ): void
 	{
 		$c = new $collection(['a', 'b', 'c']);
-		$this->assertEquals(
+		$this->assertSame(
 			['a', 'd', 'e'],
 			$c->replace(new $collection([1 => 'd', 2 => 'e']))->all()
 		);
@@ -951,32 +1037,38 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReplaceRecursiveNull($collection)
+	public function testReplaceRecursiveNull(string $collection ): void
 	{
 		$c = new $collection(['a', 'b', ['c', 'd']]);
-		$this->assertEquals(['a', 'b', ['c', 'd']], $c->replace_recursive(null)->all());
+		$this->assertSame(['a', 'b', ['c', 'd']], $c->replace_recursive(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReplaceRecursiveArray($collection)
+	public function testReplaceRecursiveArray(string $collection ): void
 	{
 		$c = new $collection(['a', 'b', ['c', 'd']]);
-		$this->assertEquals(['z', 'b', ['c', 'e']], $c->replace_recursive(['z', 2 => [1 => 'e']])->all());
+		$this->assertSame(['z', 'b', ['c', 'e']], $c->replace_recursive(['z', 2 => [1 => 'e']])->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReplaceRecursiveCollection($collection)
+	public function testReplaceRecursiveCollection(string $collection ): void
 	{
 		$c = new $collection(['a', 'b', ['c', 'd']]);
-		$this->assertEquals(
+		$this->assertSame(
 			['z', 'b', ['c', 'e']],
 			$c->replace_recursive(new $collection(['z', 2 => [1 => 'e']]))->all()
 		);
@@ -984,132 +1076,156 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnionNull($collection)
+	public function testUnionNull(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello']);
-		$this->assertEquals(['name' => 'Hello'], $c->union(null)->all());
+		$this->assertSame(['name' => 'Hello'], $c->union(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnionArray($collection)
+	public function testUnionArray(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello']);
-		$this->assertEquals(['name' => 'Hello', 'id' => 1], $c->union(['id' => 1])->all());
+		$this->assertSame(['name' => 'Hello', 'id' => 1], $c->union(['id' => 1])->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnionCollection($collection)
+	public function testUnionCollection(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Hello']);
-		$this->assertEquals(['name' => 'Hello', 'id' => 1], $c->union(new $collection(['name' => 'World', 'id' => 1]))->all());
+		$this->assertSame(['name' => 'Hello', 'id' => 1], $c->union(new $collection(['name' => 'World', 'id' => 1]))->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffCollection($collection)
+	public function testDiffCollection(string $collection ): void
 	{
 		$c = new $collection(['id' => 1, 'first_word' => 'Hello']);
-		$this->assertEquals(['id' => 1], $c->diff(new $collection(['first_word' => 'Hello', 'last_word' => 'World']))->all());
+		$this->assertSame(['id' => 1], $c->diff(new $collection(['first_word' => 'Hello', 'last_word' => 'World']))->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffUsingWithCollection($collection)
+	public function testDiffUsingWithCollection(string $collection ): void
 	{
 		$c = new $collection(['en_GB', 'fr', 'HR']);
 		// demonstrate that diffKeys wont support case insensitivity
-		$this->assertEquals(['en_GB', 'fr', 'HR'], $c->diff(new $collection(['en_gb', 'hr']))->values()->to_array());
+		$this->assertSame(['en_GB', 'fr', 'HR'], $c->diff(new $collection(['en_gb', 'hr']))->values()->to_array());
 		// allow for case insensitive difference
-		$this->assertEquals(['fr'], $c->diff_using(new $collection(['en_gb', 'hr']), 'strcasecmp')->values()->to_array());
+		$this->assertSame(['fr'], $c->diff_using(new $collection(['en_gb', 'hr']), 'strcasecmp')->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffUsingWithNull($collection)
+	public function testDiffUsingWithNull(string $collection ): void
 	{
 		$c = new $collection(['en_GB', 'fr', 'HR']);
-		$this->assertEquals(['en_GB', 'fr', 'HR'], $c->diff_using(null, 'strcasecmp')->values()->to_array());
+		$this->assertSame(['en_GB', 'fr', 'HR'], $c->diff_using(null, 'strcasecmp')->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffNull($collection)
+	public function testDiffNull(string $collection ): void
 	{
 		$c = new $collection(['id' => 1, 'first_word' => 'Hello']);
-		$this->assertEquals(['id' => 1, 'first_word' => 'Hello'], $c->diff(null)->all());
+		$this->assertSame(['id' => 1, 'first_word' => 'Hello'], $c->diff(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffKeys($collection)
+	public function testDiffKeys(string $collection ): void
 	{
 		$c1 = new $collection(['id' => 1, 'first_word' => 'Hello']);
 		$c2 = new $collection(['id' => 123, 'foo_bar' => 'Hello']);
-		$this->assertEquals(['first_word' => 'Hello'], $c1->diff_keys($c2)->all());
+		$this->assertSame(['first_word' => 'Hello'], $c1->diff_keys($c2)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffKeysUsing($collection)
+	public function testDiffKeysUsing(string $collection ): void
 	{
 		$c1 = new $collection(['id' => 1, 'first_word' => 'Hello']);
 		$c2 = new $collection(['ID' => 123, 'foo_bar' => 'Hello']);
 		// demonstrate that diffKeys wont support case insensitivity
-		$this->assertEquals(['id'=>1, 'first_word'=> 'Hello'], $c1->diff_keys($c2)->all());
+		$this->assertSame(['id'=>1, 'first_word'=> 'Hello'], $c1->diff_keys($c2)->all());
 		// allow for case insensitive difference
-		$this->assertEquals(['first_word' => 'Hello'], $c1->diff_keys_using($c2, 'strcasecmp')->all());
+		$this->assertSame(['first_word' => 'Hello'], $c1->diff_keys_using($c2, 'strcasecmp')->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffAssoc($collection)
+	public function testDiffAssoc(string $collection ): void
 	{
 		$c1 = new $collection(['id' => 1, 'first_word' => 'Hello', 'not_affected' => 'value']);
 		$c2 = new $collection(['id' => 123, 'foo_bar' => 'Hello', 'not_affected' => 'value']);
-		$this->assertEquals(['id' => 1, 'first_word' => 'Hello'], $c1->diff_assoc($c2)->all());
+		$this->assertSame(['id' => 1, 'first_word' => 'Hello'], $c1->diff_assoc($c2)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDiffAssocUsing($collection)
+	public function testDiffAssocUsing(string $collection ): void
 	{
 		$c1 = new $collection(['a' => 'green', 'b' => 'brown', 'c' => 'blue', 'red']);
 		$c2 = new $collection(['A' => 'green', 'yellow', 'red']);
 		// demonstrate that the case of the keys will affect the output when diffAssoc is used
-		$this->assertEquals(['a' => 'green', 'b' => 'brown', 'c' => 'blue', 'red'], $c1->diff_assoc($c2)->all());
+		$this->assertSame(['a' => 'green', 'b' => 'brown', 'c' => 'blue', 'red'], $c1->diff_assoc($c2)->all());
 		// allow for case insensitive difference
-		$this->assertEquals(['b' => 'brown', 'c' => 'blue', 'red'], $c1->diff_assoc_using($c2, 'strcasecmp')->all());
+		$this->assertSame(['b' => 'brown', 'c' => 'blue', 'red'], $c1->diff_assoc_using($c2, 'strcasecmp')->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDuplicates($collection)
+	public function testDuplicates(string $collection ): void
 	{
 		$duplicates = $collection::make([1, 2, 1, 'laravel', null, 'laravel', 'php', null])->duplicates()->all();
 		$this->assertSame([2 => 1, 5 => 'laravel', 7 => null], $duplicates);
@@ -1130,9 +1246,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDuplicatesWithKey($collection)
+	public function testDuplicatesWithKey(string $collection ): void
 	{
 		$items = [['framework' => 'vue'], ['framework' => 'laravel'], ['framework' => 'laravel']];
 		$duplicates = $collection::make($items)->duplicates('framework')->all();
@@ -1141,12 +1259,14 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDuplicatesWithCallback($collection)
+	public function testDuplicatesWithCallback(string $collection ): void
 	{
 		$items = [['framework' => 'vue'], ['framework' => 'laravel'], ['framework' => 'laravel']];
-		$duplicates = $collection::make($items)->duplicates(function ($item) {
+		$duplicates = $collection::make($items)->duplicates(static function ($item) {
 			return $item['framework'];
 		})->all();
 		$this->assertSame([2 => 'laravel'], $duplicates);
@@ -1154,9 +1274,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testDuplicatesWithStrict($collection)
+	public function testDuplicatesWithStrict(string $collection ): void
 	{
 		$duplicates = $collection::make([1, 2, 1, 'laravel', null, 'laravel', 'php', null])->duplicates_strict()->all();
 		$this->assertSame([2 => 1, 5 => 'laravel', 7 => null], $duplicates);
@@ -1177,122 +1299,138 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testEach($collection)
+	public function testEach(string $collection ): void
 	{
 		$c = new $collection($original = [1, 2, 'foo' => 'bar', 'bam' => 'baz']);
 
 		$result = [];
-		$c->each(function ($item, $key) use (&$result) {
+		$c->each(static function ($item, $key) use (&$result) {
 			$result[$key] = $item;
 		});
-		$this->assertEquals($original, $result);
+		$this->assertSame($original, $result);
 
 		$result = [];
-		$c->each(function ($item, $key) use (&$result) {
+		$c->each(static function ($item, $key) use (&$result) {
 			$result[$key] = $item;
 			if (is_string($key)) {
 				return false;
 			}
 		});
-		$this->assertEquals([1, 2, 'foo' => 'bar'], $result);
+		$this->assertSame([1, 2, 'foo' => 'bar'], $result);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testEachSpread($collection)
+	public function testEachSpread(string $collection ): void
 	{
 		$c = new $collection([[1, 'a'], [2, 'b']]);
 
 		$result = [];
-		$c->each_spread(function ($number, $character) use (&$result) {
+		$c->each_spread(static function ($number, $character) use (&$result) {
 			$result[] = [$number, $character];
 		});
-		$this->assertEquals($c->all(), $result);
+		$this->assertSame($c->all(), $result);
 
 		$result = [];
-		$c->each_spread(function ($number, $character) use (&$result) {
+		$c->each_spread(static function ($number, $character) use (&$result) {
 			$result[] = [$number, $character];
 
 			return false;
 		});
-		$this->assertEquals([[1, 'a']], $result);
+		$this->assertSame([[1, 'a']], $result);
 
 		$result = [];
-		$c->each_spread(function ($number, $character, $key) use (&$result) {
+		$c->each_spread(static function ($number, $character, $key) use (&$result) {
 			$result[] = [$number, $character, $key];
 		});
-		$this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
+		$this->assertSame([[1, 'a', 0], [2, 'b', 1]], $result);
 
 		$c = new $collection([new Collection([1, 'a']), new Collection([2, 'b'])]);
 		$result = [];
-		$c->each_spread(function ($number, $character, $key) use (&$result) {
+		$c->each_spread(static function ($number, $character, $key) use (&$result) {
 			$result[] = [$number, $character, $key];
 		});
-		$this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
+		$this->assertSame([[1, 'a', 0], [2, 'b', 1]], $result);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testIntersectNull($collection)
+	public function testIntersectNull(string $collection ): void
 	{
 		$c = new $collection(['id' => 1, 'first_word' => 'Hello']);
-		$this->assertEquals([], $c->intersect(null)->all());
+		$this->assertSame([], $c->intersect(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testIntersectCollection($collection)
+	public function testIntersectCollection(string $collection ): void
 	{
 		$c = new $collection(['id' => 1, 'first_word' => 'Hello']);
-		$this->assertEquals(['first_word' => 'Hello'], $c->intersect(new $collection(['first_world' => 'Hello', 'last_word' => 'World']))->all());
+		$this->assertSame(['first_word' => 'Hello'], $c->intersect(new $collection(['first_world' => 'Hello', 'last_word' => 'World']))->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testIntersectByKeysNull($collection)
+	public function testIntersectByKeysNull(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Mateus', 'age' => 18]);
-		$this->assertEquals([], $c->intersect_by_keys(null)->all());
+		$this->assertSame([], $c->intersect_by_keys(null)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testIntersectByKeys($collection)
+	public function testIntersectByKeys(string $collection ): void
 	{
 		$c = new $collection(['name' => 'Mateus', 'age' => 18]);
-		$this->assertEquals(['name' => 'Mateus'], $c->intersect_by_keys(new $collection(['name' => 'Mateus', 'surname' => 'Guimaraes']))->all());
+		$this->assertSame(['name' => 'Mateus'], $c->intersect_by_keys(new $collection(['name' => 'Mateus', 'surname' => 'Guimaraes']))->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnique($collection)
+	public function testUnique(string $collection ): void
 	{
 		$c = new $collection(['Hello', 'World', 'World']);
-		$this->assertEquals(['Hello', 'World'], $c->unique()->all());
+		$this->assertSame(['Hello', 'World'], $c->unique()->all());
 
 		$c = new $collection([[1, 2], [1, 2], [2, 3], [3, 4], [2, 3]]);
-		$this->assertEquals([[1, 2], [2, 3], [3, 4]], $c->unique()->values()->all());
+		$this->assertSame([[1, 2], [2, 3], [3, 4]], $c->unique()->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUniqueWithCallback($collection)
+	public function testUniqueWithCallback(string $collection ): void
 	{
 		$c = new $collection([
 			1 => ['id' => 1, 'first' => 'Taylor', 'last' => 'Otwell'],
@@ -1303,32 +1441,34 @@ class CollectionTest extends FrameworkTestCase {
 			6 => ['id' => 6, 'first' => 'Taylor', 'last' => 'Swift'],
 		]);
 
-		$this->assertEquals([
+		$this->assertSame([
 			1 => ['id' => 1, 'first' => 'Taylor', 'last' => 'Otwell'],
 			3 => ['id' => 3, 'first' => 'Abigail', 'last' => 'Otwell'],
 		], $c->unique('first')->all());
 
-		$this->assertEquals([
+		$this->assertSame([
 			1 => ['id' => 1, 'first' => 'Taylor', 'last' => 'Otwell'],
 			3 => ['id' => 3, 'first' => 'Abigail', 'last' => 'Otwell'],
 			5 => ['id' => 5, 'first' => 'Taylor', 'last' => 'Swift'],
-		], $c->unique(function ($item) {
+		], $c->unique(static function ($item) {
 			return $item['first'].$item['last'];
 		})->all());
 
-		$this->assertEquals([
+		$this->assertSame([
 			1 => ['id' => 1, 'first' => 'Taylor', 'last' => 'Otwell'],
 			2 => ['id' => 2, 'first' => 'Taylor', 'last' => 'Otwell'],
-		], $c->unique(function ($item, $key) {
+		], $c->unique(static function ($item, $key) {
 			return $key % 2;
 		})->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUniqueStrict($collection)
+	public function testUniqueStrict(string $collection ): void
 	{
 		$c = new $collection([
 			[
@@ -1345,7 +1485,7 @@ class CollectionTest extends FrameworkTestCase {
 			],
 		]);
 
-		$this->assertEquals([
+		$this->assertSame([
 			[
 				'id' => '0',
 				'name' => 'zero',
@@ -1359,29 +1499,35 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCollapse($collection)
+	public function testCollapse(string $collection ): void
 	{
 		$data = new $collection([[$object1 = new stdClass], [$object2 = new stdClass]]);
-		$this->assertEquals([$object1, $object2], $data->collapse()->all());
+		$this->assertSame([$object1, $object2], $data->collapse()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCollapseWithNestedCollections($collection)
+	public function testCollapseWithNestedCollections(string $collection ): void
 	{
 		$data = new $collection([new $collection([1, 2, 3]), new $collection([4, 5, 6])]);
-		$this->assertEquals([1, 2, 3, 4, 5, 6], $data->collapse()->all());
+		$this->assertSame([1, 2, 3, 4, 5, 6], $data->collapse()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testJoin($collection)
+	public function testJoin(string $collection ): void
 	{
 		$this->assertSame('a, b, c', (new $collection(['a', 'b', 'c']))->join(', '));
 
@@ -1396,24 +1542,26 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCrossJoin($collection)
+	public function testCrossJoin(string $collection ): void
 	{
 		// Cross join with an array
-		$this->assertEquals(
+		$this->assertSame(
 			[[1, 'a'], [1, 'b'], [2, 'a'], [2, 'b']],
 			(new $collection([1, 2]))->cross_join(['a', 'b'])->all()
 		);
 
 		// Cross join with a collection
-		$this->assertEquals(
+		$this->assertSame(
 			[[1, 'a'], [1, 'b'], [2, 'a'], [2, 'b']],
 			(new $collection([1, 2]))->cross_join(new $collection(['a', 'b']))->all()
 		);
 
 		// Cross join with 2 collections
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				[1, 'a', 'I'], [1, 'a', 'II'],
 				[1, 'b', 'I'], [1, 'b', 'II'],
@@ -1429,55 +1577,61 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSort($collection)
+	public function testSort(string $collection ): void
 	{
 		$data = (new $collection([5, 3, 1, 2, 4]))->sort();
-		$this->assertEquals([1, 2, 3, 4, 5], $data->values()->all());
+		$this->assertSame([1, 2, 3, 4, 5], $data->values()->all());
 
 		$data = (new $collection([-1, -3, -2, -4, -5, 0, 5, 3, 1, 2, 4]))->sort();
-		$this->assertEquals([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], $data->values()->all());
+		$this->assertSame([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], $data->values()->all());
 
 		$data = (new $collection(['foo', 'bar-10', 'bar-1']))->sort();
-		$this->assertEquals(['bar-1', 'bar-10', 'foo'], $data->values()->all());
+		$this->assertSame(['bar-1', 'bar-10', 'foo'], $data->values()->all());
 
 		$data = (new $collection(['T2', 'T1', 'T10']))->sort();
-		$this->assertEquals(['T1', 'T10', 'T2'], $data->values()->all());
+		$this->assertSame(['T1', 'T10', 'T2'], $data->values()->all());
 
 		$data = (new $collection(['T2', 'T1', 'T10']))->sort(SORT_NATURAL);
-		$this->assertEquals(['T1', 'T2', 'T10'], $data->values()->all());
+		$this->assertSame(['T1', 'T2', 'T10'], $data->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSortDesc($collection)
+	public function testSortDesc(string $collection ): void
 	{
 		$data = (new $collection([5, 3, 1, 2, 4]))->sort_desc();
-		$this->assertEquals([5, 4, 3, 2, 1], $data->values()->all());
+		$this->assertSame([5, 4, 3, 2, 1], $data->values()->all());
 
 		$data = (new $collection([-1, -3, -2, -4, -5, 0, 5, 3, 1, 2, 4]))->sort_desc();
-		$this->assertEquals([5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5], $data->values()->all());
+		$this->assertSame([5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5], $data->values()->all());
 
 		$data = (new $collection(['bar-1', 'foo', 'bar-10']))->sort_desc();
-		$this->assertEquals(['foo', 'bar-10', 'bar-1'], $data->values()->all());
+		$this->assertSame(['foo', 'bar-10', 'bar-1'], $data->values()->all());
 
 		$data = (new $collection(['T2', 'T1', 'T10']))->sort_desc();
-		$this->assertEquals(['T2', 'T10', 'T1'], $data->values()->all());
+		$this->assertSame(['T2', 'T10', 'T1'], $data->values()->all());
 
 		$data = (new $collection(['T2', 'T1', 'T10']))->sort_desc(SORT_NATURAL);
-		$this->assertEquals(['T10', 'T2', 'T1'], $data->values()->all());
+		$this->assertSame(['T10', 'T2', 'T1'], $data->values()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSortWithCallback($collection)
+	public function testSortWithCallback(string $collection ): void
 	{
-		$data = (new $collection([5, 3, 1, 2, 4]))->sort(function ($a, $b) {
+		$data = (new $collection([5, 3, 1, 2, 4]))->sort(static function ($a, $b) {
 			if ($a === $b) {
 				return 0;
 			}
@@ -1485,73 +1639,81 @@ class CollectionTest extends FrameworkTestCase {
 			return ($a < $b) ? -1 : 1;
 		});
 
-		$this->assertEquals(range(1, 5), array_values($data->all()));
+		$this->assertSame(range(1, 5), array_values($data->all()));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSortBy($collection)
+	public function testSortBy(string $collection ): void
 	{
 		$data = new $collection(['taylor', 'dayle']);
-		$data = $data->sort_by(function ($x) {
+		$data = $data->sort_by(static function ($x) {
 			return $x;
 		});
 
-		$this->assertEquals(['dayle', 'taylor'], array_values($data->all()));
+		$this->assertSame(['dayle', 'taylor'], array_values($data->all()));
 
 		$data = new $collection(['dayle', 'taylor']);
-		$data = $data->sort_by_desc(function ($x) {
+		$data = $data->sort_by_desc(static function ($x) {
 			return $x;
 		});
 
-		$this->assertEquals(['taylor', 'dayle'], array_values($data->all()));
+		$this->assertSame(['taylor', 'dayle'], array_values($data->all()));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSortByString($collection)
+	public function testSortByString(string $collection ): void
 	{
 		$data = new $collection([['name' => 'taylor'], ['name' => 'dayle']]);
 		$data = $data->sort_by('name', SORT_STRING);
 
-		$this->assertEquals([['name' => 'dayle'], ['name' => 'taylor']], array_values($data->all()));
+		$this->assertSame([['name' => 'dayle'], ['name' => 'taylor']], array_values($data->all()));
 
 		$data = new $collection([['name' => 'taylor'], ['name' => 'dayle']]);
 		$data = $data->sort_by('name', SORT_STRING);
 
-		$this->assertEquals([['name' => 'dayle'], ['name' => 'taylor']], array_values($data->all()));
+		$this->assertSame([['name' => 'dayle'], ['name' => 'taylor']], array_values($data->all()));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSortByAlwaysReturnsAssoc($collection)
+	public function testSortByAlwaysReturnsAssoc(string $collection ): void
 	{
 		$data = new $collection(['a' => 'taylor', 'b' => 'dayle']);
-		$data = $data->sort_by(function ($x) {
+		$data = $data->sort_by(static function ($x) {
 			return $x;
 		});
 
-		$this->assertEquals(['b' => 'dayle', 'a' => 'taylor'], $data->all());
+		$this->assertSame(['b' => 'dayle', 'a' => 'taylor'], $data->all());
 
 		$data = new $collection(['taylor', 'dayle']);
-		$data = $data->sort_by(function ($x) {
+		$data = $data->sort_by(static function ($x) {
 			return $x;
 		});
 
-		$this->assertEquals([1 => 'dayle', 0 => 'taylor'], $data->all());
+		$this->assertSame([1 => 'dayle', 0 => 'taylor'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSortKeys($collection)
+	public function testSortKeys(string $collection ): void
 	{
 		$data = new $collection(['b' => 'dayle', 'a' => 'taylor']);
 
@@ -1560,9 +1722,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSortKeysDesc($collection)
+	public function testSortKeysDesc(string $collection ): void
 	{
 		$data = new $collection(['a' => 'taylor', 'b' => 'dayle']);
 
@@ -1571,9 +1735,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReverse($collection)
+	public function testReverse(string $collection ): void
 	{
 		$data = new $collection(['zaeed', 'alan']);
 		$reversed = $data->reverse();
@@ -1588,39 +1754,48 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFlip($collection)
+	public function testFlip(string $collection ): void
 	{
 		$data = new $collection(['name' => 'taylor', 'framework' => 'laravel']);
-		$this->assertEquals(['taylor' => 'name', 'laravel' => 'framework'], $data->flip()->to_array());
+		$this->assertSame(['taylor' => 'name', 'laravel' => 'framework'], $data->flip()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testChunk($collection)
+	public function testChunk(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 		$data = $data->chunk(3);
 
 		$this->assertInstanceOf($collection, $data);
-		$this->assertInstanceOf($collection, $data->first());
+		$first = $data->first();
+		$this->assertInstanceOf($collection, $first);
 		$this->assertCount(4, $data);
-		$this->assertEquals([1, 2, 3], $data->first()->to_array());
-		$this->assertEquals([9 => 10], $data->get(3)->to_array());
+		$this->assertSame([1, 2, 3], $first->to_array());
+		$fourth = $data->get(3);
+		$this->assertInstanceOf($collection, $fourth);
+		$this->assertSame([9 => 10], $fourth->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testChunkWhenGivenZeroAsSize($collection)
+	public function testChunkWhenGivenZeroAsSize(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[],
 			$data->chunk(0)->to_array()
 		);
@@ -1628,13 +1803,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testChunkWhenGivenLessThanZero($collection)
+	public function testChunkWhenGivenLessThanZero(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[],
 			$data->chunk(-1)->to_array()
 		);
@@ -1642,94 +1819,106 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testEvery($collection)
-//	{
-//		$c = new $collection([]);
-//		$this->assertTrue($c->every('key', 'value'));
-//		$this->assertTrue($c->every(function () {
-//			return false;
-//		}));
-//
-//		$c = new $collection([['age' => 18], ['age' => 20], ['age' => 20]]);
-//		$this->assertFalse($c->every('age', 18));
-//		$this->assertTrue($c->every('age', '>=', 18));
-//		$this->assertTrue($c->every(function ($item) {
-//			return $item['age'] >= 18;
-//		}));
-//		$this->assertFalse($c->every(function ($item) {
-//			return $item['age'] >= 20;
-//		}));
-//
-//		$c = new $collection([null, null]);
-//		$this->assertTrue($c->every(function ($item) {
-//			return $item === null;
-//		}));
-//
-//		$c = new $collection([['active' => true], ['active' => true]]);
-//		$this->assertTrue($c->every('active'));
-//		$this->assertTrue($c->every->active);
-//		$this->assertFalse($c->concat([['active' => false]])->every->active);
-//	}
+	public function testEvery(string $collection ): void
+	{
+		$c = new $collection([]);
+		$this->assertTrue($c->every('key', 'value'));
+		$this->assertTrue($c->every(function () {
+			return false;
+		}));
+
+		$c = new $collection([['age' => 18], ['age' => 20], ['age' => 20]]);
+		$this->assertFalse($c->every('age', 18));
+		$this->assertTrue($c->every('age', '>=', 18));
+		$this->assertTrue($c->every(function ($item) {
+			return $item['age'] >= 18;
+		}));
+		$this->assertFalse($c->every(function ($item) {
+			return $item['age'] >= 20;
+		}));
+
+		$c = new $collection([null, null]);
+		$this->assertTrue($c->every(function ($item) {
+			return $item === null;
+		}));
+
+		$c = new $collection([['active' => true], ['active' => true]]);
+		$this->assertTrue($c->every('active'));
+		$this->assertTrue($c->every->active);
+		$this->assertFalse($c->concat([['active' => false]])->every->active);
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testExcept($collection)
-//	{
-//		$data = new $collection(['first' => 'Taylor', 'last' => 'Otwell', 'email' => 'taylorotwell@gmail.com']);
-//
-//		$this->assertEquals(['first' => 'Taylor'], $data->except(['last', 'email', 'missing'])->all());
-//		$this->assertEquals(['first' => 'Taylor'], $data->except('last', 'email', 'missing')->all());
-//
-//		$this->assertEquals(['first' => 'Taylor'], $data->except(collect(['last', 'email', 'missing']))->all());
-//		$this->assertEquals(['first' => 'Taylor', 'email' => 'taylorotwell@gmail.com'], $data->except(['last'])->all());
-//		$this->assertEquals(['first' => 'Taylor', 'email' => 'taylorotwell@gmail.com'], $data->except('last')->all());
-//	}
+	public function testExcept(string $collection ): void
+	{
+		$data = new $collection(['first' => 'Taylor', 'last' => 'Otwell', 'email' => 'taylorotwell@gmail.com']);
+
+		$this->assertSame(['first' => 'Taylor'], $data->except(['last', 'email', 'missing'])->all());
+		$this->assertSame(['first' => 'Taylor'], $data->except('last', 'email', 'missing')->all());
+
+		$this->assertSame(['first' => 'Taylor'], $data->except(collect(['last', 'email', 'missing']))->all());
+		$this->assertSame(['first' => 'Taylor', 'email' => 'taylorotwell@gmail.com'], $data->except(['last'])->all());
+		$this->assertSame(['first' => 'Taylor', 'email' => 'taylorotwell@gmail.com'], $data->except('last')->all());
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testExceptSelf($collection)
+	public function testExceptSelf(string $collection ): void
 	{
 		$data = new $collection(['first' => 'Taylor', 'last' => 'Otwell']);
-		$this->assertEquals(['first' => 'Taylor', 'last' => 'Otwell'], $data->except($data)->all());
+		$this->assertSame(['first' => 'Taylor', 'last' => 'Otwell'], $data->except($data)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPluckWithArrayAndObjectValues($collection)
+	public function testPluckWithArrayAndObjectValues(string $collection ): void
 	{
 		$data = new $collection([(object) ['name' => 'taylor', 'email' => 'foo'], ['name' => 'dayle', 'email' => 'bar']]);
-		$this->assertEquals(['taylor' => 'foo', 'dayle' => 'bar'], $data->pluck('email', 'name')->all());
-		$this->assertEquals(['foo', 'bar'], $data->pluck('email')->all());
+		$this->assertSame(['taylor' => 'foo', 'dayle' => 'bar'], $data->pluck('email', 'name')->all());
+		$this->assertSame(['foo', 'bar'], $data->pluck('email')->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPluckWithArrayAccessValues($collection)
+	public function testPluckWithArrayAccessValues(string $collection ): void
 	{
 		$data = new $collection([
 			new TestArrayAccessImplementation(['name' => 'taylor', 'email' => 'foo']),
 			new TestArrayAccessImplementation(['name' => 'dayle', 'email' => 'bar']),
 		]);
 
-		$this->assertEquals(['taylor' => 'foo', 'dayle' => 'bar'], $data->pluck('email', 'name')->all());
-		$this->assertEquals(['foo', 'bar'], $data->pluck('email')->all());
+		$this->assertSame(['taylor' => 'foo', 'dayle' => 'bar'], $data->pluck('email', 'name')->all());
+		$this->assertSame(['foo', 'bar'], $data->pluck('email')->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testHas($collection)
+	public function testHas(string $collection ): void
 	{
 		$data = new $collection(['id' => 1, 'first' => 'Hello', 'second' => 'World']);
 		$this->assertTrue($data->has('first'));
@@ -1740,9 +1929,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testImplode($collection)
+	public function testImplode(string $collection ): void
 	{
 		$data = new $collection([['name' => 'taylor', 'email' => 'foo'], ['name' => 'dayle', 'email' => 'bar']]);
 		$this->assertSame('foobar', $data->implode('email'));
@@ -1755,9 +1946,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testImplodeStringable($collection)
+	public function testImplodeStringable(string $collection ): void
 	{
 		$data = new $collection( [
 			Stringable::make( 'example' ),
@@ -1768,7 +1961,7 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertSame( 'example string here', $data->implode( ' ' ) );
 		$this->assertSame( 'example,string,here', $data->implode( ',' ) );
 
-		$this->assertEquals(
+		$this->assertSame(
 			'another-example-here',
 			Stringable::make( 'another example here' )->explode( ' ' )->implode( '-' ),
 		);
@@ -1776,9 +1969,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testImplodeStr($collection)
+	public function testImplodeStr(string $collection ): void
 	{
 		$data = new $collection( [
 			Stringable::make( 'example' ),
@@ -1786,77 +1981,83 @@ class CollectionTest extends FrameworkTestCase {
 			Stringable::make( 'here' ),
 		] );
 
-		$this->assertInstanceof( \Mantle\Support\Stringable::class, $data->implode_str( ' ' ) );
-		$this->assertSame( 'example string here', $data->implode_str( ' ' )->value() );
+		$result = $data->implode_str( ' ' );
+		$this->assertSame( 'example string here', $result->value() );
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTake($collection)
+	public function testTake(string $collection ): void
 	{
 		$data = new $collection(['taylor', 'dayle', 'shawn']);
 		$data = $data->take(2);
-		$this->assertEquals(['taylor', 'dayle'], $data->all());
+		$this->assertSame(['taylor', 'dayle'], $data->all());
 	}
 
-	public function testPut()
+	public function testPut(): void
 	{
 		$data = new Collection(['name' => 'taylor', 'email' => 'foo']);
 		$data = $data->put('name', 'dayle');
-		$this->assertEquals(['name' => 'dayle', 'email' => 'foo'], $data->all());
+		$this->assertSame(['name' => 'dayle', 'email' => 'foo'], $data->all());
 	}
 
-	public function testPutWithNoKey()
+	public function testPutWithNoKey(): void
 	{
 		$data = new Collection(['taylor', 'shawn']);
 		$data = $data->put(null, 'dayle');
-		$this->assertEquals(['taylor', 'shawn', 'dayle'], $data->all());
+		$this->assertSame(['taylor', 'shawn', 'dayle'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testRandom($collection)
-//	{
-//		$data = new $collection([1, 2, 3, 4, 5, 6]);
-//
-//		$random = $data->random();
-//		$this->assertIsInt($random);
-//		$this->assertContains($random, $data->all());
-//
-//		$random = $data->random(0);
-//		$this->assertInstanceOf($collection, $random);
-//		$this->assertCount(0, $random);
-//
-//		$random = $data->random(1);
-//		$this->assertInstanceOf($collection, $random);
-//		$this->assertCount(1, $random);
-//
-//		$random = $data->random(2);
-//		$this->assertInstanceOf($collection, $random);
-//		$this->assertCount(2, $random);
-//
-//		$random = $data->random('0');
-//		$this->assertInstanceOf($collection, $random);
-//		$this->assertCount(0, $random);
-//
-//		$random = $data->random('1');
-//		$this->assertInstanceOf($collection, $random);
-//		$this->assertCount(1, $random);
-//
-//		$random = $data->random('2');
-//		$this->assertInstanceOf($collection, $random);
-//		$this->assertCount(2, $random);
-//	}
+	public function testRandom(string $collection ): void
+	{
+		$data = new $collection([1, 2, 3, 4, 5, 6]);
+
+		$random = $data->random();
+		$this->assertIsInt($random);
+		$this->assertContains($random, $data->all());
+
+		$random = $data->random(0);
+		$this->assertInstanceOf($collection, $random);
+		$this->assertCount(0, $random);
+
+		$random = $data->random(1);
+		$this->assertInstanceOf($collection, $random);
+		$this->assertCount(1, $random);
+
+		$random = $data->random(2);
+		$this->assertInstanceOf($collection, $random);
+		$this->assertCount(2, $random);
+
+		$random = $data->random('0');
+		$this->assertInstanceOf($collection, $random);
+		$this->assertCount(0, $random);
+
+		$random = $data->random('1');
+		$this->assertInstanceOf($collection, $random);
+		$this->assertCount(1, $random);
+
+		$random = $data->random('2');
+		$this->assertInstanceOf($collection, $random);
+		$this->assertCount(2, $random);
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testRandomOnEmptyCollection($collection)
+	public function testRandomOnEmptyCollection(string $collection ): void
 	{
 		$data = new $collection;
 
@@ -1871,20 +2072,24 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeLast($collection)
+	public function testTakeLast(string $collection ): void
 	{
 		$data = new $collection(['taylor', 'dayle', 'shawn']);
 		$data = $data->take(-2);
-		$this->assertEquals([1 => 'dayle', 2 => 'shawn'], $data->all());
+		$this->assertSame([1 => 'dayle', 2 => 'shawn'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeUntilUsingValue($collection)
+	public function testTakeUntilUsingValue(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4]);
 
@@ -1895,13 +2100,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeUntilUsingCallback($collection)
+	public function testTakeUntilUsingCallback(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4]);
 
-		$data = $data->take_until(function ($item) {
+		$data = $data->take_until(static function ($item) {
 			return $item >= 3;
 		});
 
@@ -1910,9 +2117,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeUntilReturnsAllItemsForUnmetValue($collection)
+	public function testTakeUntilReturnsAllItemsForUnmetValue(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4]);
 
@@ -1920,7 +2129,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$this->assertSame($data->to_array(), $actual->to_array());
 
-		$actual = $data->take_until(function ($item) {
+		$actual = $data->take_until(static function ($item) {
 			return $item >= 99;
 		});
 
@@ -1929,9 +2138,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeUntilCanBeProxied($collection)
+	public function testTakeUntilCanBeProxied(string $collection ): void
 	{
 		$data = new $collection([
 			new TestSupportCollectionHigherOrderItem('Adam'),
@@ -1948,9 +2159,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeWhileUsingValue($collection)
+	public function testTakeWhileUsingValue(string $collection ): void
 	{
 		$data = new $collection([1, 1, 2, 2, 3, 3]);
 
@@ -1961,13 +2174,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeWhileUsingCallback($collection)
+	public function testTakeWhileUsingCallback(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4]);
 
-		$data = $data->take_while(function ($item) {
+		$data = $data->take_while(static function ($item) {
 			return $item < 3;
 		});
 
@@ -1976,9 +2191,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeWhileReturnsNoItemsForUnmetValue($collection)
+	public function testTakeWhileReturnsNoItemsForUnmetValue(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4]);
 
@@ -1986,7 +2203,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$this->assertSame([], $actual->to_array());
 
-		$actual = $data->take_while(function ($item) {
+		$actual = $data->take_while(static function ($item) {
 			return $item == 99;
 		});
 
@@ -1995,9 +2212,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTakeWhileCanBeProxied($collection)
+	public function testTakeWhileCanBeProxied(string $collection ): void
 	{
 		$data = new $collection([
 			new TestSupportCollectionHigherOrderItem('Adam'),
@@ -2013,10 +2232,10 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertSame('Adam', $actual->get(1)->name);
 	}
 
-	/**
-	 * @dataProvider collectionClassProvider
-	 */
-	#[DataProvider( 'collectionClassProvider' )]
+//	/**
+//	 * @dataProvider collectionClassProvider
+//	 */
+//	#[DataProvider( 'collectionClassProvider' )]
 //	public function testMacroable($collection)
 //	{
 //		// Foo() macro : unique values starting with A
@@ -2033,10 +2252,10 @@ class CollectionTest extends FrameworkTestCase {
 //		$this->assertSame(['a', 'aa', 'aaa'], $c->foo()->all());
 //	}
 
-	/**
-	 * @dataProvider collectionClassProvider
-	 */
-	#[DataProvider( 'collectionClassProvider' )]
+//	/**
+//	 * @dataProvider collectionClassProvider
+//	 */
+//	#[DataProvider( 'collectionClassProvider' )]
 //	public function testCanAddMethodsToProxy($collection)
 //	{
 //		$collection::macro('adults', function ($callback) {
@@ -2054,333 +2273,384 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMakeMethod($collection)
+	public function testMakeMethod(string $collection ): void
 	{
 		$data = $collection::make('foo');
-		$this->assertEquals(['foo'], $data->all());
+		$this->assertSame(['foo'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMakeMethodFromNull($collection)
+	public function testMakeMethodFromNull(string $collection ): void
 	{
 		$data = $collection::make(null);
-		$this->assertEquals([], $data->all());
+		$this->assertSame([], $data->all());
 
 		$data = $collection::make();
-		$this->assertEquals([], $data->all());
+		$this->assertSame([], $data->all()); // @phpstan-ignore method.alreadyNarrowedType (make() without arguments is inferred as an empty collection, so all() is known to be [])
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMakeMethodFromCollection($collection)
+	public function testMakeMethodFromCollection(string $collection ): void
 	{
 		$firstCollection = $collection::make(['foo' => 'bar']);
 		$secondCollection = $collection::make($firstCollection);
-		$this->assertEquals(['foo' => 'bar'], $secondCollection->all());
+		$this->assertSame(['foo' => 'bar'], $secondCollection->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMakeMethodFromArray($collection)
+	public function testMakeMethodFromArray(string $collection ): void
 	{
 		$data = $collection::make(['foo' => 'bar']);
-		$this->assertEquals(['foo' => 'bar'], $data->all());
+		$this->assertSame(['foo' => 'bar'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWrapWithScalar($collection)
+	public function testWrapWithScalar(string $collection ): void
 	{
 		$data = $collection::wrap('foo');
-		$this->assertEquals(['foo'], $data->all());
+		$this->assertSame(['foo'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWrapWithArray($collection)
+	public function testWrapWithArray(string $collection ): void
 	{
 		$data = $collection::wrap(['foo']);
-		$this->assertEquals(['foo'], $data->all());
+		$this->assertSame(['foo'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWrapWithArrayable($collection)
+	public function testWrapWithArrayable(string $collection ): void
 	{
 		$data = $collection::wrap($o = new TestArrayableObject);
-		$this->assertEquals([$o], $data->all());
+		$this->assertSame([$o], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWrapWithJsonable($collection)
+	public function testWrapWithJsonable(string $collection ): void
 	{
 		$data = $collection::wrap($o = new TestJsonableObject);
-		$this->assertEquals([$o], $data->all());
+		$this->assertSame([$o], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWrapWithJsonSerialize($collection)
+	public function testWrapWithJsonSerialize(string $collection ): void
 	{
 		$data = $collection::wrap($o = new TestJsonSerializeObject);
-		$this->assertEquals([$o], $data->all());
+		$this->assertSame([$o], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testWrapWithCollectionClass($collection)
-//	{
-//		$data = $collection::wrap($collection::make(['foo']));
-//		$this->assertEquals(['foo'], $data->all());
-//	}
-
-	/**
-	 * @dataProvider collectionClassProvider
-	 */
-	#[DataProvider( 'collectionClassProvider' )]
-//	public function testWrapWithCollectionSubclass($collection)
-//	{
-//		$data = TestCollectionSubclass::wrap($collection::make(['foo']));
-//		$this->assertEquals(['foo'], $data->all());
-//		$this->assertInstanceOf(TestCollectionSubclass::class, $data);
-//	}
-
-	/**
-	 * @dataProvider collectionClassProvider
-	 */
-	#[DataProvider( 'collectionClassProvider' )]
-//	public function testUnwrapCollection($collection)
-//	{
-//		$data = new $collection(['foo']);
-//		$this->assertEquals(['foo'], $collection::unwrap($data));
-//	}
-
-	/**
-	 * @dataProvider collectionClassProvider
-	 */
-	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnwrapCollectionWithArray($collection)
+	public function testWrapWithCollectionClass(string $collection ): void
 	{
-		$this->assertEquals(['foo'], $collection::unwrap(['foo']));
+		$data = $collection::wrap($collection::make(['foo']));
+		$this->assertSame(['foo'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnwrapCollectionWithScalar($collection)
+	public function testWrapWithCollectionSubclass(string $collection ): void
+	{
+		$data = TestCollectionSubclass::wrap($collection::make(['foo']));
+		$this->assertSame(['foo'], $data->all());
+	}
+
+	/**
+	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
+	#[DataProvider( 'collectionClassProvider' )]
+	public function testUnwrapCollection(string $collection ): void
+	{
+		$data = new $collection(['foo']);
+		$this->assertSame(['foo'], $collection::unwrap($data));
+	}
+
+	/**
+	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
+	#[DataProvider( 'collectionClassProvider' )]
+	public function testUnwrapCollectionWithArray(string $collection ): void
+	{
+		$this->assertSame(['foo'], $collection::unwrap(['foo']));
+	}
+
+	/**
+	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
+	#[DataProvider( 'collectionClassProvider' )]
+	public function testUnwrapCollectionWithScalar(string $collection ): void
 	{
 		$this->assertSame('foo', $collection::unwrap('foo'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTimesMethod($collection)
+	public function testTimesMethod(string $collection ): void
 	{
-		$two = $collection::times(2, function ($number) {
+		$two = $collection::times(2, static function ($number) {
 			return 'slug-'.$number;
 		});
 
-		$zero = $collection::times(0, function ($number) {
+		$zero = $collection::times(0, static function ($number) {
 			return 'slug-'.$number;
 		});
 
-		$negative = $collection::times(-4, function ($number) {
+		$negative = $collection::times(-4, static function ($number) {
 			return 'slug-'.$number;
 		});
 
 		$range = $collection::times(5);
 
-		$this->assertEquals(['slug-1', 'slug-2'], $two->all());
+		$this->assertSame(['slug-1', 'slug-2'], $two->all());
 		$this->assertTrue($zero->is_empty());
 		$this->assertTrue($negative->is_empty());
-		$this->assertEquals(range(1, 5), $range->all());
+		$this->assertSame(range(1, 5), $range->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConstructMakeFromObject($collection)
+	public function testConstructMakeFromObject(string $collection ): void
 	{
 		$object = new stdClass;
 		$object->foo = 'bar';
 		$data = $collection::make($object);
-		$this->assertEquals(['foo' => 'bar'], $data->all());
+		$this->assertSame(['foo' => 'bar'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConstructMethod($collection)
+	public function testConstructMethod(string $collection ): void
 	{
 		$data = new $collection('foo');
-		$this->assertEquals(['foo'], $data->all());
+		$this->assertSame(['foo'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConstructMethodFromNull($collection)
+	public function testConstructMethodFromNull(string $collection ): void
 	{
 		$data = new $collection(null);
-		$this->assertEquals([], $data->all());
+		$this->assertSame([], $data->all());
 
 		$data = new $collection;
-		$this->assertEquals([], $data->all());
+		$this->assertSame([], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConstructMethodFromCollection($collection)
+	public function testConstructMethodFromCollection(string $collection ): void
 	{
 		$firstCollection = new $collection(['foo' => 'bar']);
 		$secondCollection = new $collection($firstCollection);
-		$this->assertEquals(['foo' => 'bar'], $secondCollection->all());
+		$this->assertSame(['foo' => 'bar'], $secondCollection->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConstructMethodFromArray($collection)
+	public function testConstructMethodFromArray(string $collection ): void
 	{
 		$data = new $collection(['foo' => 'bar']);
-		$this->assertEquals(['foo' => 'bar'], $data->all());
+		$this->assertSame(['foo' => 'bar'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConstructMethodFromObject($collection)
+	public function testConstructMethodFromObject(string $collection ): void
 	{
 		$object = new stdClass;
 		$object->foo = 'bar';
 		$data = new $collection($object);
-		$this->assertEquals(['foo' => 'bar'], $data->all());
+		$this->assertSame(['foo' => 'bar'], $data->all());
 	}
 
-	public function testSplice()
+	public function testSplice(): void
 	{
 		$data = new Collection(['foo', 'baz']);
 		$data->splice(1);
-		$this->assertEquals(['foo'], $data->all());
+		$this->assertSame(['foo'], $data->all());
 
 		$data = new Collection(['foo', 'baz']);
 		$data->splice(1, 0, 'bar');
-		$this->assertEquals(['foo', 'bar', 'baz'], $data->all());
+		$this->assertSame(['foo', 'bar', 'baz'], $data->all());
 
 		$data = new Collection(['foo', 'baz']);
 		$data->splice(1, 1);
-		$this->assertEquals(['foo'], $data->all());
+		$this->assertSame(['foo'], $data->all());
 
 		$data = new Collection(['foo', 'baz']);
 		$cut = $data->splice(1, 1, 'bar');
-		$this->assertEquals(['foo', 'bar'], $data->all());
-		$this->assertEquals(['baz'], $cut->all());
+		$this->assertSame(['foo', 'bar'], $data->all());
+		$this->assertSame(['baz'], $cut->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGetPluckValueWithAccessors($collection)
+	public function testGetPluckValueWithAccessors(string $collection ): void
 	{
 		$model = new TestAccessorEloquentTestStub(['some' => 'foo']);
 		$modelTwo = new TestAccessorEloquentTestStub(['some' => 'bar']);
 		$data = new $collection([$model, $modelTwo]);
 
-		$this->assertEquals(['foo', 'bar'], $data->pluck('some')->all());
+		$this->assertSame(['foo', 'bar'], $data->pluck('some')->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMap($collection)
+	public function testMap(string $collection ): void
 	{
 		$data = new $collection(['first' => 'taylor', 'last' => 'otwell']);
-		$data = $data->map(function ($item, $key) {
+		$data = $data->map(static function ($item, $key) {
 			return $key.'-'.strrev($item);
 		});
-		$this->assertEquals(['first' => 'first-rolyat', 'last' => 'last-llewto'], $data->all());
+		$this->assertSame(['first' => 'first-rolyat', 'last' => 'last-llewto'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapSpread($collection)
+	public function testMapSpread(string $collection ): void
 	{
 		$c = new $collection([[1, 'a'], [2, 'b']]);
 
-		$result = $c->map_spread(function ($number, $character) {
+		$result = $c->map_spread(static function ($number, $character) {
 			return "{$number}-{$character}";
 		});
-		$this->assertEquals(['1-a', '2-b'], $result->all());
+		$this->assertSame(['1-a', '2-b'], $result->all());
 
-		$result = $c->map_spread(function ($number, $character, $key) {
+		$result = $c->map_spread(static function ($number, $character, $key) {
 			return "{$number}-{$character}-{$key}";
 		});
-		$this->assertEquals(['1-a-0', '2-b-1'], $result->all());
+		$this->assertSame(['1-a-0', '2-b-1'], $result->all());
 
 		$c = new $collection([new Collection([1, 'a']), new Collection([2, 'b'])]);
-		$result = $c->map_spread(function ($number, $character, $key) {
+		$result = $c->map_spread(static function ($number, $character, $key) {
 			return "{$number}-{$character}-{$key}";
 		});
-		$this->assertEquals(['1-a-0', '2-b-1'], $result->all());
+		$this->assertSame(['1-a-0', '2-b-1'], $result->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testFlatMap($collection)
+	public function testFlatMap(string $collection ): void
 	{
 		$data = new $collection([
 			['name' => 'taylor', 'hobbies' => ['programming', 'basketball']],
 			['name' => 'adam', 'hobbies' => ['music', 'powerlifting']],
 		]);
-		$data = $data->flat_map(function ($person) {
+		$data = $data->flat_map(static function ($person) {
 			return $person['hobbies'];
 		});
-		$this->assertEquals(['programming', 'basketball', 'music', 'powerlifting'], $data->all());
+		$this->assertSame(['programming', 'basketball', 'music', 'powerlifting'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapToDictionary($collection)
+	public function testMapToDictionary(string $collection ): void
 	{
 		$data = new $collection([
 			['id' => 1, 'name' => 'A'],
@@ -2389,17 +2659,17 @@ class CollectionTest extends FrameworkTestCase {
 			['id' => 4, 'name' => 'B'],
 		]);
 
-		$groups = $data->map_to_dictionary(function ($item, $key) {
+		$groups = $data->map_to_dictionary(static function ($item, $key) {
 			return [$item['name'] => $item['id']];
 		});
 
 		$this->assertInstanceOf($collection, $groups);
-		$this->assertEquals(['A' => [1], 'B' => [2, 4], 'C' => [3]], $groups->to_array());
+		$this->assertSame(['A' => [1], 'B' => [2, 4], 'C' => [3]], $groups->to_array());
 		$this->assertIsArray($groups->get('A'));
 	}
 
-	public function testMapToDictionaryReturnFalsy() {
-		$groups = ( new Collection([1, 2, 3, 4, 5]) )->map_to_dictionary(function ($item, $key) {
+	public function testMapToDictionaryReturnFalsy(): void {
+		$groups = ( new Collection([1, 2, 3, 4, 5]) )->map_to_dictionary(static function ($item, $key) {
 			if (2 === $item) {
 				return null;
 			}
@@ -2407,29 +2677,33 @@ class CollectionTest extends FrameworkTestCase {
 			return ['key' => $item];
 		});
 
-		$this->assertEquals(['key' => [1, 3, 4, 5]], $groups->to_array());
+		$this->assertSame(['key' => [1, 3, 4, 5]], $groups->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapToDictionaryWithNumericKeys($collection)
+	public function testMapToDictionaryWithNumericKeys(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 2, 1]);
 
-		$groups = $data->map_to_dictionary(function ($item, $key) {
+		$groups = $data->map_to_dictionary(static function ($item, $key) {
 			return [$item => $key];
 		});
 
-		$this->assertEquals([1 => [0, 4], 2 => [1, 3], 3 => [2]], $groups->to_array());
+		$this->assertSame([1 => [0, 4], 2 => [1, 3], 3 => [2]], $groups->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapToGroups($collection)
+	public function testMapToGroups(string $collection ): void
 	{
 		$data = new $collection([
 			['id' => 1, 'name' => 'A'],
@@ -2438,45 +2712,49 @@ class CollectionTest extends FrameworkTestCase {
 			['id' => 4, 'name' => 'B'],
 		]);
 
-		$groups = $data->map_to_groups(function ($item, $key) {
+		$groups = $data->map_to_groups(static function ($item, $key) {
 			return [$item['name'] => $item['id']];
 		});
 
 		$this->assertInstanceOf($collection, $groups);
-		$this->assertEquals(['A' => [1], 'B' => [2, 4], 'C' => [3]], $groups->to_array());
+		$this->assertSame(['A' => [1], 'B' => [2, 4], 'C' => [3]], $groups->to_array());
 		$this->assertInstanceOf($collection, $groups->get('A'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapToGroupsWithNumericKeys($collection)
+	public function testMapToGroupsWithNumericKeys(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 2, 1]);
 
-		$groups = $data->map_to_groups(function ($item, $key) {
+		$groups = $data->map_to_groups(static function ($item, $key) {
 			return [$item => $key];
 		});
 
-		$this->assertEquals([1 => [0, 4], 2 => [1, 3], 3 => [2]], $groups->to_array());
+		$this->assertSame([1 => [0, 4], 2 => [1, 3], 3 => [2]], $groups->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapWithKeys($collection)
+	public function testMapWithKeys(string $collection ): void
 	{
 		$data = new $collection([
 			['name' => 'Blastoise', 'type' => 'Water', 'idx' => 9],
 			['name' => 'Charmander', 'type' => 'Fire', 'idx' => 4],
 			['name' => 'Dragonair', 'type' => 'Dragon', 'idx' => 148],
 		]);
-		$data = $data->map_with_keys(function ($pokemon) {
+		$data = $data->map_with_keys(static function ($pokemon) {
 			return [$pokemon['name'] => $pokemon['type']];
 		});
-		$this->assertEquals(
+		$this->assertSame(
 			['Blastoise' => 'Water', 'Charmander' => 'Fire', 'Dragonair' => 'Dragon'],
 			$data->all()
 		);
@@ -2484,16 +2762,18 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapWithKeysIntegerKeys($collection)
+	public function testMapWithKeysIntegerKeys(string $collection ): void
 	{
 		$data = new $collection([
 			['id' => 1, 'name' => 'A'],
 			['id' => 3, 'name' => 'B'],
 			['id' => 2, 'name' => 'C'],
 		]);
-		$data = $data->map_with_keys(function ($item) {
+		$data = $data->map_with_keys(static function ($item) {
 			return [$item['id'] => $item];
 		});
 		$this->assertSame(
@@ -2504,16 +2784,18 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapWithKeysMultipleRows($collection)
+	public function testMapWithKeysMultipleRows(string $collection ): void
 	{
 		$data = new $collection([
 			['id' => 1, 'name' => 'A'],
 			['id' => 2, 'name' => 'B'],
 			['id' => 3, 'name' => 'C'],
 		]);
-		$data = $data->map_with_keys(function ($item) {
+		$data = $data->map_with_keys(static function ($item) {
 			return [$item['id'] => $item['name'], $item['name'] => $item['id']];
 		});
 		$this->assertSame(
@@ -2531,16 +2813,18 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapWithKeysCallbackKey($collection)
+	public function testMapWithKeysCallbackKey(string $collection ): void
 	{
 		$data = new $collection([
 			3 => ['id' => 1, 'name' => 'A'],
 			5 => ['id' => 3, 'name' => 'B'],
 			4 => ['id' => 2, 'name' => 'C'],
 		]);
-		$data = $data->map_with_keys(function ($item, $key) {
+		$data = $data->map_with_keys(static function ($item, $key) {
 			return [$key => $item['id']];
 		});
 		$this->assertSame(
@@ -2551,9 +2835,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapInto($collection)
+	public function testMapInto(string $collection ): void
 	{
 		$data = new $collection([
 			'first', 'second',
@@ -2561,16 +2847,16 @@ class CollectionTest extends FrameworkTestCase {
 
 		$data = $data->map_into(TestCollectionMapIntoObject::class);
 
-		$this->assertSame('first', $data->get(0)->value);
-		$this->assertSame('second', $data->get(1)->value);
+		$this->assertSame('first', $data->get(0)?->value);
+		$this->assertSame('second', $data->get(1)?->value);
 	}
 
-	public function testNthWithOffsetBeyondStep() {
+	public function testNthWithOffsetBeyondStep(): void {
 		$this->assertEquals( [ 6, 9 ], ( new Collection( range( 1, 10 ) ) )->nth( 3, 5 )->all() );
 		$this->assertEquals( [ 3, 6, 9 ], ( new Collection( range( 1, 10 ) ) )->nth( 3, 2 )->all() );
 	}
 
-	public function testSoleThrowsMultipleItemsFoundException() {
+	public function testSoleThrowsMultipleItemsFoundException(): void {
 		try {
 			( new Collection( [ 1, 2 ] ) )->sole();
 			$this->fail( 'Expected Multiple_Items_Found_Exception' );
@@ -2579,7 +2865,7 @@ class CollectionTest extends FrameworkTestCase {
 		}
 	}
 
-	public function testDuplicatesStrictUsesStrictComparison() {
+	public function testDuplicatesStrictUsesStrictComparison(): void {
 		$this->assertSame(
 			[ 1 => 1, 8 => null ],
 			( new Collection( [ 1, 1, '1', 2, 2.0, 'a', 'A', null, null ] ) )->duplicates_strict()->all()
@@ -2590,7 +2876,7 @@ class CollectionTest extends FrameworkTestCase {
 		);
 	}
 
-	public function testWhereLooseNotEqual() {
+	public function testWhereLooseNotEqual(): void {
 		$c = new Collection( [ [ 'id' => 1 ], [ 'id' => 2 ], [ 'id' => 3 ] ] );
 
 		$this->assertEquals( [ 1, 3 ], $c->where( 'id', '!=', '2' )->pluck( 'id' )->values()->all() );
@@ -2601,9 +2887,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testNth($collection)
+	public function testNth(string $collection ): void
 	{
 		$data = new $collection([
 			6 => 'a',
@@ -2614,24 +2902,26 @@ class CollectionTest extends FrameworkTestCase {
 			3 => 'f',
 		]);
 
-		$this->assertEquals(['a', 'e'], $data->nth(4)->all());
-		$this->assertEquals(['b', 'f'], $data->nth(4, 1)->all());
-		$this->assertEquals(['c'], $data->nth(4, 2)->all());
-		$this->assertEquals(['d'], $data->nth(4, 3)->all());
+		$this->assertSame(['a', 'e'], $data->nth(4)->all());
+		$this->assertSame(['b', 'f'], $data->nth(4, 1)->all());
+		$this->assertSame(['c'], $data->nth(4, 2)->all());
+		$this->assertSame(['d'], $data->nth(4, 3)->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMapWithKeysOverwritingKeys($collection)
+	public function testMapWithKeysOverwritingKeys(string $collection ): void
 	{
 		$data = new $collection([
 			['id' => 1, 'name' => 'A'],
 			['id' => 2, 'name' => 'B'],
 			['id' => 1, 'name' => 'C'],
 		]);
-		$data = $data->map_with_keys(function ($item) {
+		$data = $data->map_with_keys(static function ($item) {
 			return [$item['id'] => $item['name']];
 		});
 		$this->assertSame(
@@ -2643,60 +2933,72 @@ class CollectionTest extends FrameworkTestCase {
 		);
 	}
 
-	public function testTransform()
+	public function testTransform(): void
 	{
 		$data = new Collection(['first' => 'taylor', 'last' => 'otwell']);
-		$data->transform(function ($item, $key) {
+		$data->transform(static function ($item, $key) {
 			return $key.'-'.strrev($item);
 		});
-		$this->assertEquals(['first' => 'first-rolyat', 'last' => 'last-llewto'], $data->all());
+		$this->assertSame(['first' => 'first-rolyat', 'last' => 'last-llewto'], $data->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGroupByAttribute($collection)
+	public function testGroupByAttribute(string $collection ): void
 	{
 		$data = new $collection([['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1'], ['rating' => 2, 'url' => '2']]);
 
 		$result = $data->group_by('rating');
-		$this->assertEquals([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
+		$this->assertSame([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
 
 		$result = $data->group_by('url');
-		$this->assertEquals([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
+		$this->assertSame([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGroupByCallable($collection)
+	public function testGroupByCallable(string $collection ): void
 	{
 		$data = new $collection([['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1'], ['rating' => 2, 'url' => '2']]);
 
 		$result = $data->group_by([$this, 'sortByRating']);
-		$this->assertEquals([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
+		$this->assertSame([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
 
 		$result = $data->group_by([$this, 'sortByUrl']);
-		$this->assertEquals([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
+		$this->assertSame([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
 	}
 
-	public function sortByRating(array $value)
+	/**
+	 * @param array{rating: int, url: string} $value
+	 */
+	public function sortByRating(array $value): int|string
 	{
 		return $value['rating'];
 	}
 
-	public function sortByUrl(array $value)
+	/**
+	 * @param array{rating: int, url: string} $value
+	 */
+	public function sortByUrl(array $value): int|string
 	{
 		return $value['url'];
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGroupByAttributePreservingKeys($collection)
+	public function testGroupByAttributePreservingKeys(string $collection ): void
 	{
 		$data = new $collection([10 => ['rating' => 1, 'url' => '1'],	 20 => ['rating' => 1, 'url' => '1'],	 30 => ['rating' => 2, 'url' => '2']]);
 
@@ -2707,33 +3009,37 @@ class CollectionTest extends FrameworkTestCase {
 			2 => [30 => ['rating' => 2, 'url' => '2']],
 		];
 
-		$this->assertEquals($expected_result, $result->to_array());
+		$this->assertSame($expected_result, $result->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGroupByClosureWhereItemsHaveSingleGroup($collection)
+	public function testGroupByClosureWhereItemsHaveSingleGroup(string $collection ): void
 	{
 		$data = new $collection([['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1'], ['rating' => 2, 'url' => '2']]);
 
-		$result = $data->group_by(function ($item) {
+		$result = $data->group_by(static function ($item) {
 			return $item['rating'];
 		});
 
-		$this->assertEquals([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
+		$this->assertSame([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGroupByClosureWhereItemsHaveSingleGroupPreservingKeys($collection)
+	public function testGroupByClosureWhereItemsHaveSingleGroupPreservingKeys(string $collection ): void
 	{
 		$data = new $collection([10 => ['rating' => 1, 'url' => '1'], 20 => ['rating' => 1, 'url' => '1'], 30 => ['rating' => 2, 'url' => '2']]);
 
-		$result = $data->group_by(function ($item) {
+		$result = $data->group_by(static function ($item) {
 			return $item['rating'];
 		}, true);
 
@@ -2742,14 +3048,16 @@ class CollectionTest extends FrameworkTestCase {
 			2 => [30 => ['rating' => 2, 'url' => '2']],
 		];
 
-		$this->assertEquals($expected_result, $result->to_array());
+		$this->assertSame($expected_result, $result->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGroupByClosureWhereItemsHaveMultipleGroups($collection)
+	public function testGroupByClosureWhereItemsHaveMultipleGroups(string $collection ): void
 	{
 		$data = new $collection([
 			['user' => 1, 'roles' => ['Role_1', 'Role_3']],
@@ -2757,7 +3065,7 @@ class CollectionTest extends FrameworkTestCase {
 			['user' => 3, 'roles' => ['Role_1']],
 		]);
 
-		$result = $data->group_by(function ($item) {
+		$result = $data->group_by(static function ($item) {
 			return $item['roles'];
 		});
 
@@ -2780,9 +3088,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGroupByClosureWhereItemsHaveMultipleGroupsPreservingKeys($collection)
+	public function testGroupByClosureWhereItemsHaveMultipleGroupsPreservingKeys(string $collection ): void
 	{
 		$data = new $collection([
 			10 => ['user' => 1, 'roles' => ['Role_1', 'Role_3']],
@@ -2790,7 +3100,7 @@ class CollectionTest extends FrameworkTestCase {
 			30 => ['user' => 3, 'roles' => ['Role_1']],
 		]);
 
-		$result = $data->group_by(function ($item) {
+		$result = $data->group_by(static function ($item) {
 			return $item['roles'];
 		}, true);
 
@@ -2813,81 +3123,87 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testGroupByMultiLevelAndClosurePreservingKeys($collection)
-//	{
-//		$data = new $collection([
-//			10 => ['user' => 1, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_3']],
-//			20 => ['user' => 2, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_2']],
-//			30 => ['user' => 3, 'skilllevel' => 2, 'roles' => ['Role_1']],
-//			40 => ['user' => 4, 'skilllevel' => 2, 'roles' => ['Role_2']],
-//		]);
-//
-//		$result = $data->group_by([
-//			'skilllevel',
-//			function ($item) {
-//				return $item['roles'];
-//			},
-//		], true);
-//
-//		$expected_result = [
-//			1 => [
-//				'Role_1' => [
-//					10 => ['user' => 1, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_3']],
-//					20 => ['user' => 2, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_2']],
-//				],
-//				'Role_3' => [
-//					10 => ['user' => 1, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_3']],
-//				],
-//				'Role_2' => [
-//					20 => ['user' => 2, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_2']],
-//				],
-//			],
-//			2 => [
-//				'Role_1' => [
-//					30 => ['user' => 3, 'skilllevel' => 2, 'roles' => ['Role_1']],
-//				],
-//				'Role_2' => [
-//					40 => ['user' => 4, 'skilllevel' => 2, 'roles' => ['Role_2']],
-//				],
-//			],
-//		];
-//
-//		$this->assertEquals($expected_result, $result->to_array());
-//	}
-
-	/**
-	 * @dataProvider collectionClassProvider
-	 */
-	#[DataProvider( 'collectionClassProvider' )]
-	public function testKeyByAttribute($collection)
+	public function testGroupByMultiLevelAndClosurePreservingKeys(string $collection ): void
 	{
-		$data = new $collection([['rating' => 1, 'name' => '1'], ['rating' => 2, 'name' => '2'], ['rating' => 3, 'name' => '3']]);
+		$data = new $collection([
+			10 => ['user' => 1, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_3']],
+			20 => ['user' => 2, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_2']],
+			30 => ['user' => 3, 'skilllevel' => 2, 'roles' => ['Role_1']],
+			40 => ['user' => 4, 'skilllevel' => 2, 'roles' => ['Role_2']],
+		]);
 
-		$result = $data->key_by('rating');
-		$this->assertEquals([1 => ['rating' => 1, 'name' => '1'], 2 => ['rating' => 2, 'name' => '2'], 3 => ['rating' => 3, 'name' => '3']], $result->all());
+		$result = $data->group_by([
+			'skilllevel',
+			function ($item) {
+				return $item['roles'];
+			},
+		], true);
 
-		$result = $data->key_by(function ($item) {
-			return $item['rating'] * 2;
-		});
-		$this->assertEquals([2 => ['rating' => 1, 'name' => '1'], 4 => ['rating' => 2, 'name' => '2'], 6 => ['rating' => 3, 'name' => '3']], $result->all());
+		$expected_result = [
+			1 => [
+				'Role_1' => [
+					10 => ['user' => 1, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_3']],
+					20 => ['user' => 2, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_2']],
+				],
+				'Role_3' => [
+					10 => ['user' => 1, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_3']],
+				],
+				'Role_2' => [
+					20 => ['user' => 2, 'skilllevel' => 1, 'roles' => ['Role_1', 'Role_2']],
+				],
+			],
+			2 => [
+				'Role_1' => [
+					30 => ['user' => 3, 'skilllevel' => 2, 'roles' => ['Role_1']],
+				],
+				'Role_2' => [
+					40 => ['user' => 4, 'skilllevel' => 2, 'roles' => ['Role_2']],
+				],
+			],
+		];
+
+		$this->assertSame($expected_result, $result->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testKeyByClosure($collection)
+	public function testKeyByAttribute(string $collection ): void
+	{
+		$data = new $collection([['rating' => 1, 'name' => '1'], ['rating' => 2, 'name' => '2'], ['rating' => 3, 'name' => '3']]);
+
+		$result = $data->key_by('rating');
+		$this->assertSame([1 => ['rating' => 1, 'name' => '1'], 2 => ['rating' => 2, 'name' => '2'], 3 => ['rating' => 3, 'name' => '3']], $result->all());
+
+		$result = $data->key_by(static function ($item) {
+			return $item['rating'] * 2;
+		});
+		$this->assertSame([2 => ['rating' => 1, 'name' => '1'], 4 => ['rating' => 2, 'name' => '2'], 6 => ['rating' => 3, 'name' => '3']], $result->all());
+	}
+
+	/**
+	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
+	#[DataProvider( 'collectionClassProvider' )]
+	public function testKeyByClosure(string $collection ): void
 	{
 		$data = new $collection([
 			['firstname' => 'Taylor', 'lastname' => 'Otwell', 'locale' => 'US'],
 			['firstname' => 'Lucas', 'lastname' => 'Michot', 'locale' => 'FR'],
 		]);
-		$result = $data->key_by(function ($item, $key) {
+		$result = $data->key_by(static function ($item, $key) {
 			return strtolower($key.'-'.$item['firstname'].$item['lastname']);
 		});
-		$this->assertEquals([
+		$this->assertSame([
 			'0-taylorotwell' => ['firstname' => 'Taylor', 'lastname' => 'Otwell', 'locale' => 'US'],
 			'1-lucasmichot' => ['firstname' => 'Lucas', 'lastname' => 'Michot', 'locale' => 'FR'],
 		], $result->all());
@@ -2895,18 +3211,20 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testKeyByObject($collection)
+	public function testKeyByObject(string $collection ): void
 	{
 		$data = new $collection([
 			['firstname' => 'Taylor', 'lastname' => 'Otwell', 'locale' => 'US'],
 			['firstname' => 'Lucas', 'lastname' => 'Michot', 'locale' => 'FR'],
 		]);
-		$result = $data->key_by(function ($item, $key) use ($collection) {
+		$result = $data->key_by(static function ($item, $key) use ($collection) {
 			return new $collection([$key, $item['firstname'], $item['lastname']]);
 		});
-		$this->assertEquals([
+		$this->assertSame([
 			'[0,"Taylor","Otwell"]' => ['firstname' => 'Taylor', 'lastname' => 'Otwell', 'locale' => 'US'],
 			'[1,"Lucas","Michot"]' => ['firstname' => 'Lucas', 'lastname' => 'Michot', 'locale' => 'FR'],
 		], $result->all());
@@ -2914,113 +3232,119 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testContains($collection)
-//	{
-//		$c = new $collection([1, 3, 5]);
-//
-//		$this->assertTrue($c->contains(1));
-//		$this->assertTrue($c->contains('1'));
-//		$this->assertFalse($c->contains(2));
-//		$this->assertFalse($c->contains('2'));
-//
-//		$c = new $collection(['1']);
-//		$this->assertTrue($c->contains('1'));
-//		$this->assertTrue($c->contains(1));
-//
-//		$c = new $collection([null]);
-//		$this->assertTrue($c->contains(false));
-//		$this->assertTrue($c->contains(null));
-//		$this->assertTrue($c->contains([]));
-//		$this->assertTrue($c->contains(0));
-//		$this->assertTrue($c->contains(''));
-//
-//		$c = new $collection([0]);
-//		$this->assertTrue($c->contains(0));
-//		$this->assertTrue($c->contains('0'));
-//		$this->assertTrue($c->contains(false));
-//		$this->assertTrue($c->contains(null));
-//
-//		$this->assertTrue($c->contains(function ($value) {
-//			return $value < 5;
-//		}));
-//		$this->assertFalse($c->contains(function ($value) {
-//			return $value > 5;
-//		}));
-//
-//		$c = new $collection([['v' => 1], ['v' => 3], ['v' => 5]]);
-//
-//		$this->assertTrue($c->contains('v', 1));
-//		$this->assertFalse($c->contains('v', 2));
-//
-//		$c = new $collection(['date', 'class', (object) ['foo' => 50]]);
-//
-//		$this->assertTrue($c->contains('date'));
-//		$this->assertTrue($c->contains('class'));
-//		$this->assertFalse($c->contains('foo'));
-//
-//		$c = new $collection([['a' => false, 'b' => false], ['a' => true, 'b' => false]]);
-//
-//		$this->assertTrue($c->contains->a);
-//		$this->assertFalse($c->contains->b);
-//
-//		$c = new $collection([
-//			null, 1, 2,
-//		]);
-//
-//		$this->assertTrue($c->contains(function ($value) {
-//			return is_null($value);
-//		}));
-//	}
+	public function testContains(string $collection ): void
+	{
+		$c = new $collection([1, 3, 5]);
+
+		$this->assertTrue($c->contains(1));
+		$this->assertTrue($c->contains('1'));
+		$this->assertFalse($c->contains(2));
+		$this->assertFalse($c->contains('2'));
+
+		$c = new $collection(['1']);
+		$this->assertTrue($c->contains('1'));
+		$this->assertTrue($c->contains(1));
+
+		$c = new $collection([null]);
+		$this->assertTrue($c->contains(false));
+		$this->assertTrue($c->contains(null));
+		$this->assertTrue($c->contains([]));
+		$this->assertTrue($c->contains(0));
+		$this->assertTrue($c->contains(''));
+
+		$c = new $collection([0]);
+		$this->assertTrue($c->contains(0));
+		$this->assertTrue($c->contains('0'));
+		$this->assertTrue($c->contains(false));
+		$this->assertTrue($c->contains(null));
+
+		$this->assertTrue($c->contains(function ($value) {
+			return $value < 5;
+		}));
+		$this->assertFalse($c->contains(function ($value) {
+			return $value > 5;
+		}));
+
+		$c = new $collection([['v' => 1], ['v' => 3], ['v' => 5]]);
+
+		$this->assertTrue($c->contains('v', 1));
+		$this->assertFalse($c->contains('v', 2));
+
+		$c = new $collection(['date', 'class', (object) ['foo' => 50]]);
+
+		$this->assertTrue($c->contains('date'));
+		$this->assertTrue($c->contains('class'));
+		$this->assertFalse($c->contains('foo'));
+
+		$c = new $collection([['a' => false, 'b' => false], ['a' => true, 'b' => false]]);
+
+		$this->assertTrue($c->contains->a);
+		$this->assertFalse($c->contains->b);
+
+		$c = new $collection([
+			null, 1, 2,
+		]);
+
+		$this->assertTrue($c->contains(function ($value) {
+			return is_null($value);
+		}));
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testSome($collection)
-//	{
-//		$c = new $collection([1, 3, 5]);
-//
-//		$this->assertTrue($c->some(1));
-//		$this->assertFalse($c->some(2));
-//		$this->assertTrue($c->some(function ($value) {
-//			return $value < 5;
-//		}));
-//		$this->assertFalse($c->some(function ($value) {
-//			return $value > 5;
-//		}));
-//
-//		$c = new $collection([['v' => 1], ['v' => 3], ['v' => 5]]);
-//
-//		$this->assertTrue($c->some('v', 1));
-//		$this->assertFalse($c->some('v', 2));
-//
-//		$c = new $collection(['date', 'class', (object) ['foo' => 50]]);
-//
-//		$this->assertTrue($c->some('date'));
-//		$this->assertTrue($c->some('class'));
-//		$this->assertFalse($c->some('foo'));
-//
-//		$c = new $collection([['a' => false, 'b' => false], ['a' => true, 'b' => false]]);
-//
-//		$this->assertTrue($c->some->a);
-//		$this->assertFalse($c->some->b);
-//
-//		$c = new $collection([
-//			null, 1, 2,
-//		]);
-//
-//		$this->assertTrue($c->some(function ($value) {
-//			return is_null($value);
-//		}));
-//	}
+	public function testSome(string $collection ): void
+	{
+		$c = new $collection([1, 3, 5]);
+
+		$this->assertTrue($c->some(1));
+		$this->assertFalse($c->some(2));
+		$this->assertTrue($c->some(function ($value) {
+			return $value < 5;
+		}));
+		$this->assertFalse($c->some(function ($value) {
+			return $value > 5;
+		}));
+
+		$c = new $collection([['v' => 1], ['v' => 3], ['v' => 5]]);
+
+		$this->assertTrue($c->some('v', 1));
+		$this->assertFalse($c->some('v', 2));
+
+		$c = new $collection(['date', 'class', (object) ['foo' => 50]]);
+
+		$this->assertTrue($c->some('date'));
+		$this->assertTrue($c->some('class'));
+		$this->assertFalse($c->some('foo'));
+
+		$c = new $collection([['a' => false, 'b' => false], ['a' => true, 'b' => false]]);
+
+		$this->assertTrue($c->some->a);
+		$this->assertFalse($c->some->b);
+
+		$c = new $collection([
+			null, 1, 2,
+		]);
+
+		$this->assertTrue($c->some(function ($value) {
+			return is_null($value);
+		}));
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testContainsStrict($collection)
+	public function testContainsStrict(string $collection ): void
 	{
 		$c = new $collection([1, 3, 5, '02']);
 
@@ -3029,10 +3353,10 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertFalse($c->contains_strict(2));
 		$this->assertTrue($c->contains_strict('02'));
 		$this->assertFalse($c->contains_strict(true));
-		$this->assertTrue($c->contains_strict(function ($value) {
+		$this->assertTrue($c->contains_strict(static function ($value) {
 			return $value < 5;
 		}));
-		$this->assertFalse($c->contains_strict(function ($value) {
+		$this->assertFalse($c->contains_strict(static function ($value) {
 			return $value > 5;
 		}));
 
@@ -3067,9 +3391,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testContainsWithOperator($collection)
+	public function testContainsWithOperator(string $collection ): void
 	{
 		$c = new $collection([['v' => 1], ['v' => 3], ['v' => '4'], ['v' => 5]]);
 
@@ -3081,110 +3407,122 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGettingSumFromCollection($collection)
+	public function testGettingSumFromCollection(string $collection ): void
 	{
 		$c = new $collection([(object) ['foo' => 50], (object) ['foo' => 50]]);
-		$this->assertEquals(100, $c->sum('foo'));
+		$this->assertSame(100, $c->sum('foo'));
 
 		$c = new $collection([(object) ['foo' => 50], (object) ['foo' => 50]]);
-		$this->assertEquals(100, $c->sum(function ($i) {
+		$this->assertSame(100, $c->sum(static function ($i) {
 			return $i->foo;
 		}));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCanSumValuesWithoutACallback($collection)
+	public function testCanSumValuesWithoutACallback(string $collection ): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5]);
-		$this->assertEquals(15, $c->sum());
+		$this->assertSame(15, $c->sum());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGettingSumFromEmptyCollection($collection)
+	public function testGettingSumFromEmptyCollection(string $collection ): void
 	{
 		$c = new $collection;
-		$this->assertEquals(0, $c->sum('foo'));
+		$this->assertSame(0, $c->sum('foo'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testValueRetrieverAcceptsDotNotation($collection)
+	public function testValueRetrieverAcceptsDotNotation(string $collection ): void
 	{
 		$c = new $collection([
 			(object) ['id' => 1, 'foo' => ['bar' => 'B']], (object) ['id' => 2, 'foo' => ['bar' => 'A']],
 		]);
 
 		$c = $c->sort_by('foo.bar');
-		$this->assertEquals([2, 1], $c->pluck('id')->all());
+		$this->assertSame([2, 1], $c->pluck('id')->all());
 	}
 
-	public function testPullRetrievesItemFromCollection()
+	public function testPullRetrievesItemFromCollection(): void
 	{
 		$c = new Collection(['foo', 'bar']);
 
 		$this->assertSame('foo', $c->pull(0));
 	}
 
-	public function testPullRemovesItemFromCollection()
+	public function testPullRemovesItemFromCollection(): void
 	{
 		$c = new Collection(['foo', 'bar']);
 		$c->pull(0);
-		$this->assertEquals([1 => 'bar'], $c->all());
+		$this->assertSame([1 => 'bar'], $c->all());
 	}
 
-	public function testPullReturnsDefault()
+	public function testPullReturnsDefault(): void
 	{
 		$c = new Collection([]);
 		$value = $c->pull(0, 'foo');
-		$this->assertSame('foo', $value);
+		$this->assertSame('foo', $value); // @phpstan-ignore method.alreadyNarrowedType (pull() on an empty collection is inferred to return the 'foo' default)
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testRejectRemovesElementsPassingTruthTest($collection)
+	public function testRejectRemovesElementsPassingTruthTest(string $collection ): void
 	{
 		$c = new $collection(['foo', 'bar']);
-		$this->assertEquals(['foo'], $c->reject('bar')->values()->all());
+		$this->assertSame(['foo'], $c->reject('bar')->values()->all());
 
 		$c = new $collection(['foo', 'bar']);
-		$this->assertEquals(['foo'], $c->reject(function ($v) {
+		$this->assertSame(['foo'], $c->reject(static function ($v) {
 			return $v == 'bar';
 		})->values()->all());
 
 		$c = new $collection(['foo', null]);
-		$this->assertEquals(['foo'], $c->reject(null)->values()->all());
+		$this->assertSame(['foo'], $c->reject(null)->values()->all());
 
 		$c = new $collection(['foo', 'bar']);
-		$this->assertEquals(['foo', 'bar'], $c->reject('baz')->values()->all());
+		$this->assertSame(['foo', 'bar'], $c->reject('baz')->values()->all());
 
 		$c = new $collection(['foo', 'bar']);
-		$this->assertEquals(['foo', 'bar'], $c->reject(function ($v) {
+		$this->assertSame(['foo', 'bar'], $c->reject(static function ($v) {
 			return $v == 'baz';
 		})->values()->all());
 
 		$c = new $collection(['id' => 1, 'primary' => 'foo', 'secondary' => 'bar']);
-		$this->assertEquals(['primary' => 'foo', 'secondary' => 'bar'], $c->reject(function ($item, $key) {
+		$this->assertSame(['primary' => 'foo', 'secondary' => 'bar'], $c->reject(static function ($item, $key) {
 			return $key == 'id';
 		})->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testRejectWithoutAnArgumentRemovesTruthyValues($collection)
+	public function testRejectWithoutAnArgumentRemovesTruthyValues(string $collection ): void
 	{
 		$data1 = new $collection([
 			false,
@@ -3206,109 +3544,127 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSearchReturnsIndexOfFirstFoundItem($collection)
+	public function testSearchReturnsIndexOfFirstFoundItem(string $collection ): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5, 2, 5, 'foo' => 'bar']);
 
-		$this->assertEquals(1, $c->search(2));
-		$this->assertEquals(1, $c->search('2'));
+		$this->assertSame(1, $c->search(2));
+		$this->assertSame(1, $c->search('2'));
 		$this->assertSame('foo', $c->search('bar'));
-		$this->assertEquals(4, $c->search(function ($value) {
+		$this->assertSame(4, $c->search(static function ($value) {
 			return $value > 4;
 		}));
-		$this->assertSame('foo', $c->search(function ($value) {
+		$this->assertSame('foo', $c->search(static function ($value) {
 			return ! is_numeric($value);
 		}));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSearchInStrictMode($collection)
+	public function testSearchInStrictMode(string $collection ): void
 	{
 		$c = new $collection([false, 0, 1, [], '']);
 		$this->assertFalse($c->search('false', true));
 		$this->assertFalse($c->search('1', true));
-		$this->assertEquals(0, $c->search(false, true));
-		$this->assertEquals(1, $c->search(0, true));
-		$this->assertEquals(2, $c->search(1, true));
-		$this->assertEquals(3, $c->search([], true));
-		$this->assertEquals(4, $c->search('', true));
+		$this->assertSame(0, $c->search(false, true));
+		$this->assertSame(1, $c->search(0, true));
+		$this->assertSame(2, $c->search(1, true));
+		$this->assertSame(3, $c->search([], true));
+		$this->assertSame(4, $c->search('', true));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSearchReturnsFalseWhenItemIsNotFound($collection)
+	public function testSearchReturnsFalseWhenItemIsNotFound(string $collection ): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5, 'foo' => 'bar']);
 
 		$this->assertFalse($c->search(6));
 		$this->assertFalse($c->search('foo'));
-		$this->assertFalse($c->search(function ($value) {
+		$this->assertFalse($c->search(static function ($value) {
 			return $value < 1 && is_numeric($value);
 		}));
-		$this->assertFalse($c->search(function ($value) {
+		$this->assertFalse($c->search(static function ($value) {
 			return $value == 'nope';
 		}));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testBeforeReturnsItemBeforeTheGivenItem($collection)
+	public function testBeforeReturnsItemBeforeTheGivenItem(string $collection): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5, 2, 5, 'name' => 'taylor', 'framework' => 'laravel']);
 
-		$this->assertEquals(1, $c->before(2));
-		$this->assertEquals(1, $c->before('2'));
-		$this->assertEquals(5, $c->before('taylor'));
+		$this->assertSame(1, $c->before(2));
+		$this->assertSame(1, $c->before('2'));
+		$this->assertSame(5, $c->before('taylor'));
 		$this->assertSame('taylor', $c->before('laravel'));
-		$this->assertEquals(4, $c->before(function ($value) {
+		$this->assertSame(4, $c->before(static function ($value) {
 				return $value > 4;
 		}));
-		$this->assertEquals(5, $c->before(function ($value) {
+		$this->assertSame(5, $c->before(static function ($value) {
 				return ! is_numeric($value);
 		}));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testBeforeInStrictMode($collection)
+	public function testBeforeInStrictMode(string $collection): void
 	{
 		$c = new $collection([false, 0, 1, [], '']);
 		$this->assertNull($c->before('false', true));
 		$this->assertNull($c->before('1', true));
 		$this->assertNull($c->before(false, true));
-		$this->assertEquals(false, $c->before(0, true));
-		$this->assertEquals(0, $c->before(1, true));
-		$this->assertEquals(1, $c->before([], true));
-		$this->assertEquals([], $c->before('', true));
+		$this->assertFalse($c->before(0, true));
+		$this->assertSame(0, $c->before(1, true));
+		$this->assertSame(1, $c->before([], true));
+		$this->assertSame([], $c->before('', true));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testBeforeReturnsNullWhenItemIsNotFound($collection)
+	public function testBeforeReturnsNullWhenItemIsNotFound(string $collection): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5, 'foo' => 'bar']);
 
 		$this->assertNull($c->before(6));
 		$this->assertNull($c->before('foo'));
-		$this->assertNull($c->before(function ($value) {
+		$this->assertNull($c->before(static function ($value) {
 				return $value < 1 && is_numeric($value);
 		}));
-		$this->assertNull($c->before(function ($value) {
+		$this->assertNull($c->before(static function ($value) {
 				return $value === 'nope';
 		}));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testBeforeReturnsNullWhenItemOnTheFirstitem($collection)
+	public function testBeforeReturnsNullWhenItemOnTheFirstitem(string $collection): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5, 'foo' => 'bar']);
 
 		$this->assertNull($c->before(1));
-		$this->assertNull($c->before(function ($value) {
+		$this->assertNull($c->before(static function ($value) {
 				return $value < 2 && is_numeric($value);
 		}));
 
@@ -3316,61 +3672,73 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertNull($c->before('bar'));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testAfterReturnsItemAfterTheGivenItem($collection)
+	public function testAfterReturnsItemAfterTheGivenItem(string $collection): void
 	{
 		$c = new $collection([1, 2, 3, 4, 2, 5, 'name' => 'taylor', 'framework' => 'laravel']);
 
-		$this->assertEquals(2, $c->after(1));
-		$this->assertEquals(3, $c->after(2));
-		$this->assertEquals(4, $c->after(3));
-		$this->assertEquals(2, $c->after(4));
-		$this->assertEquals('taylor', $c->after(5));
-		$this->assertEquals('laravel', $c->after('taylor'));
+		$this->assertSame(2, $c->after(1));
+		$this->assertSame(3, $c->after(2));
+		$this->assertSame(4, $c->after(3));
+		$this->assertSame(2, $c->after(4));
+		$this->assertSame('taylor', $c->after(5));
+		$this->assertSame('laravel', $c->after('taylor'));
 
-		$this->assertEquals(4, $c->after(function ($value) {
+		$this->assertSame(4, $c->after(static function ($value) {
 				return $value > 2;
 		}));
-		$this->assertEquals('laravel', $c->after(function ($value) {
+		$this->assertSame('laravel', $c->after(static function ($value) {
 				return ! is_numeric($value);
 		}));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testAfterInStrictMode($collection)
+	public function testAfterInStrictMode(string $collection): void
 	{
 		$c = new $collection([false, 0, 1, [], '']);
 
 		$this->assertNull($c->after('false', true));
 		$this->assertNull($c->after('1', true));
 		$this->assertNull($c->after('', true));
-		$this->assertEquals(0, $c->after(false, true));
-		$this->assertEquals([], $c->after(1, true));
-		$this->assertEquals('', $c->after([], true));
+		$this->assertSame(0, $c->after(false, true));
+		$this->assertSame([], $c->after(1, true));
+		$this->assertSame('', $c->after([], true));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testAfterReturnsNullWhenItemIsNotFound($collection)
+	public function testAfterReturnsNullWhenItemIsNotFound(string $collection): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5, 'foo' => 'bar']);
 
 		$this->assertNull($c->after(6));
 		$this->assertNull($c->after('foo'));
-		$this->assertNull($c->after(function ($value) {
+		$this->assertNull($c->after(static function ($value) {
 				return $value < 1 && is_numeric($value);
 		}));
-		$this->assertNull($c->after(function ($value) {
+		$this->assertNull($c->after(static function ($value) {
 				return $value === 'nope';
 		}));
 	}
 
+	/**
+	 * @param class-string<Collection<array-key, mixed>> $collection
+	 */
 	#[DataProvider('collectionClassProvider')]
-	public function testAfterReturnsNullWhenItemOnTheLastItem($collection)
+	public function testAfterReturnsNullWhenItemOnTheLastItem(string $collection): void
 	{
 		$c = new $collection([1, 2, 3, 4, 5, 'foo' => 'bar']);
 
 		$this->assertNull($c->after('bar'));
-		$this->assertNull($c->after(function ($value) {
+		$this->assertNull($c->after(static function ($value) {
 				return $value > 4 && ! is_numeric($value);
 		}));
 
@@ -3380,43 +3748,47 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testKeys($collection)
+	public function testKeys(string $collection ): void
 	{
 		$c = new $collection(['name' => 'taylor', 'framework' => 'laravel']);
-		$this->assertEquals(['name', 'framework'], $c->keys()->all());
+		$this->assertSame(['name', 'framework'], $c->keys()->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPaginate($collection)
+	public function testPaginate(string $collection ): void
 	{
 		$c = new $collection(['one', 'two', 'three', 'four']);
-		$this->assertEquals(['one', 'two'], $c->for_page(0, 2)->all());
-		$this->assertEquals(['one', 'two'], $c->for_page(1, 2)->all());
-		$this->assertEquals([2 => 'three', 3 => 'four'], $c->for_page(2, 2)->all());
-		$this->assertEquals([], $c->for_page(3, 2)->all());
+		$this->assertSame(['one', 'two'], $c->for_page(0, 2)->all());
+		$this->assertSame(['one', 'two'], $c->for_page(1, 2)->all());
+		$this->assertSame([2 => 'three', 3 => 'four'], $c->for_page(2, 2)->all());
+		$this->assertSame([], $c->for_page(3, 2)->all());
 	}
 
-	public function testPrepend()
+	public function testPrepend(): void
 	{
 		$c = new Collection(['one', 'two', 'three', 'four']);
-		$this->assertEquals(['zero', 'one', 'two', 'three', 'four'], $c->prepend('zero')->all());
+		$this->assertSame(['zero', 'one', 'two', 'three', 'four'], $c->prepend('zero')->all());
 
 		$c = new Collection(['one' => 1, 'two' => 2]);
-		$this->assertEquals(['zero' => 0, 'one' => 1, 'two' => 2], $c->prepend(0, 'zero')->all());
+		$this->assertSame(['zero' => 0, 'one' => 1, 'two' => 2], $c->prepend(0, 'zero')->all());
 	}
 
-	public function testPrependMany()
+	public function testPrependMany(): void
 	{
 		$c = new Collection(['one', 'two', 'three', 'four']);
-		$this->assertEquals(['zero', 'new', 'one', 'two', 'three', 'four'], $c->prepend_many('zero', 'new')->all());
+		$this->assertSame(['zero', 'new', 'one', 'two', 'three', 'four'], $c->prepend_many('zero', 'new')->all());
 	}
 
-	public function testPushWithOneItem()
+	public function testPushWithOneItem(): void
 	{
 		$expected = [
 			0 => 4,
@@ -3435,37 +3807,39 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertSame($expected, $actual);
 	}
 
-//	public function testPushWithMultipleItems()
-//	{
-//		$expected = [
-//			0 => 4,
-//			1 => 5,
-//			2 => 6,
-//			3 => 'Jonny',
-//			4 => 'from',
-//			5 => 'Laroe',
-//			6 => 'Jonny',
-//			7 => 'from',
-//			8 => 'Laroe',
-//			9 => 'a',
-//			10 => 'b',
-//			11 => 'c',
-//		];
-//
-//		$data = new Collection([4, 5, 6]);
-//		$data->push('Jonny', 'from', 'Laroe');
-//		$data->push(...[11 => 'Jonny', 12 => 'from', 13 => 'Laroe']);
-//		$data->push(...collect(['a', 'b', 'c']));
-//		$actual = $data->push(...[])->to_array();
-//
-//		$this->assertSame($expected, $actual);
-//	}
+	public function testPushWithMultipleItems(): void
+	{
+		$expected = [
+			0 => 4,
+			1 => 5,
+			2 => 6,
+			3 => 'Jonny',
+			4 => 'from',
+			5 => 'Laroe',
+			6 => 'Jonny',
+			7 => 'from',
+			8 => 'Laroe',
+			9 => 'a',
+			10 => 'b',
+			11 => 'c',
+		];
+
+		$data = new Collection([4, 5, 6]);
+		$data->push('Jonny', 'from', 'Laroe');
+		$data->push(...[11 => 'Jonny', 12 => 'from', 13 => 'Laroe']);
+		$data->push(...collect(['a', 'b', 'c']));
+		$actual = $data->push(...[])->to_array();
+
+		$this->assertSame($expected, $actual);
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testZip($collection)
+	public function testZip(string $collection ): void
 	{
 		$c = new $collection([1, 2, 3]);
 		$c = $c->zip(new $collection([4, 5, 6]));
@@ -3474,67 +3848,71 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertInstanceOf($collection, $c->get(1));
 		$this->assertInstanceOf($collection, $c->get(2));
 		$this->assertCount(3, $c);
-		$this->assertEquals([1, 4], $c->get(0)->all());
-		$this->assertEquals([2, 5], $c->get(1)->all());
-		$this->assertEquals([3, 6], $c->get(2)->all());
+		$this->assertSame([1, 4], $c->get(0)?->all());
+		$this->assertSame([2, 5], $c->get(1)?->all());
+		$this->assertSame([3, 6], $c->get(2)?->all());
 
 		$c = new $collection([1, 2, 3]);
 		$c = $c->zip([4, 5, 6], [7, 8, 9]);
 		$this->assertCount(3, $c);
-		$this->assertEquals([1, 4, 7], $c->get(0)->all());
-		$this->assertEquals([2, 5, 8], $c->get(1)->all());
-		$this->assertEquals([3, 6, 9], $c->get(2)->all());
+		$this->assertSame([1, 4, 7], $c->get(0)?->all());
+		$this->assertSame([2, 5, 8], $c->get(1)?->all());
+		$this->assertSame([3, 6, 9], $c->get(2)?->all());
 
 		$c = new $collection([1, 2, 3]);
 		$c = $c->zip([4, 5, 6], [7]);
 		$this->assertCount(3, $c);
-		$this->assertEquals([1, 4, 7], $c->get(0)->all());
-		$this->assertEquals([2, 5, null], $c->get(1)->all());
-		$this->assertEquals([3, 6, null], $c->get(2)->all());
+		$this->assertSame([1, 4, 7], $c->get(0)?->all());
+		$this->assertSame([2, 5, null], $c->get(1)?->all());
+		$this->assertSame([3, 6, null], $c->get(2)?->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPadPadsArrayWithValue($collection)
+	public function testPadPadsArrayWithValue(string $collection ): void
 	{
 		$c = new $collection([1, 2, 3]);
 		$c = $c->pad(4, 0);
-		$this->assertEquals([1, 2, 3, 0], $c->all());
+		$this->assertSame([1, 2, 3, 0], $c->all());
 
 		$c = new $collection([1, 2, 3, 4, 5]);
 		$c = $c->pad(4, 0);
-		$this->assertEquals([1, 2, 3, 4, 5], $c->all());
+		$this->assertSame([1, 2, 3, 4, 5], $c->all());
 
 		$c = new $collection([1, 2, 3]);
 		$c = $c->pad(-4, 0);
-		$this->assertEquals([0, 1, 2, 3], $c->all());
+		$this->assertSame([0, 1, 2, 3], $c->all());
 
 		$c = new $collection([1, 2, 3, 4, 5]);
 		$c = $c->pad(-4, 0);
-		$this->assertEquals([1, 2, 3, 4, 5], $c->all());
+		$this->assertSame([1, 2, 3, 4, 5], $c->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGettingMaxItemsFromCollection($collection)
+	public function testGettingMaxItemsFromCollection(string $collection ): void
 	{
 		$c = new $collection([(object) ['foo' => 10], (object) ['foo' => 20]]);
-		$this->assertEquals(20, $c->max(function ($item) {
+		$this->assertSame(20, $c->max(static function ($item) {
 			return $item->foo;
 		}));
-		$this->assertEquals(20, $c->max('foo'));
-		$this->assertEquals(20, $c->max->foo);
+		$this->assertSame(20, $c->max('foo'));
+		$this->assertSame(20, $c->max->foo);
 
 		$c = new $collection([['foo' => 10], ['foo' => 20]]);
-		$this->assertEquals(20, $c->max('foo'));
-		$this->assertEquals(20, $c->max->foo);
+		$this->assertSame(20, $c->max('foo'));
+		$this->assertSame(20, $c->max->foo);
 
 		$c = new $collection([1, 2, 3, 4, 5]);
-		$this->assertEquals(5, $c->max());
+		$this->assertSame(5, $c->max());
 
 		$c = new $collection;
 		$this->assertNull($c->max());
@@ -3542,33 +3920,35 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGettingMinItemsFromCollection($collection)
+	public function testGettingMinItemsFromCollection(string $collection ): void
 	{
 		$c = new $collection([(object) ['foo' => 10], (object) ['foo' => 20]]);
-		$this->assertEquals(10, $c->min(function ($item) {
+		$this->assertSame(10, $c->min(static function ($item) {
 			return $item->foo;
 		}));
-		$this->assertEquals(10, $c->min('foo'));
-		$this->assertEquals(10, $c->min->foo);
+		$this->assertSame(10, $c->min('foo'));
+		$this->assertSame(10, $c->min->foo);
 
 		$c = new $collection([['foo' => 10], ['foo' => 20]]);
-		$this->assertEquals(10, $c->min('foo'));
-		$this->assertEquals(10, $c->min->foo);
+		$this->assertSame(10, $c->min('foo'));
+		$this->assertSame(10, $c->min->foo);
 
 		$c = new $collection([['foo' => 10], ['foo' => 20], ['foo' => null]]);
-		$this->assertEquals(10, $c->min('foo'));
-		$this->assertEquals(10, $c->min->foo);
+		$this->assertSame(10, $c->min('foo'));
+		$this->assertSame(10, $c->min->foo);
 
 		$c = new $collection([1, 2, 3, 4, 5]);
-		$this->assertEquals(1, $c->min());
+		$this->assertSame(1, $c->min());
 
 		$c = new $collection([1, null, 3, 4, 5]);
-		$this->assertEquals(1, $c->min());
+		$this->assertSame(1, $c->min());
 
 		$c = new $collection([0, 1, 2, 3, 4]);
-		$this->assertEquals(0, $c->min());
+		$this->assertSame(0, $c->min());
 
 		$c = new $collection;
 		$this->assertNull($c->min());
@@ -3576,9 +3956,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testOnly($collection)
+	public function testOnly(string $collection ): void
 	{
 		$data = new $collection( [
 			'first' => 'Taylor',
@@ -3586,21 +3968,23 @@ class CollectionTest extends FrameworkTestCase {
 			'email' => 'taylorotwell@gmail.com',
 		] );
 
-		$this->assertEquals( $data->all(), $data->only( null )->all() );
-		$this->assertEquals( [ 'first' => 'Taylor' ], $data->only( [ 'first', 'missing' ] )->all() );
-		$this->assertEquals( [ 'first' => 'Taylor' ], $data->only( 'first', 'missing' )->all() );
-		$this->assertEquals( [ 'first' => 'Taylor' ], $data->only( collect( [ 'first', 'missing' ] ) )->all());
+		$this->assertSame( $data->all(), $data->only( null )->all() );
+		$this->assertSame( [ 'first' => 'Taylor' ], $data->only( [ 'first', 'missing' ] )->all() );
+		$this->assertSame( [ 'first' => 'Taylor' ], $data->only( 'first', 'missing' )->all() );
+		$this->assertSame( [ 'first' => 'Taylor' ], $data->only( collect( [ 'first', 'missing' ] ) )->all());
 
-		$this->assertEquals( [ 'first' => 'Taylor', 'email' => 'taylorotwell@gmail.com' ], $data->only( [ 'first', 'email' ] )->all() );
-		$this->assertEquals( [ 'first' => 'Taylor', 'email' => 'taylorotwell@gmail.com' ], $data->only( 'first', 'email' )->all() );
-		$this->assertEquals( [ 'first' => 'Taylor', 'email' => 'taylorotwell@gmail.com' ], $data->only( collect( [ 'first', 'email' ] ) )->all() );
+		$this->assertSame( [ 'first' => 'Taylor', 'email' => 'taylorotwell@gmail.com' ], $data->only( [ 'first', 'email' ] )->all() );
+		$this->assertSame( [ 'first' => 'Taylor', 'email' => 'taylorotwell@gmail.com' ], $data->only( 'first', 'email' )->all() );
+		$this->assertSame( [ 'first' => 'Taylor', 'email' => 'taylorotwell@gmail.com' ], $data->only( collect( [ 'first', 'email' ] ) )->all() );
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testOnlyChildren($collection)
+	public function testOnlyChildren(string $collection ): void
 	{
 		$data = new $collection( [
 			[
@@ -3625,7 +4009,7 @@ class CollectionTest extends FrameworkTestCase {
 			],
 		] );
 
-		$this->assertEquals( $data->all(), $data->only_children( null )->all() );
+		$this->assertSame( $data->all(), $data->only_children( null )->all() );
 
 		$expected = [
 			[
@@ -3646,38 +4030,40 @@ class CollectionTest extends FrameworkTestCase {
 			],
 		];
 
-		$this->assertEquals( $expected, $data->only_children( [ 'first', 'last' ] )->all() );
-		$this->assertEquals( $expected, $data->only_children( 'first', 'last' )->all() );
-		$this->assertEquals( $expected, $data->only_children( 'first', 'last', 'missing' )->all() );
-		$this->assertEquals( $expected, $data->only_children( collect( [ 'first', 'last' ] ) )->all());
+		$this->assertSame( $expected, $data->only_children( [ 'first', 'last' ] )->all() );
+		$this->assertSame( $expected, $data->only_children( 'first', 'last' )->all() );
+		$this->assertSame( $expected, $data->only_children( 'first', 'last', 'missing' )->all() );
+		$this->assertSame( $expected, $data->only_children( collect( [ 'first', 'last' ] ) )->all());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGettingAvgItemsFromCollection($collection)
+	public function testGettingAvgItemsFromCollection(string $collection ): void
 	{
 		$c = new $collection([(object) ['foo' => 10], (object) ['foo' => 20]]);
-		$this->assertEquals(15, $c->avg(function ($item) {
+		$this->assertSame(15, $c->avg(static function ($item) {
 			return $item->foo;
 		}));
-		$this->assertEquals(15, $c->avg('foo'));
-		$this->assertEquals(15, $c->avg->foo);
+		$this->assertSame(15, $c->avg('foo'));
+		$this->assertSame(15, $c->avg->foo);
 
 		$c = new $collection([(object) ['foo' => 10], (object) ['foo' => 20], (object) ['foo' => null]]);
-		$this->assertEquals(15, $c->avg(function ($item) {
+		$this->assertSame(15, $c->avg(static function ($item) {
 			return $item->foo;
 		}));
-		$this->assertEquals(15, $c->avg('foo'));
-		$this->assertEquals(15, $c->avg->foo);
+		$this->assertSame(15, $c->avg('foo'));
+		$this->assertSame(15, $c->avg->foo);
 
 		$c = new $collection([['foo' => 10], ['foo' => 20]]);
-		$this->assertEquals(15, $c->avg('foo'));
-		$this->assertEquals(15, $c->avg->foo);
+		$this->assertSame(15, $c->avg('foo'));
+		$this->assertSame(15, $c->avg->foo);
 
 		$c = new $collection([1, 2, 3, 4, 5]);
-		$this->assertEquals(3, $c->avg());
+		$this->assertSame(3, $c->avg());
 
 		$c = new $collection;
 		$this->assertNull($c->avg());
@@ -3685,9 +4071,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testJsonSerialize($collection)
+	public function testJsonSerialize(string $collection ): void
 	{
 		$c = new $collection([
 			new TestArrayableObject,
@@ -3706,9 +4094,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCombineWithArray($collection)
+	public function testCombineWithArray(string $collection ): void
 	{
 		$expected = [
 			1 => 4,
@@ -3724,9 +4114,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCombineWithCollection($collection)
+	public function testCombineWithCollection(string $collection ): void
 	{
 		$expected = [
 			1 => 4,
@@ -3743,9 +4135,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConcatWithArray($collection)
+	public function testConcatWithArray(string $collection ): void
 	{
 		$expected = [
 			0 => 4,
@@ -3772,9 +4166,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testConcatWithCollection($collection)
+	public function testConcatWithCollection(string $collection ): void
 	{
 		$expected = [
 			0 => 4,
@@ -3803,21 +4199,25 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testReduce($collection)
+	public function testReduce(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3]);
-		$this->assertEquals(6, $data->reduce(function ($carry, $element) {
+		$this->assertSame(6, $data->reduce(static function ($carry, $element) {
 			return $carry += $element;
 		}));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testRandomThrowsAnExceptionUsingAmountBiggerThanCollectionSize($collection)
+	public function testRandomThrowsAnExceptionUsingAmountBiggerThanCollectionSize(string $collection ): void
 	{
 		$this->expectException(InvalidArgumentException::class);
 
@@ -3827,33 +4227,39 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPipe($collection)
+	public function testPipe(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3]);
 
-		$this->assertEquals(6, $data->pipe(function ($data) {
+		$this->assertSame(6, $data->pipe(static function ($data) {
 			return $data->sum();
 		}));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMedianValueWithArrayCollection($collection)
+	public function testMedianValueWithArrayCollection(string $collection ): void
 	{
 		$data = new $collection([1, 2, 2, 4]);
 
-		$this->assertEquals(2, $data->median());
+		$this->assertSame(2, $data->median());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMedianValueByKey($collection)
+	public function testMedianValueByKey(string $collection ): void
 	{
 		$data = new $collection([
 			(object) ['foo' => 1],
@@ -3861,14 +4267,16 @@ class CollectionTest extends FrameworkTestCase {
 			(object) ['foo' => 2],
 			(object) ['foo' => 4],
 		]);
-		$this->assertEquals(2, $data->median('foo'));
+		$this->assertSame(2, $data->median('foo'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMedianOnCollectionWithNull($collection)
+	public function testMedianOnCollectionWithNull(string $collection ): void
 	{
 		$data = new $collection([
 			(object) ['foo' => 1],
@@ -3876,41 +4284,47 @@ class CollectionTest extends FrameworkTestCase {
 			(object) ['foo' => 4],
 			(object) ['foo' => null],
 		]);
-		$this->assertEquals(2, $data->median('foo'));
+		$this->assertSame(2, $data->median('foo'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testEvenMedianCollection($collection)
+	public function testEvenMedianCollection(string $collection ): void
 	{
 		$data = new $collection([
 			(object) ['foo' => 0],
 			(object) ['foo' => 3],
 		]);
-		$this->assertEquals(1.5, $data->median('foo'));
+		$this->assertSame(1.5, $data->median('foo'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMedianOutOfOrderCollection($collection)
+	public function testMedianOutOfOrderCollection(string $collection ): void
 	{
 		$data = new $collection([
 			(object) ['foo' => 0],
 			(object) ['foo' => 5],
 			(object) ['foo' => 3],
 		]);
-		$this->assertEquals(3, $data->median('foo'));
+		$this->assertSame(3, $data->median('foo'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMedianOnEmptyCollectionReturnsNull($collection)
+	public function testMedianOnEmptyCollectionReturnsNull(string $collection ): void
 	{
 		$data = new $collection;
 		$this->assertNull($data->median());
@@ -3918,9 +4332,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testModeOnNullCollection($collection)
+	public function testModeOnNullCollection(string $collection ): void
 	{
 		$data = new $collection;
 		$this->assertNull($data->mode());
@@ -3928,19 +4344,23 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testMode($collection)
+	public function testMode(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 4, 5]);
-		$this->assertEquals([4], $data->mode());
+		$this->assertSame([4], $data->mode());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testModeValueByKey($collection)
+	public function testModeValueByKey(string $collection ): void
 	{
 		$data = new $collection([
 			(object) ['foo' => 1],
@@ -3948,119 +4368,139 @@ class CollectionTest extends FrameworkTestCase {
 			(object) ['foo' => 2],
 			(object) ['foo' => 4],
 		]);
-		$this->assertEquals([1], $data->mode('foo'));
+		$this->assertSame([1], $data->mode('foo'));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWithMultipleModeValues($collection)
+	public function testWithMultipleModeValues(string $collection ): void
 	{
 		$data = new $collection([1, 2, 2, 1]);
-		$this->assertEquals([1, 2], $data->mode());
+		$this->assertSame([1, 2], $data->mode());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSliceOffset($collection)
+	public function testSliceOffset(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8]);
-		$this->assertEquals([4, 5, 6, 7, 8], $data->slice(3)->values()->to_array());
+		$this->assertSame([4, 5, 6, 7, 8], $data->slice(3)->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSliceNegativeOffset($collection)
+	public function testSliceNegativeOffset(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8]);
-		$this->assertEquals([6, 7, 8], $data->slice(-3)->values()->to_array());
+		$this->assertSame([6, 7, 8], $data->slice(-3)->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSliceOffsetAndLength($collection)
+	public function testSliceOffsetAndLength(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8]);
-		$this->assertEquals([4, 5, 6], $data->slice(3, 3)->values()->to_array());
+		$this->assertSame([4, 5, 6], $data->slice(3, 3)->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSliceOffsetAndNegativeLength($collection)
+	public function testSliceOffsetAndNegativeLength(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8]);
-		$this->assertEquals([4, 5, 6, 7], $data->slice(3, -1)->values()->to_array());
+		$this->assertSame([4, 5, 6, 7], $data->slice(3, -1)->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSliceNegativeOffsetAndLength($collection)
+	public function testSliceNegativeOffsetAndLength(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8]);
-		$this->assertEquals([4, 5, 6], $data->slice(-5, 3)->values()->to_array());
+		$this->assertSame([4, 5, 6], $data->slice(-5, 3)->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSliceNegativeOffsetAndNegativeLength($collection)
+	public function testSliceNegativeOffsetAndNegativeLength(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8]);
-		$this->assertEquals([3, 4, 5, 6], $data->slice(-6, -2)->values()->to_array());
+		$this->assertSame([3, 4, 5, 6], $data->slice(-6, -2)->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCollectionFromTraversable($collection)
+	public function testCollectionFromTraversable(string $collection ): void
 	{
 		$data = new $collection(new ArrayObject([1, 2, 3]));
-		$this->assertEquals([1, 2, 3], $data->to_array());
+		$this->assertSame([1, 2, 3], $data->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCollectionFromTraversableWithKeys($collection)
+	public function testCollectionFromTraversableWithKeys(string $collection ): void
 	{
 		$data = new $collection(new ArrayObject(['foo' => 1, 'bar' => 2, 'baz' => 3]));
-		$this->assertEquals(['foo' => 1, 'bar' => 2, 'baz' => 3], $data->to_array());
+		$this->assertSame(['foo' => 1, 'bar' => 2, 'baz' => 3], $data->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSplitCollectionWithADivisibleCount($collection)
+	public function testSplitCollectionWithADivisibleCount(string $collection ): void
 	{
 		$data = new $collection(['a', 'b', 'c', 'd']);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[['a', 'b'], ['c', 'd']],
-			$data->split(2)->map(function (Collection $chunk) {
+			$data->split(2)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
 
 		$data = new $collection([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]],
-			$data->split(2)->map(function (Collection $chunk) {
+			$data->split(2)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
@@ -4068,15 +4508,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSplitCollectionWithAnUndivisableCount($collection)
+	public function testSplitCollectionWithAnUndivisableCount(string $collection ): void
 	{
 		$data = new $collection(['a', 'b', 'c']);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[['a', 'b'], ['c']],
-			$data->split(2)->map(function (Collection $chunk) {
+			$data->split(2)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
@@ -4084,15 +4526,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSplitCollectionWithCountLessThenDivisor($collection)
+	public function testSplitCollectionWithCountLessThenDivisor(string $collection ): void
 	{
 		$data = new $collection(['a']);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[['a']],
-			$data->split(2)->map(function (Collection $chunk) {
+			$data->split(2)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
@@ -4100,15 +4544,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSplitCollectionIntoThreeWithCountOfFour($collection)
+	public function testSplitCollectionIntoThreeWithCountOfFour(string $collection ): void
 	{
 		$data = new $collection(['a', 'b', 'c', 'd']);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[['a', 'b'], ['c'], ['d']],
-			$data->split(3)->map(function (Collection $chunk) {
+			$data->split(3)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
@@ -4116,15 +4562,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSplitCollectionIntoThreeWithCountOfFive($collection)
+	public function testSplitCollectionIntoThreeWithCountOfFive(string $collection ): void
 	{
 		$data = new $collection(['a', 'b', 'c', 'd', 'e']);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[['a', 'b'], ['c', 'd'], ['e']],
-			$data->split(3)->map(function (Collection $chunk) {
+			$data->split(3)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
@@ -4132,15 +4580,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSplitCollectionIntoSixWithCountOfTen($collection)
+	public function testSplitCollectionIntoSixWithCountOfTen(string $collection ): void
 	{
 		$data = new $collection(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[['a', 'b'], ['c', 'd'], ['e', 'f'], ['g', 'h'], ['i'], ['j']],
-			$data->split(6)->map(function (Collection $chunk) {
+			$data->split(6)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
@@ -4148,15 +4598,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testSplitEmptyCollection($collection)
+	public function testSplitEmptyCollection(string $collection ): void
 	{
 		$data = new $collection;
 
-		$this->assertEquals(
+		$this->assertSame(
 			[],
-			$data->split(2)->map(function (Collection $chunk) {
+			$data->split(2)->map(static function (Collection $chunk) {
 				return $chunk->values()->to_array();
 			})->to_array()
 		);
@@ -4164,9 +4616,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testHigherOrderCollectionGroupBy($collection)
+	public function testHigherOrderCollectionGroupBy(string $collection ): void
 	{
 		$data = new $collection([
 			new TestSupportCollectionHigherOrderItem,
@@ -4174,13 +4628,13 @@ class CollectionTest extends FrameworkTestCase {
 			new TestSupportCollectionHigherOrderItem('foo'),
 		]);
 
-		$this->assertEquals([
+		$this->assertSame([
 			'taylor' => [$data->get(0)],
 			'TAYLOR' => [$data->get(1)],
 			'foo' => [$data->get(2)],
 		], $data->group_by->name->to_array());
 
-		$this->assertEquals([
+		$this->assertSame([
 			'TAYLOR' => [$data->get(0), $data->get(1)],
 			'FOO' => [$data->get(2)],
 		], $data->group_by->uppercase()->to_array());
@@ -4188,77 +4642,87 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testHigherOrderCollectionMap($collection)
+	public function testHigherOrderCollectionMap(string $collection ): void
 	{
 		$person1 = (object) ['name' => 'Taylor'];
 		$person2 = (object) ['name' => 'Yaz'];
 
 		$data = new $collection([$person1, $person2]);
 
-		$this->assertEquals(['Taylor', 'Yaz'], $data->map->name->to_array());
+		$this->assertSame(['Taylor', 'Yaz'], $data->map->name->to_array());
 
 		$data = new $collection([new TestSupportCollectionHigherOrderItem, new TestSupportCollectionHigherOrderItem]);
 
-		$this->assertEquals(['TAYLOR', 'TAYLOR'], $data->each->uppercase()->map->name->to_array());
+		$this->assertSame(['TAYLOR', 'TAYLOR'], $data->each->uppercase()->map->name->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testHigherOrderCollectionMapFromArrays($collection)
+	public function testHigherOrderCollectionMapFromArrays(string $collection ): void
 	{
 		$person1 = ['name' => 'Taylor'];
 		$person2 = ['name' => 'Yaz'];
 
 		$data = new $collection([$person1, $person2]);
 
-		$this->assertEquals(['Taylor', 'Yaz'], $data->map->name->to_array());
+		$this->assertSame(['Taylor', 'Yaz'], $data->map->name->to_array());
 
 		$data = new $collection([new TestSupportCollectionHigherOrderItem, new TestSupportCollectionHigherOrderItem]);
 
-		$this->assertEquals(['TAYLOR', 'TAYLOR'], $data->each->uppercase()->map->name->to_array());
+		$this->assertSame(['TAYLOR', 'TAYLOR'], $data->each->uppercase()->map->name->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPartition($collection)
+	public function testPartition(string $collection ): void
 	{
 		$data = new $collection(range(1, 10));
 
-		[$firstPartition, $secondPartition] = $data->partition(function ($i) {
+		[$firstPartition, $secondPartition] = $data->partition(static function ($i) {
 			return $i <= 5;
 		})->all();
 
-		$this->assertEquals([1, 2, 3, 4, 5], $firstPartition->values()->to_array());
-		$this->assertEquals([6, 7, 8, 9, 10], $secondPartition->values()->to_array());
+		$this->assertSame([1, 2, 3, 4, 5], $firstPartition->values()->to_array());
+		$this->assertSame([6, 7, 8, 9, 10], $secondPartition->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPartitionCallbackWithKey($collection)
+	public function testPartitionCallbackWithKey(string $collection ): void
 	{
 		$data = new $collection(['zero', 'one', 'two', 'three']);
 
-		[$even, $odd] = $data->partition(function ($item, $index) {
+		[$even, $odd] = $data->partition(static function ($item, $index) {
 			return $index % 2 === 0;
 		})->all();
 
-		$this->assertEquals(['zero', 'two'], $even->values()->to_array());
-		$this->assertEquals(['one', 'three'], $odd->values()->to_array());
+		$this->assertSame(['zero', 'two'], $even->values()->to_array());
+		$this->assertSame(['one', 'three'], $odd->values()->to_array());
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPartitionByKey($collection)
+	public function testPartitionByKey(string $collection ): void
 	{
 		$courses = new $collection([
 			['free' => true, 'title' => 'Basic'], ['free' => false, 'title' => 'Premium'],
@@ -4272,9 +4736,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPartitionWithOperators($collection)
+	public function testPartitionWithOperators(string $collection ): void
 	{
 		$data = new $collection([
 			['name' => 'Tim', 'age' => 17],
@@ -4285,34 +4751,36 @@ class CollectionTest extends FrameworkTestCase {
 
 		[$tims, $others] = $data->partition('name', 'Tim')->all();
 
-		$this->assertEquals($tims->values()->all(), [
+		$this->assertSame($tims->values()->all(), [
 			['name' => 'Tim', 'age' => 17],
 			['name' => 'Tim', 'age' => 41],
 		]);
 
-		$this->assertEquals($others->values()->all(), [
+		$this->assertSame($others->values()->all(), [
 			['name' => 'Agatha', 'age' => 62],
 			['name' => 'Kristina', 'age' => 33],
 		]);
 
 		[$adults, $minors] = $data->partition('age', '>=', 18)->all();
 
-		$this->assertEquals($adults->values()->all(), [
+		$this->assertSame($adults->values()->all(), [
 			['name' => 'Agatha', 'age' => 62],
 			['name' => 'Kristina', 'age' => 33],
 			['name' => 'Tim', 'age' => 41],
 		]);
 
-		$this->assertEquals($minors->values()->all(), [
+		$this->assertSame($minors->values()->all(), [
 			['name' => 'Tim', 'age' => 17],
 		]);
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPartitionPreservesKeys($collection)
+	public function testPartitionPreservesKeys(string $collection ): void
 	{
 		$courses = new $collection([
 			'a' => ['free' => true], 'b' => ['free' => false], 'c' => ['free' => true],
@@ -4326,44 +4794,50 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testPartitionEmptyCollection($collection)
+	public function testPartitionEmptyCollection(string $collection ): void
 	{
 		$data = new $collection;
 
-		$this->assertCount(2, $data->partition(function () {
+		$this->assertCount(2, $data->partition(static function () {
 			return true;
 		}));
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-//	public function testHigherOrderPartition($collection)
-//	{
-//		$courses = new $collection([
-//			'a' => ['free' => true], 'b' => ['free' => false], 'c' => ['free' => true],
-//		]);
-//
-//		[$free, $premium] = $courses->partition->free->all();
-//
-//		$this->assertSame(['a' => ['free' => true], 'c' => ['free' => true]], $free->to_array());
-//
-//		$this->assertSame(['b' => ['free' => false]], $premium->to_array());
-//	}
+	public function testHigherOrderPartition(string $collection ): void
+	{
+		$courses = new $collection([
+			'a' => ['free' => true], 'b' => ['free' => false], 'c' => ['free' => true],
+		]);
+
+		[$free, $premium] = $courses->partition->free->all();
+
+		$this->assertSame(['a' => ['free' => true], 'c' => ['free' => true]], $free->to_array());
+
+		$this->assertSame(['b' => ['free' => false]], $premium->to_array());
+	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testTap($collection)
+	public function testTap(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3]);
 
 		$fromTap = [];
-		$data = $data->tap(function ($data) use (&$fromTap) {
+		$data = $data->tap(static function ($data) use (&$fromTap) {
 			$fromTap = $data->slice(0, 1)->to_array();
 		});
 
@@ -4373,13 +4847,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhen($collection)
+	public function testWhen(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->when('adam', function ($data, $newName) {
+		$data = $data->when('adam', static function ($data, $newName) {
 			return $data->concat([$newName]);
 		});
 
@@ -4387,7 +4863,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->when(false, function ($data) {
+		$data = $data->when(false, static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4396,15 +4872,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhenDefault($collection)
+	public function testWhenDefault(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->when(false, function ($data) {
+		$data = $data->when(false, static function ($data) {
 			return $data->concat(['adam']);
-		}, function ($data) {
+		}, static function ($data) {
 			return $data->concat(['taylor']);
 		});
 
@@ -4413,13 +4891,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhenEmpty($collection)
+	public function testWhenEmpty(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->when_empty(function ($collection) {
+		$data = $data->when_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4427,7 +4907,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$data = new $collection;
 
-		$data = $data->when_empty(function ($data) {
+		$data = $data->when_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4436,15 +4916,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhenEmptyDefault($collection)
+	public function testWhenEmptyDefault(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->when_empty(function ($data) {
+		$data = $data->when_empty(static function ($data) {
 			return $data->concat(['adam']);
-		}, function ($data) {
+		}, static function ($data) {
 			return $data->concat(['taylor']);
 		});
 
@@ -4453,13 +4935,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhenNotEmpty($collection)
+	public function testWhenNotEmpty(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->when_not_empty(function ($data) {
+		$data = $data->when_not_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4467,7 +4951,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$data = new $collection;
 
-		$data = $data->when_not_empty(function ($data) {
+		$data = $data->when_not_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4476,15 +4960,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhenNotEmptyDefault($collection)
+	public function testWhenNotEmptyDefault(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->when_not_empty(function ($data) {
+		$data = $data->when_not_empty(static function ($data) {
 			return $data->concat(['adam']);
-		}, function ($data) {
+		}, static function ($data) {
 			return $data->concat(['taylor']);
 		});
 
@@ -4493,13 +4979,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnless($collection)
+	public function testUnless(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->unless(false, function ($data) {
+		$data = $data->unless(false, static function ($data) {
 			return $data->concat(['caleb']);
 		});
 
@@ -4507,7 +4995,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->unless(true, function ($data) {
+		$data = $data->unless(true, static function ($data) {
 			return $data->concat(['caleb']);
 		});
 
@@ -4516,15 +5004,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnlessDefault($collection)
+	public function testUnlessDefault(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->unless(true, function ($data) {
+		$data = $data->unless(true, static function ($data) {
 			return $data->concat(['caleb']);
-		}, function ($data) {
+		}, static function ($data) {
 			return $data->concat(['taylor']);
 		});
 
@@ -4533,13 +5023,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnlessEmpty($collection)
+	public function testUnlessEmpty(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->unless_empty(function ($data) {
+		$data = $data->unless_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4547,7 +5039,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$data = new $collection;
 
-		$data = $data->unless_empty(function ($data) {
+		$data = $data->unless_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4556,15 +5048,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnlessEmptyDefault($collection)
+	public function testUnlessEmptyDefault(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->unless_empty(function ($data) {
+		$data = $data->unless_empty(static function ($data) {
 			return $data->concat(['adam']);
-		}, function ($data) {
+		}, static function ($data) {
 			return $data->concat(['taylor']);
 		});
 
@@ -4573,13 +5067,15 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnlessNotEmpty($collection)
+	public function testUnlessNotEmpty(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->unless_not_empty(function ($data) {
+		$data = $data->unless_not_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4587,7 +5083,7 @@ class CollectionTest extends FrameworkTestCase {
 
 		$data = new $collection;
 
-		$data = $data->unless_not_empty(function ($data) {
+		$data = $data->unless_not_empty(static function ($data) {
 			return $data->concat(['adam']);
 		});
 
@@ -4596,15 +5092,17 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testUnlessNotEmptyDefault($collection)
+	public function testUnlessNotEmptyDefault(string $collection ): void
 	{
 		$data = new $collection(['michael', 'tom']);
 
-		$data = $data->unless_not_empty(function ($data) {
+		$data = $data->unless_not_empty(static function ($data) {
 			return $data->concat(['adam']);
-		}, function ($data) {
+		}, static function ($data) {
 			return $data->concat(['taylor']);
 		});
 
@@ -4613,9 +5111,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testHasReturnsValidResults($collection)
+	public function testHasReturnsValidResults(string $collection ): void
 	{
 		$data = new $collection(['foo' => 'one', 'bar' => 'two', 1 => 'three']);
 		$this->assertTrue($data->has('foo'));
@@ -4624,7 +5124,7 @@ class CollectionTest extends FrameworkTestCase {
 		$this->assertFalse($data->has('baz'));
 	}
 
-	public function testPutAddsItemToCollection()
+	public function testPutAddsItemToCollection(): void
 	{
 		$data = new Collection;
 		$this->assertSame([], $data->to_array());
@@ -4638,31 +5138,38 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testItThrowsExceptionWhenTryingToAccessNoProxyProperty($collection)
+	public function testItThrowsExceptionWhenTryingToAccessNoProxyProperty(string $collection ): void
 	{
 		$data = new $collection;
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Property [foo] does not exist on this collection instance.');
-		$data->foo;
+
+		$data->foo; // @phpstan-ignore property.notFound (foo is not a defined or HigherOrderProxy property; the exception is the point), expr.resultUnused (property read only to trigger the exception)
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testGetWithNullReturnsNull($collection)
+	public function testGetWithNullReturnsNull(string $collection ): void
 	{
 		$data = new $collection([1, 2, 3]);
-		$this->assertNull($data->get(null));
+		$this->assertNull($data->get(null)); // @phpstan-ignore argument.type (null passed on purpose; get() key parameter is not nullable)
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereNull($collection)
+	public function testWhereNull(string $collection ): void
 	{
 		$data = new $collection([
 			['name' => 'Taylor'],
@@ -4681,9 +5188,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereNullWithoutKey($collection)
+	public function testWhereNullWithoutKey(string $collection ): void
 	{
 		$collection = new $collection([1, null, 3, 'null', false, true]);
 		$this->assertSame([
@@ -4693,9 +5202,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereNotNull($collection)
+	public function testWhereNotNull(string $collection ): void
 	{
 		$data = new $collection($originalData = [
 			['name' => 'Taylor'],
@@ -4717,9 +5228,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testWhereNotNullWithoutKey($collection)
+	public function testWhereNotNullWithoutKey(string $collection ): void
 	{
 		$data = new $collection([1, null, 3, 'null', false, true]);
 
@@ -4734,9 +5247,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function testCollect($collection)
+	public function testCollect(string $collection ): void
 	{
 		$data = $collection::make([
 			'a' => 1,
@@ -4744,8 +5259,8 @@ class CollectionTest extends FrameworkTestCase {
 			'c' => 3,
 		])->collect();
 
+		$data = with($data);
 		$this->assertInstanceOf(Collection::class, $data);
-
 		$this->assertSame([
 			'a' => 1,
 			'b' => 2,
@@ -4755,9 +5270,11 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function test_from_wp_query( $collection ) {
+	public function test_from_wp_query(string $collection ): void {
 		static::factory()->post->create_many( 5 );
 		$query = new \WP_Query(
 			[
@@ -4767,17 +5284,19 @@ class CollectionTest extends FrameworkTestCase {
 		);
 		$c = $collection::from( $query );
 
-		$this->assertSame( 5, count( $c->all() ) );
-		$this->assertTrue( $c->every( function ( $val, $key ) {
+		$this->assertCount( 5, $c->all() );
+		$this->assertTrue( $c->every( static function ( $val, $key ) {
 			return $val instanceof Model\Post;
 		} ) );
 	}
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function test_from_empty_wp_query( $collection ) {
+	public function test_from_empty_wp_query(string $collection ): void {
 		$query = new \WP_Query();
 		$c = $collection::from( $query );
 		$this->assertTrue( $c->is_empty() );
@@ -4785,12 +5304,14 @@ class CollectionTest extends FrameworkTestCase {
 
 	/**
 	 * @dataProvider collectionClassProvider
+	 *
+	 * @param class-string<Collection<array-key, mixed>> $collection
 	 */
 	#[DataProvider( 'collectionClassProvider' )]
-	public function test_from_fallback( $collection ) {
+	public function test_from_fallback(string $collection ): void {
 		$c = $collection::from( ['a', 'b'] );
-		$this->assertSame( 2, count( $c->all() ) );
-		$this->assertEquals( ['a', 'b'], $c->intersect( ['a', 'b'] )->all() );
+		$this->assertCount( 2, $c->all() );
+		$this->assertSame( ['a', 'b'], $c->intersect( ['a', 'b'] )->all() );
 	}
 
 	/**
@@ -4807,33 +5328,39 @@ class CollectionTest extends FrameworkTestCase {
 }
 
 class TestSupportCollectionHigherOrderItem {
-	public $name;
+	public string $name;
 
-	public function __construct($name = 'taylor')
+	public function __construct(string $name = 'taylor')
 	{
 		$this->name = $name;
 	}
 
-	public function uppercase()
+	public function uppercase(): string
 	{
 		return $this->name = strtoupper($this->name);
 	}
 
-	public function is($name)
+	public function is(string $name): bool
 	{
 		return $this->name === $name;
 	}
 }
 
 class TestAccessorEloquentTestStub {
-	protected $attributes = [];
+	/**
+	 * @var array<string, mixed>
+	 */
+	protected array $attributes = [];
 
-	public function __construct($attributes)
+	/**
+	 * @param array<string, mixed> $attributes
+	 */
+	public function __construct(array $attributes)
 	{
 		$this->attributes = $attributes;
 	}
 
-	public function __get($attribute)
+	public function __get(string $attribute): mixed
 	{
 		$accessor = 'get'.lcfirst($attribute).'Attribute';
 		if (method_exists($this, $accessor)) {
@@ -4843,7 +5370,7 @@ class TestAccessorEloquentTestStub {
 		return $this->$attribute;
 	}
 
-	public function __isset($attribute)
+	public function __isset(string $attribute): bool
 	{
 		$accessor = 'get'.lcfirst($attribute).'Attribute';
 
@@ -4854,16 +5381,22 @@ class TestAccessorEloquentTestStub {
 		return isset($this->$attribute);
 	}
 
-	public function getSomeAttribute()
+	public function getSomeAttribute(): mixed
 	{
 		return $this->attributes['some'];
 	}
 }
 
 class TestArrayAccessImplementation implements ArrayAccess {
-	private $arr;
+	/**
+	 * @var array<array-key, mixed>
+	 */
+	private array $arr;
 
-	public function __construct($arr)
+	/**
+	 * @param array<array-key, mixed> $arr
+	 */
+	public function __construct(array $arr)
 	{
 		$this->arr = $arr;
 	}
@@ -4918,9 +5451,9 @@ class TestJsonSerializeWithScalarValueObject implements JsonSerializable {
 }
 
 class TestCollectionMapIntoObject {
-	public $value;
+	public mixed $value;
 
-	public function __construct($value)
+	public function __construct(mixed $value)
 	{
 		$this->value = $value;
 	}

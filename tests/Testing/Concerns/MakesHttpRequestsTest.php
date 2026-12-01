@@ -42,9 +42,9 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 
 		putenv( 'MANTLE_EXPERIMENTAL_TESTING_USE_HOME_URL_HOST=' );
 
-		$this->template_redirect = isset( $GLOBALS['wp_filter']['template_redirect'] )
-			? clone $GLOBALS['wp_filter']['template_redirect']
-			: null;
+		$template_redirect = $GLOBALS['wp_filter']['template_redirect'] ?? null;
+
+		$this->template_redirect = $template_redirect instanceof \WP_Hook ? clone $template_redirect : null;
 
 		remove_all_actions( 'template_redirect' );
 
@@ -81,23 +81,27 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 		$this->assertEmpty( wp_scripts()->get_data( 'jquery-core', 'data' ) );
 	}
 
-	public function test_method_not_allowed() {
-		Route::get( '/only-get', fn () => 'only get' );
+	public function test_method_not_allowed(): void {
+		Route::get( '/only-get', static fn () => 'only get' );
 
 		$this->get( '/only-get' )->assertOk();
 		$this->post( '/only-get' )->assertStatus( 405 )->assertHeader( 'Allow', 'GET' );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_get_home() {
-		$this->get( home_url( '/' ) );
+	public function test_get_home(): void {
+		$this->get( home_url( '/' ) )
+			->assertOk();
 		$this->assertQueryTrue( 'is_home', 'is_front_page' );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_get_singular() {
+	public function test_get_singular(): void {
 		$post_id = static::factory()->post->create();
+
+		$this->assertIsInt( $post_id );
 		$this->get( get_permalink( $post_id ) . '?test=asda' )
+			->assertOk()
 			->assertQueryTrue( 'is_single', 'is_singular' )
 			->assertQueriedObjectId( $post_id )
 			->assertSee( get_the_title( $post_id ) );
@@ -114,7 +118,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	public function test_with_headers(): void {
 		$capture = null;
 
-		$this->app['router']->get( '/example/', function ( Request $request ) use (&$capture) {
+		app()['router']->get( '/example/', static function ( Request $request ) use (&$capture) {
 			$capture = $request->headers->all();
 
 			return '1234';
@@ -127,17 +131,17 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			->assertOk()
 			->assertContent( '1234' );
 
-		$this->assertEquals( [
+		$this->assertSame( [
 			'host' => [ WP_TESTS_DOMAIN ],
 			'x-test' => [ 'test' ],
 			'x-another-test' => [ 'another-test' ],
 		], $capture );
 
-		$this->assertEquals( 'test', $_SERVER['HTTP_X_TEST'] );
-		$this->assertEquals( 'test', $_SERVER['HTTP_X_TEST'] );
-		$this->assertEquals( 'another-test', $_SERVER['HTTP_X_ANOTHER_TEST'] );
+		$this->assertSame( 'test', $_SERVER['HTTP_X_TEST'] );
+		$this->assertSame( 'test', $_SERVER['HTTP_X_TEST'] );
+		$this->assertSame( 'another-test', $_SERVER['HTTP_X_ANOTHER_TEST'] );
 
-		$this->assertEquals( [
+		$this->assertSame( [
 			'Host' => WP_TESTS_DOMAIN,
 			'X-Test' => 'test',
 			'X-Another-Test' => 'another-test',
@@ -146,11 +150,11 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
 	public function test_follow_redirects(): void {
-		$this->app['router']->get( '/redirect/', function () {
+		app()['router']->get( '/redirect/', static function () {
 			return redirect()->to( '/redirected/' );
 		} );
 
-		$this->app['router']->get( '/redirected/', function () {
+		app()['router']->get( '/redirected/', static function () {
 			return 'redirected';
 		} );
 
@@ -161,7 +165,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	public function test_referer(): void {
-		$this->app['router']->get( '/example/', function ( Request $request ) {
+		app()['router']->get( '/example/', static function ( Request $request ) {
 			return $request->headers->get( 'referer' );
 		} );
 
@@ -174,7 +178,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
 	public function test_with_cookie(): void {
-		$this->app['router']->get( '/example/', function ( Request $request ) {
+		app()['router']->get( '/example/', static function ( Request $request ) {
 			return $request->cookies->all();
 		} );
 
@@ -182,15 +186,15 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			->with_cookie( 'test', 'value' )
 			->get( '/example/' )
 			->assertOk()
-			->assertContent( json_encode( [ 'test' => 'value' ] ) );
+			->assertContent( json_encode( [ 'test' => 'value' ], JSON_THROW_ON_ERROR ) );
 	}
 
-	public function test_fluent() {
+	public function test_fluent(): void {
 		$_SERVER['__request_headers'] = [];
 
 		add_action(
 			'template_redirect',
-			function() {
+			static function() {
 				$_SERVER['__request_headers'] = collect( getallheaders() )->to_array();
 			},
 		);
@@ -201,28 +205,30 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			->get( home_url( '/' ) )
 			->assertQueryTrue( 'is_home', 'is_front_page' );
 
-		// @phpstan-ignore-next-line
 		$this->assertNotEmpty( $_SERVER['__request_headers']['X-Test'] ?? null );
-		$this->assertEquals( 'test', $_SERVER['__request_headers']['X-Test'] );
+		$this->assertSame( 'test', $_SERVER['__request_headers']['X-Test'] );
 
 		$this->assertNotEmpty( $_SERVER['__request_headers']['X-Default'] );
-		$this->assertEquals( 'default', $_SERVER['__request_headers']['X-Default'] );
+		$this->assertSame( 'default', $_SERVER['__request_headers']['X-Default'] );
 
 		remove_all_actions( 'template_redirect' );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_get_term() {
+	public function test_get_term(): void {
 		$category_id = static::factory()->category->create();
+
+		$this->assertIsInt( $category_id );
 
 		$this
 			->get( get_term_link( $category_id, 'category' ) )
+			->assertOk()
 			->assertQueryTrue( 'is_archive', 'is_category' )
 			->assertQueriedObjectId( $category_id );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_wordpress_404() {
+	public function test_wordpress_404(): void {
 		$this
 			->get( '/not-found/should-404/' )
 			->assertNotFound();
@@ -236,7 +242,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 
 		$feed_url = get_feed_link( 'rss2' );
 
-		$this->assertEquals( home_url( '/feed/' ), $feed_url );
+		$this->assertSame( home_url( '/feed/' ), $feed_url );
 
 		$request = $this->get( $feed_url )
       ->assertOk()
@@ -251,16 +257,16 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	 * Test checking against a Mantle route.
 	 */
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_get_mantle_route() {
+	public function test_get_mantle_route(): void {
 		$_SERVER['__route_run'] = false;
 
 		// Ensure routing is enabled.
-		$this->assertNotNull( $this->app->get_provider( Routing_Service_Provider::class ) );
+		$this->assertNotNull( app()->get_provider( Routing_Service_Provider::class ) );
 
 		// Register a route.
-		$this->app['router']->get(
+		app()['router']->get(
 			'/test-route',
-			function() {
+			static function() {
 				$_SERVER['__route_run'] = true;
 				return 'yes';
 			}
@@ -274,14 +280,14 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_get_mantle_route_404() {
+	public function test_get_mantle_route_404(): void {
 		// Ensure routing is enabled.
-		$this->assertNotNull( $this->app->get_provider( Routing_Service_Provider::class ) );
+		$this->assertNotNull( app()->get_provider( Routing_Service_Provider::class ) );
 
 		// Register a route.
-		$this->app['router']->get(
+		app()['router']->get(
 			'/test-route-404',
-			function() {
+			static function() {
 				return response()->make( 'not-found', 404 );
 			}
 		);
@@ -292,21 +298,21 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_post_mantle_route() {
+	public function test_post_mantle_route(): void {
 		// Ensure routing is enabled.
-		$this->assertNotNull( $this->app->get_provider( Routing_Service_Provider::class ) );
+		$this->assertNotNull( app()->get_provider( Routing_Service_Provider::class ) );
 
 		// Register a route.
-		$this->app['router']->post(
+		app()['router']->post(
 			'/test-post',
-			function() {
+			static function() {
 				return new Response( 'yes', 201, [ 'test-header' => 'test-value' ] );
 			}
 		);
 
-		$this->app['router']->get(
+		app()['router']->get(
 			'/404',
-			function() {
+			static function() {
 				return new Response( 'yes', 404 );
 			}
 		);
@@ -320,10 +326,12 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_rest_api_route() {
+	public function test_rest_api_route(): void {
 		$this->expectApplied( 'rest_dispatch_request' )->once()->andReturnNull();
 
 		$post_id = static::factory()->post->create( [ 'post_title' => 'Example Post Title' ] );
+
+		$this->assertIsInt( $post_id );
 
 		$this->get( rest_url( "wp/v2/posts/{$post_id}" ) )
 			->assertOk()
@@ -336,7 +344,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			->assertJsonPathExists( 'guid' )
 			->assertJsonPathMissing( 'example_path' )
 			->assertJsonPathMatches( 'id', '/^\d+$/' )
-			->assertJsonPathCallback( 'title.rendered', fn( $value ) => str_contains( $value, 'Example' ) );
+			->assertJsonPathCallback( 'title.rendered', static fn( $value ) => str_contains( $value, 'Example' ) );
 	}
 
 	/**
@@ -352,7 +360,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_rest_api_route_headers() {
+	public function test_rest_api_route_headers(): void {
 		$this->ignoreIncorrectUsage();
 
 		register_rest_route(
@@ -361,7 +369,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			[
 				'methods'  => 'GET',
 				'validate_callback' => '__return_true',
-				'callback' => fn () => new WP_REST_Response( [ 'key' => 'value here' ], 201, [ 'test-header' => 'test-value' ] ),
+				'callback' => static fn () => new WP_REST_Response( [ 'key' => 'value here' ], 201, [ 'test-header' => 'test-value' ] ),
 			]
 		);
 
@@ -373,17 +381,17 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_rest_api_route_error() {
+	public function test_rest_api_route_error(): void {
 		$this->get( rest_url( '/an/unknown/route' ) )
 			->assertStatus( 404 )
 			->assertNotFound();
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_router_redirect_response() {
-		$this->app['router']->get(
+	public function test_router_redirect_response(): void {
+		app()['router']->get(
 			'/route-to-redirect/',
-			fn () => redirect()->to( '/redirected/', 302, [ 'Other-Header' => '123' ] ),
+			static fn () => redirect()->to( '/redirected/', 302, [ 'Other-Header' => '123' ] ),
 		);
 
 		$this->get( '/route-to-redirect/' )
@@ -397,17 +405,23 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	public function test_assert_content_callback(): void {
 		$this
 			->get( '/' )
-			->assertContent( fn ( string $content ) => stringable( $content )->contains( 'home' ) )
+			->assertOk()
+			->assertContent( static fn ( string $content ) => stringable( $content )->contains( 'home' ) )
 			->assertNotContent( 'this will not be found' )
-			->assertNotContent( fn ( string $content ) => stringable( $content )->contains( 'this will not be found' ) );
+			->assertNotContent( static fn ( string $content ) => stringable( $content )->contains( 'this will not be found' ) );
 	}
 
 	/**
 	 * @dataProvider core_template_hook_data_provider
 	 */
 	#[DataProvider( 'core_template_hook_data_provider' )]
-	public function test_redirect_wordpress( string $hook ) {
-		add_action( $hook, fn () => wp_redirect( home_url( '/redirected/' ), 302 ) );
+	public function test_redirect_wordpress( string $hook ): void {
+		add_action(
+			$hook,
+			static function (): void {
+				wp_redirect( home_url( '/redirected/' ), 302 );
+			}
+		);
 
 		$this->get( '/' )->assertRedirect( home_url( '/redirected/' ) );
 	}
@@ -417,7 +431,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	 */
 	#[DataProvider( 'core_template_hook_data_provider' )]
 	public function test_exit_simulation( string $hook ): void {
-		add_action( $hook, function (): void {
+		add_action( $hook, static function (): void {
 			echo 'This is the response!';
 
 			terminate_request();
@@ -428,10 +442,10 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			->assertContent( 'This is the response!' );
 	}
 
-	public function test_post_json_mantle_route() {
-		$this->app['router']->post(
+	public function test_post_json_mantle_route(): void {
+		app()['router']->post(
 			'/test-post-json',
-			fn ( Request $request ) => new Response( $request['foo'], 201, [ 'test-header' => 'test-value' ] ),
+			static fn ( Request $request ) => new Response( $request['foo'], 201, [ 'test-header' => 'test-value' ] ),
 		);
 
 		$this->post_json( '/test-post-json', [ 'foo' => 'bar' ] )
@@ -441,7 +455,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_post_json_wordpress_route() {
+	public function test_post_json_wordpress_route(): void {
 		$this->ignoreIncorrectUsage();
 
 		register_rest_route(
@@ -450,7 +464,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			[
 				'methods' => 'POST',
 				'validate_callback' => '__return_true',
-				'callback' => fn ( \WP_REST_Request $request ) => $request['foo'] ?? 'no foo',
+				'callback' => static fn ( \WP_REST_Request $request ) => $request['foo'] ?? 'no foo',
 			]
 		);
 
@@ -459,7 +473,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_assert_json_structure() {
+	public function test_assert_json_structure(): void {
 		$response = Test_Response::from_base_response(
 			new Response( new JsonSerializableMixedResourcesStub() )
 		);
@@ -484,33 +498,36 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_callbacks() {
+	public function test_callbacks(): void {
 		$_SERVER['__callback_before'] = false;
 		$_SERVER['__callback_after']  = false;
 
 		$this
-			->before_request( fn () => $_SERVER['__callback_before'] = true )
-			->after_request( fn ( $response ) => $_SERVER['__callback_after'] = $response )
+			->before_request( static fn () => $_SERVER['__callback_before'] = true )
+			->after_request( static fn ( $response ) => $_SERVER['__callback_after'] = $response )
 			->get( '/' );
 
 		$this->assertTrue( $_SERVER['__callback_before'] );
 		$this->assertInstanceOf( Test_Response::class, $_SERVER['__callback_after'] );
 	}
 
-	public function test_match_snapshot() {
+	public function test_match_snapshot(): void {
 		$this->assertMatchesSnapshot( [ 1, 2, 3 ] );
 	}
 
-	public function test_match_snapshot_http() {
-		Route::get( '/example/', fn () => 'example' );
+	public function test_match_snapshot_http(): void {
+		// Use real HTML: libxml 2.14+ no longer wraps plain text in a <p>.
+		Route::get( '/example/', static fn () => '<p>example</p>' );
 
-		$this->get( '/example' )->assertMatchesSnapshotContent();
+		$this->get( '/example' )
+			->assertOk()
+			->assertMatchesSnapshotContent();
 	}
 
-	public function test_match_snapshot_http_partial() {
+	public function test_match_snapshot_http_partial(): void {
 		$random = wp_rand();
 
-		Route::get( '/example/', fn () => <<<HTML
+		Route::get( '/example/', static fn () => <<<HTML
 			<!DOCTYPE html>
 			<html lang="en">
 				<head>
@@ -533,24 +550,27 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			HTML
 		);
 
-		$this->get( '/example' )->assertMatchesSnapshotHtml( [
-			'/html/body/div[@class="example"]',
-			'/html/body/div[@class="example-two"]',
-		] );
+		$this->get( '/example' )
+			->assertOk()
+			// A single selector: the snapshot of several nodes nests them differently
+			// between libxml versions (2.9 vs 2.14+), so it cannot be stored reliably.
+			->assertMatchesSnapshotHtml( '/html/body/div[@class="example"]' );
 	}
 
-	public function test_match_snapshot_no_selectors_matched() {
+	public function test_match_snapshot_no_selectors_matched(): void {
 		$this->expectException( AssertionFailedError::class );
 
-		Route::get( '/example/', fn () => 'example' );
+		Route::get( '/example/', static fn () => 'example' );
 
-		$this->get( '/example' )->assertMatchesSnapshotHtml( [
-			'/html/body/div[@class="example"]',
-		] );
+		$this->get( '/example' )
+			->assertOk()
+			->assertMatchesSnapshotHtml( [
+				'/html/body/div[@class="example"]',
+			] );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_wp_is_rest_endpoint() {
+	public function test_wp_is_rest_endpoint(): void {
 		$this->ignoreIncorrectUsage();
 
 		if ( ! function_exists( 'wp_is_rest_endpoint' ) ) {
@@ -575,12 +595,13 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 
 		$this
 			->get( rest_url( '/mantle/v1/' . __FUNCTION__ ) )
+			->assertOk()
 			->assertJsonPath( 'key', 'value here' );
 
 		$this->assertFalse( wp_is_rest_endpoint() );
 	}
 
-	public function test_match_snapshot_rest() {
+	public function test_match_snapshot_rest(): void {
 		$this->ignoreIncorrectUsage();
 
 		register_rest_route(
@@ -589,18 +610,23 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 			[
 				'methods' => 'GET',
 				'validate_callback' => '__return_true',
-				'callback' => fn () => new WP_REST_Response( [ 'key' => 'value here' ], 201, [ 'test-header' => 'test-value' ] ),
+				'callback' => static fn () => new WP_REST_Response( [ 'key' => 'value here' ], 201, [ 'test-header' => 'test-value' ] ),
 			]
 		);
 
-		$this->get( rest_url( '/mantle/v1/' . __FUNCTION__ ) )->assertMatchesSnapshotContent();
+		$this->get( rest_url( '/mantle/v1/' . __FUNCTION__ ) )
+			->assertCreated()
+			->assertMatchesSnapshotContent();
 
-		$this->get( rest_url( '/wp/v2/posts/' . static::factory()->post->create() ) )->assertMatchesSnapshotJson( 'type' );
+		$this->get( rest_url( '/wp/v2/posts/' . static::factory()->post->create() ) )
+			->assertOk()
+			->assertMatchesSnapshotJson( 'type' );
 
 		static::factory()->post->create_many( 10 );
 
 		$this
 			->get( rest_url( '/wp/v2/posts' ) )
+			->assertOk()
 			->assertMatchesSnapshotJson( [
 				'*.type',
 				'*.status',
@@ -608,66 +634,66 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_url_scheme_http_by_default() {
+	public function test_url_scheme_http_by_default(): void {
 		$this->get( '/' )->assertOk();
 
 		$this->assertEmpty( $_SERVER['HTTPS'] ?? '' );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_url_scheme_https_opt_in() {
+	public function test_url_scheme_https_opt_in(): void {
 		$this->get( '/' )->assertOk();
 
 		$this->assertEmpty( $_SERVER['HTTPS'] ?? '' );
 
 		$this->with_https()->get( 'https://example.com' )->assertOk();
 
-		$this->assertEquals( 'on', $_SERVER['HTTPS'] );
-		$this->assertEquals( 'https', $_SERVER['REQUEST_SCHEME'] );
+		$this->assertSame( 'on', $_SERVER['HTTPS'] );
+		$this->assertSame( 'https', $_SERVER['REQUEST_SCHEME'] );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_url_scheme_https_by_home_url() {
+	public function test_url_scheme_https_by_home_url(): void {
 		putenv( 'MANTLE_EXPERIMENTAL_TESTING_USE_HOME_URL_HOST=1' );
 
 		$home_url = get_option( 'home' );
 
-		$this->assertEquals( 'http://' . WP_TESTS_DOMAIN, $home_url );
-		$this->assertEquals( 'http://' . WP_TESTS_DOMAIN, home_url() );
+		$this->assertSame( 'http://' . WP_TESTS_DOMAIN, $home_url );
+		$this->assertSame( 'http://' . WP_TESTS_DOMAIN, home_url() );
 
 		update_option( 'home', 'https://' . WP_TESTS_DOMAIN );
 
-		$this->assertEquals( 'https://' . WP_TESTS_DOMAIN, home_url() );
+		$this->assertSame( 'https://' . WP_TESTS_DOMAIN, home_url() );
 
 		$this->get( '/' )->assertOk();
 
-		$this->assertEquals( 'on', $_SERVER['HTTPS'] ?? '' );
+		$this->assertSame( 'on', $_SERVER['HTTPS'] ?? '' );
 	}
 
 	#[Group( 'experimental' )]
 	#[Group( 'experiment-testing-url-host' )]
-	public function test_experimental_default_url_host() {
+	public function test_experimental_default_url_host(): void {
 		$this->get( '/' )->assertOk();
 
-		$this->assertEquals( 'http://' . WP_TESTS_DOMAIN, home_url() );
-		$this->assertEquals( WP_TESTS_DOMAIN, $_SERVER['HTTP_HOST'] );
+		$this->assertSame( 'http://' . WP_TESTS_DOMAIN, home_url() );
+		$this->assertSame( WP_TESTS_DOMAIN, $_SERVER['HTTP_HOST'] );
 
 		$this->setup_experiment_testing_url_host();
 
 		$this->get( '/' )->assertOk();
 
-		$this->assertEquals( 'subdomain.' . WP_TESTS_DOMAIN, $_SERVER['HTTP_HOST'] );
+		$this->assertSame( 'subdomain.' . WP_TESTS_DOMAIN, $_SERVER['HTTP_HOST'] );
 	}
 
 	#[Group( 'experimental' )]
 	#[Group( 'experiment-testing-url-host' )]
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
-	public function test_experimental_redirect_to() {
+	public function test_experimental_redirect_to(): void {
 		$this->setup_experiment_testing_url_host();
 
-		$this->app['router']->get(
+		app()['router']->get(
 			'/route-to-redirect/',
-			fn () => redirect()->to( '/redirected/' ),
+			static fn () => redirect()->to( '/redirected/' ),
 		);
 
 		$this->get( '/route-to-redirect/' )->assertRedirect( '/redirected/' );
@@ -695,9 +721,10 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	public function test_cache_clearing_on_each_request(): void {
 		wp_cache_set( 'key', 'value' );
 
-		$this->assertEquals( 'value', wp_cache_get( 'key' ) );
+		$this->assertSame( 'value', wp_cache_get( 'key' ) );
 
-		$this->get( '/' );
+		$this->get( '/' )
+			->assertOk();
 
 		// After the request, the cache should be cleared.
 		$this->assertFalse( wp_cache_get( 'key' ) );
@@ -708,12 +735,13 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 	public function test_preserve_object_cache(): void {
 		wp_cache_set( 'key', 'value' );
 
-		$this->assertEquals( 'value', wp_cache_get( 'key' ) );
+		$this->assertSame( 'value', wp_cache_get( 'key' ) );
 
-		$this->get( '/' );
+		$this->get( '/' )
+			->assertOk();
 
 		// After the request, the cache should still be preserved.
-		$this->assertEquals( 'value', wp_cache_get( 'key' ) );
+		$this->assertSame( 'value', wp_cache_get( 'key' ) );
 	}
 
 	#[DataProvider( 'dataprovider_run_multiple_requests' )]
@@ -722,7 +750,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 
 		add_action(
 			'wp_footer',
-			function () use ( &$runs ) {
+			static function () use ( &$runs ) {
 				$runs[] = did_action( 'the_post' );
 			},
 		);
@@ -735,7 +763,7 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 		// Ensure that the runs are all equal. The bug being fixed here was that
 		// `the_post` hook wasn't being cleared and the hook run count kept
 		// incrementing.
-		$this->assertEquals( $runs[0], $runs[1] );
+		$this->assertSame( $runs[0], $runs[1] );
 	}
 
 	#[DataProvider( 'invalid_request_provider' )]
@@ -745,6 +773,9 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 		$this->get( $path );
 	}
 
+	/**
+	 * @return array<string, array{string, string}>
+	 */
 	public static function invalid_request_provider(): array {
 		return [
 			'wp-login.php' => [ '/wp-login.php', 'Requests to [/wp-login.php] are not supported.' ],
@@ -756,13 +787,16 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 		];
 	}
 
-	protected function setup_experiment_testing_url_host() {
+	protected function setup_experiment_testing_url_host(): void {
 		putenv( 'MANTLE_EXPERIMENTAL_TESTING_USE_HOME_URL_HOST=1' );
 
 		update_option( 'home', 'https://subdomain.' . WP_TESTS_DOMAIN );
-		$this->assertEquals( 'https://subdomain.' . WP_TESTS_DOMAIN, home_url() );
+		$this->assertSame( 'https://subdomain.' . WP_TESTS_DOMAIN, home_url() );
 	}
 
+	/**
+	 * @return array<string, array{string}>
+	 */
 	public static function core_template_hook_data_provider(): array {
 		return [
 			'template_redirect' => [ 'template_redirect' ],
@@ -770,6 +804,9 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 		];
 	}
 
+	/**
+	 * @return array<string, array<mixed>>
+	 */
 	public static function dataprovider_run_multiple_requests(): array {
 		return [
 			'first'  => [],
@@ -780,6 +817,9 @@ class MakesHttpRequestsTest extends FrameworkTestCase {
 }
 
 class JsonSerializableMixedResourcesStub implements JsonSerializable {
+	/**
+	 * @return array<int|string, mixed>
+	 */
 	public function jsonSerialize(): array {
 		return [
 			'foo'          => 'bar',

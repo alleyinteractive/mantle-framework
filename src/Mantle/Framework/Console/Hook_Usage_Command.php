@@ -137,7 +137,7 @@ class Hook_Usage_Command extends Command {
 			->flat_map( $this->get_files( ... ) )
 			->unique()
 			->flat_map( fn ( string $file ): array => $this->read_file( $file, $hook ) )
-			->sort( fn ( array $a, array $b ): int => [ $a['file'], $a['line'] ] <=> [ $b['file'], $b['line'] ] )
+			->sort( static fn ( array $a, array $b ): int => [ $a['file'], $a['line'] ] <=> [ $b['file'], $b['line'] ] )
 			->values();
 	}
 
@@ -154,8 +154,8 @@ class Hook_Usage_Command extends Command {
 			: explode( ',', $search_path );
 
 		return collect( $paths )
-			->map( fn ( string $path ): string => trim( $path ) )
-			->filter( fn ( string $path ): bool => is_file( $path ) || is_dir( $path ) )
+			->map( static fn ( string $path ): string => trim( $path ) )
+			->filter( static fn ( string $path ): bool => is_file( $path ) || is_dir( $path ) )
 			->unique()
 			->values();
 	}
@@ -174,7 +174,7 @@ class Hook_Usage_Command extends Command {
 		$files = new RecursiveIteratorIterator(
 			new RecursiveCallbackFilterIterator(
 				new RecursiveDirectoryIterator( $path, RecursiveDirectoryIterator::SKIP_DOTS ),
-				function ( SplFileInfo $current ): bool {
+				static function ( SplFileInfo $current ): bool {
 					if ( $current->isDir() ) {
 						return ! str_starts_with( $current->getFilename(), '.' )
 							&& ! in_array( $current->getFilename(), static::IGNORED_DIRECTORIES, true );
@@ -212,7 +212,7 @@ class Hook_Usage_Command extends Command {
 		$tokens = array_values(
 			array_filter(
 				PhpToken::tokenize( $contents ),
-				fn ( PhpToken $token ): bool => ! $token->isIgnorable(),
+				static fn ( PhpToken $token ): bool => ! $token->isIgnorable(),
 			)
 		);
 
