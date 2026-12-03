@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Model;
 use Mantle\Database\Model\Post;
 use Mantle\Testing\FrameworkTestCase;
@@ -20,7 +21,6 @@ class ModelTest extends FrameworkTestCase {
 		$_SERVER['__initialize_model_trait_to_test'] = 0;
 	}
 	public function test_boot_methods(): void {
-
 		$this->assertSame( 0, $_SERVER['__testable_model_boot'] );
 		$this->assertSame( 0, $_SERVER['__initialize_model_trait_to_test'] );
 		$this->assertSame( 0, $_SERVER['__boot_model_trait_to_test'] );
@@ -195,9 +195,8 @@ class Testable_Model extends Model {
 	}
 }
 
+#[Object_Name( 'post' )]
 class Testable_Post_For_Appending extends Post {
-	public static $object_name = 'post';
-
 	protected $appends = [ 'included_append' ];
 
 	public function get_included_append_attribute(): string {

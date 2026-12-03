@@ -3,6 +3,7 @@ namespace Mantle\Tests\Database\Model;
 
 use Faker\Factory as Faker;
 use Mantle\Contracts\Database\Scope;
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Model;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Query\Builder;
@@ -86,9 +87,8 @@ class ModelScopeTest extends FrameworkTestCase {
 /**
  * @method static Post_Query_Builder<static> active()
  */
+#[Object_Name( 'post' )]
 class Testable_Post_For_Scope extends Post {
-	public static $object_name = 'post';
-
 	/**
 	 * @param Post_Query_Builder<static> $query
 	 * @return Post_Query_Builder<static>
@@ -107,7 +107,6 @@ class Testable_Post_For_Scope extends Post {
 }
 
 class Testable_Post_For_Scope_Global_Scope extends Testable_Post_For_Scope {
-
 	protected static function boot(): void {
 		parent::boot();
 
@@ -121,7 +120,6 @@ class Testable_Post_For_Scope_Global_Scope extends Testable_Post_For_Scope {
 }
 
 class Testable_Post_For_Scope_Global_Scope_Class extends Testable_Post_For_Scope {
-
 	protected static function boot(): void {
 		parent::boot();
 

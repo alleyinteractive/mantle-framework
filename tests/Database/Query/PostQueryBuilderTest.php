@@ -2,6 +2,7 @@
 namespace Mantle\Tests\Database\Builder;
 
 use Carbon\Carbon;
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Term;
 use Mantle\Database\Query\Post_Query_Builder as Builder;
@@ -861,17 +862,14 @@ class PostQueryBuilderTest extends FrameworkTestCase {
 	}
 }
 
-class Testable_Post extends Post {
-	public static $object_name = 'post';
-}
+#[Object_Name( 'post' )]
+class Testable_Post extends Post {}
 
-class Another_Testable_Post extends Post {
-	public static $object_name = 'example-post-type';
-}
+#[Object_Name( 'example-post-type' )]
+class Another_Testable_Post extends Post {}
 
-class Testable_Post_Tag extends Term {
-	public static $object_name = 'post_tag';
-}
+#[Object_Name( 'post_tag' )]
+class Testable_Post_Tag extends Term {}
 
 enum Testable_Meta_Values: string {
 	case Meta_Key_A = 'meta-key-a';

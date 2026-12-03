@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Term;
 use Mantle\Testing\FrameworkTestCase;
 
@@ -137,6 +138,5 @@ class TermModelEventsTest extends FrameworkTestCase {
 	}
 }
 
-class Testable_Term_Model_Event extends Term {
-	public static $object_name = 'category';
-}
+#[Object_Name( 'category' )]
+class Testable_Term_Model_Event extends Term {}

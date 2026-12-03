@@ -3,6 +3,7 @@
 namespace Mantle\Tests\Http;
 
 use Mantle\Application\Application;
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Events\Dispatcher;
 use Mantle\Http\Request;
@@ -570,7 +571,6 @@ class RouterTest extends FrameworkTestCase {
 }
 
 class RouteModelBindingStub extends Post {
-
 	public function get_route_key_name(): string {
 		return 'route_key';
 	}
@@ -582,7 +582,6 @@ class RouteModelBindingStub extends Post {
 }
 
 class Routing_Test_User_Model extends Post {
-
 	public function get_route_key_name(): string {
 		return 'route_key';
 	}
@@ -607,9 +606,8 @@ class Routing_Test_User_Model extends Post {
 	}
 }
 
-class Routing_Test_Post_Model extends Post {
-	public static $object_name = 'post';
-}
+#[Object_Name( 'post' )]
+class Routing_Test_Post_Model extends Post {}
 
 class Testable_Middleware_Router {
 	public function handle( Request $request, callable $next ): mixed {

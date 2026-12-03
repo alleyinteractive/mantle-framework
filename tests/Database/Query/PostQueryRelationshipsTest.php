@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Builder\Post_Query_Relationships;
 
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Relations\Has_One;
 use Mantle\Database\Model\Relations\Has_Many;
@@ -91,10 +92,10 @@ class PostQueryRelationshipsTest extends FrameworkTestCase {
 	}
 }
 
+#[Object_Name( 'post' )]
 class Testable_Post extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-	public static $object_name = 'post';
 
 	/**
 	 * @return Belongs_To<static, Testable_Sponsor>
@@ -111,11 +112,10 @@ class Testable_Post extends Post {
 	}
 }
 
+#[Object_Name( 'sponsor' )]
 class Testable_Sponsor extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'sponsor';
 
 	/**
 	 * @return Has_One<static, Testable_Post>
@@ -132,11 +132,10 @@ class Testable_Sponsor extends Post {
 	}
 }
 
+#[Object_Name( 'post_tag' )]
 class Testable_Tag_Relationships extends Term {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'post_tag';
 
 	/**
 	 * @return Has_Many<static, Testable_Post>

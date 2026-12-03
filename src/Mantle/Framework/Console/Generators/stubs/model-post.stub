@@ -7,16 +7,11 @@
 
 namespace {{ namespace }};
 
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 
 /**
  * {{ class }} Model.
  */
-class {{ class }} extends Post {
-	/**
-	 * Post Type
-	 *
-	 * @var string
-	 */
-	public static $object_name = '{{ object_name }}';
-}
+#[Object_Name( '{{ object_name }}' )]
+class {{ class }} extends Post {}

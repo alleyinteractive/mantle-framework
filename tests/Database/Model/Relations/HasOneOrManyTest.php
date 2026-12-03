@@ -2,6 +2,7 @@
 namespace Mantle\Tests\Database\Model\Relations\Has_One;
 
 use Carbon\Carbon;
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Relations\Has_Many;
 use Mantle\Database\Model\Relations\Belongs_To_Many;
@@ -302,11 +303,10 @@ class HasOneOrManyTest extends FrameworkTestCase {
  * @property Testable_Tag $tag
  * @property Collection<int, Testable_Tag> $tags
  */
+#[Object_Name( 'post' )]
 class Testable_Post extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'post';
 
 	/**
 	 * @return Has_One<static, Testable_Page>
@@ -354,11 +354,10 @@ class Testable_Post extends Post {
 /**
  * @property Testable_Post $post
  */
+#[Object_Name( 'page' )]
 class Testable_Page extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'page';
 
 	/**
 	 * @return Belongs_To<static, Testable_Post>
@@ -372,11 +371,10 @@ class Testable_Page extends Post {
  * @property Testable_Post $post
  * @property Collection<int, Testable_Post> $posts
  */
+#[Object_Name( 'post_tag' )]
 class Testable_Tag extends Term {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'post_tag';
 
 	/**
 	 * @return Has_One<static, Testable_Post>
@@ -393,11 +391,10 @@ class Testable_Tag extends Term {
 	}
 }
 
+#[Object_Name( 'sponsor' )]
 class Testable_Sponsor extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'sponsor';
 
 	/**
 	 * @return Has_One<static, Testable_Post>
@@ -425,12 +422,11 @@ class Testable_Sponsor extends Post {
 	}
 }
 
+#[Object_Name( 'test_taxonomy' )]
 class Testable_Term extends Term {
 	/** @use Relationships<static> */
 	use Relationships;
 
-	public static $object_name = 'test_taxonomy';
-
 	/**
 	 * @return Has_Many<static, Testable_Post>
 	 */
@@ -439,12 +435,11 @@ class Testable_Term extends Term {
 	}
 }
 
+#[Object_Name( 'post_tag' )]
 class Testable_Tag_Relationships extends Term {
 	/** @use Relationships<static> */
 	use Relationships;
 
-	public static $object_name = 'post_tag';
-
 	/**
 	 * @return Has_Many<static, Testable_Post>
 	 */
@@ -453,11 +448,10 @@ class Testable_Tag_Relationships extends Term {
 	}
 }
 
+#[Object_Name( 'post' )]
 class Testable_Post_Using_Term extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'post';
 
 	/**
 	 * @return Belongs_To<static, Testable_Sponsor_Using_Term>
@@ -467,11 +461,10 @@ class Testable_Post_Using_Term extends Post {
 	}
 }
 
+#[Object_Name( 'sponsor' )]
 class Testable_Sponsor_Using_Term extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'sponsor';
 
 	/**
 	 * @return Has_One<static, Testable_Post_Using_Term>

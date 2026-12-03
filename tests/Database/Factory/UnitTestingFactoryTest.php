@@ -3,6 +3,7 @@ namespace Mantle\Tests\Database\Factory;
 
 use Carbon\Carbon;
 use Closure;
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Term;
 use Mantle\Support\Str;
@@ -796,9 +797,8 @@ class UnitTestingFactoryTest extends FrameworkTestCase {
 	}
 }
 
-class Testable_Post_Tag extends Term {
-	public static $object_name = 'post_tag';
-}
+#[Object_Name( 'post_tag' )]
+class Testable_Post_Tag extends Term {}
 
 enum Testable_Factory_Meta: string {
 	case Value_A = 'value-a';

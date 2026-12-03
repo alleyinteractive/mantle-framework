@@ -2,6 +2,7 @@
 
 namespace Mantle\Tests\Database\Factory;
 
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Factory;
 use Mantle\Database\Factory\Post_Factory;
 use Mantle\Database\Model;
@@ -282,16 +283,14 @@ class FactoryTest extends FrameworkTestCase {
 	}
 }
 
-class Testable_Post extends Model\Post {
-	public static $object_name = 'post';
-}
+#[Object_Name( 'post' )]
+class Testable_Post extends Model\Post {}
 
 /**
  * @method static Testable_Post_Factory<static> factory()
  */
+#[Object_Name( 'post' )]
 class Testable_Post_With_Factory extends Model\Post {
-	public static $object_name = 'post';
-
 	protected static function new_factory(): Factory\Factory|string|null {
 		return app()->make( Testable_Post_Factory::class );
 	}
@@ -300,17 +299,15 @@ class Testable_Post_With_Factory extends Model\Post {
 /**
  * @method static Testable_Post_Factory<static> factory()
  */
+#[Object_Name( 'post' )]
 class Testable_Post_With_Factory_String extends Model\Post {
-	public static $object_name = 'post';
-
 	protected static function new_factory(): Factory\Factory|string|null {
 		return Testable_Post_Factory::class;
 	}
 }
 
-class Testable_Category extends Model\Term {
-	public static $object_name = 'category';
-}
+#[Object_Name( 'category' )]
+class Testable_Category extends Model\Term {}
 
 /**
  * @template TModel of Model\Post
@@ -333,13 +330,11 @@ class Testable_Post_Factory extends Factory\Post_Factory {
 	}
 }
 
-class Testable_Custom_Post_Type extends Model\Post {
-	public static $object_name = 'custom_post_type';
-}
+#[Object_Name( 'custom_post_type' )]
+class Testable_Custom_Post_Type extends Model\Post {}
 
-class Testable_Custom_Taxonomy extends Model\Term {
-	public static $object_name = 'custom_taxonomy';
-}
+#[Object_Name( 'custom_taxonomy' )]
+class Testable_Custom_Taxonomy extends Model\Term {}
 
 /**
  * @extends Post_Factory<Post, \WP_Post, Post>

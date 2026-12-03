@@ -9,6 +9,9 @@ namespace Mantle\Database\Model;
 
 use ArrayAccess;
 use JsonSerializable;
+use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\Primary_Key;
+use Mantle\Database\Attributes\Query_Builder;
 use Mantle\Contracts\Database\Updatable;
 use Mantle\Contracts\Http\Routing\Url_Routable;
 use Mantle\Contracts\Support\Arrayable;
@@ -16,6 +19,7 @@ use Mantle\Contracts\Support\Jsonable;
 use Mantle\Database\Query\Builder;
 use Mantle\Support\Collection;
 use Mantle\Support\Forward_Calls;
+use Mantle\Support\Reflector;
 use Mantle\Support\Str;
 
 use function Mantle\Support\Helpers\class_basename;
@@ -66,14 +70,14 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	protected static $trait_initializers = [];
 
 	/**
-	 * An object's registerable name (post type, taxonomy, etc.).
+	 * @internal
 	 *
 	 * @var string
 	 */
 	public static $object_name;
 
 	/**
-	 * The primary key for the model.
+	 * @internal
 	 */
 	protected static string $primary_key = 'id';
 
@@ -127,12 +131,12 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	}
 
 	/**
-	 * Query builder class to use.
+	 * Query builder class to use, from the model's Query_Builder attribute.
 	 *
 	 * @return class-string<\Mantle\Database\Query\Builder>|null
 	 */
 	public static function get_query_builder_class(): ?string {
-		return null;
+		return Reflector::class_attribute( static::class, Query_Builder::class )?->builder;
 	}
 
 	/**
@@ -328,10 +332,15 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	protected static function boot() { }
 
 	/**
-	 * Infer the object type for the model.
+	 * Get the object type for the model from its Object_Name attribute, or infer it from the class name.
 	 */
 	public static function get_object_name(): ?string {
-		// Use the model's object name if it exists.
+		$attribute = Reflector::class_attribute( static::class, Object_Name::class );
+
+		if ( $attribute ) {
+			return $attribute->name;
+		}
+
 		if ( ! empty( static::$object_name ) ) {
 			return (string) static::$object_name;
 		}
@@ -487,7 +496,14 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	 * Get the primary key for the model.
 	 */
 	public function get_key_name(): string {
-		return static::$primary_key;
+		return static::get_primary_key();
+	}
+
+	/**
+	 * Get the primary key column from the model's Primary_Key attribute, defaulting to `id`.
+	 */
+	public static function get_primary_key(): string {
+		return Reflector::class_attribute( static::class, Primary_Key::class )->name ?? static::$primary_key;
 	}
 
 	/**
@@ -544,7 +560,7 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 		$key = $field ?? $this->get_route_key_name();
 
 		// If the key is the same as the primary key, use the find method to help with some caching.
-		if ( $key === static::$primary_key ) {
+		if ( $key === static::get_primary_key() ) {
 			return static::find( $value );
 		}
 

@@ -3,6 +3,7 @@ namespace Mantle\Tests\Database\Model\Relations\Belongs_To;
 
 use Carbon\Carbon;
 use InvalidArgumentException;
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Testing\FrameworkTestCase;
 use Mantle\Database\Model\Concerns\Has_Relationships as Relationships;
 use Mantle\Database\Model\Post;
@@ -96,11 +97,10 @@ class BelongsToOneOrManyTest extends FrameworkTestCase {
  * @property Testable_Sponsor $sponsor
  * @property Testable_Sponsor $sponsor_with_terms
  */
+#[Object_Name( 'post' )]
 class Testable_Post extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'post';
 
 	/**
 	 * @return Belongs_To<static, Testable_Sponsor>
@@ -124,21 +124,19 @@ class Testable_Post extends Post {
 	}
 }
 
+#[Object_Name( 'sponsor' )]
 class Testable_Sponsor extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'sponsor';
 }
 
 /**
  * @property Testable_Tag|null $related_tag
  */
+#[Object_Name( 'post_tag' )]
 class Testable_Tag extends Term {
 	/** @use Relationships<static> */
 	use Relationships;
-
-	public static $object_name = 'post_tag';
 
 	/**
 	 * @return Belongs_To<static, Testable_Tag>

@@ -2,6 +2,7 @@
 namespace Mantle\Tests\Database\Model\Registration;
 
 use Mantle\Contracts\Database\Registrable_Meta;
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Meta;
 use Mantle\Testing\FrameworkTestCase;
@@ -29,10 +30,9 @@ class RegisterMetaTest extends FrameworkTestCase {
 	}
 }
 
+#[Object_Name( 'post' )]
 class Testable_Post_Model_Meta extends Post implements Registrable_Meta {
 	use Register_Meta;
-
-	public static $object_name = 'post';
 
 	protected static function boot(): void {
 		static::register_meta( 'test_meta' );

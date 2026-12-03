@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Builder;
 
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Relations\Has_One;
 use Mantle\Database\Model\Relations\Has_Many;
@@ -348,9 +349,8 @@ class EagerLoadRelationshipsTest extends FrameworkTestCase {
  * @property Collection<int, Another_Testable_Post_Eager> $posts_relationship
  * @property array<int, Testable_Tag_Eager>|null $term_relationship
  */
+#[Object_Name( 'post' )]
 class Testable_Post_Eager extends Post {
-	public static $object_name = 'post';
-
 	/**
 	 * @return Has_One<static, Another_Testable_Post_Eager>
 	 */
@@ -376,9 +376,8 @@ class Testable_Post_Eager extends Post {
 /**
  * @property Testable_Post_Eager $post
  */
+#[Object_Name( 'example-post-eager' )]
 class Another_Testable_Post_Eager extends Post {
-	public static $object_name = 'example-post-eager';
-
 	/**
 	 * @return Belongs_To<static, Testable_Post_Eager>
 	 */
@@ -391,9 +390,8 @@ class Another_Testable_Post_Eager extends Post {
  * @property Collection<int, Testable_Category_Eager>|null $category
  * @property Collection<int, Testable_Post_Eager>|null $posts
  */
+#[Object_Name( 'post_tag' )]
 class Testable_Tag_Eager extends Term {
-	public static $object_name = 'post_tag';
-
 	/**
 	 * @return Has_Many<static, Testable_Category_Eager>
 	 */
@@ -413,9 +411,8 @@ class Testable_Tag_Eager extends Term {
  * @property Testable_Tag_Eager|null $tag
  * @property Collection<int, Testable_Tag_Eager>|null $tags
  */
+#[Object_Name( 'category' )]
 class Testable_Category_Eager extends Testable_Tag_Eager {
-	public static $object_name = 'category';
-
 	/**
 	 * @return Belongs_To<static, Testable_Tag_Eager>
 	 */

@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\Object_Name;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Rest_Fields;
 use Mantle\Testing\FrameworkTestCase;
@@ -19,10 +20,9 @@ class RestFieldTest extends FrameworkTestCase {
 	}
 }
 
+#[Object_Name( 'post' )]
 class Testable_Model_With_Rest_Field extends Post {
 	use Register_Rest_Fields;
-
-	public static $object_name = 'post';
 
 	protected static function boot(): void {
 		static::register_field(
