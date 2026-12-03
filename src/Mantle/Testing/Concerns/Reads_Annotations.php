@@ -10,75 +10,34 @@ declare(strict_types=1);
 namespace Mantle\Testing\Concerns;
 
 use Mantle\Support\Reflector;
-use PHPUnit\Metadata\Annotation\Parser\DocBlock;
-use PHPUnit\Metadata\Annotation\Parser\Registry;
-use ReflectionClass;
 
 /**
- * Read annotations for testing that supports multiple versions of PHPUnit.
+ * Read the attributes set on the current test case and method.
  *
  * @mixin \PHPUnit\Framework\TestCase
  */
 trait Reads_Annotations {
 	/**
-	 * Read docblock annotations for the current test case and method.
+	 * Get the attributes of a type on the current test class, its parents, and the test method.
 	 *
-	 * Remove this method and all usage when PHPUnit 11.x support is dropped.
-	 */
-	public function get_annotations_for_method(): array {
-		// The annotation parser only exists in PHPUnit 11.
-		if ( class_exists( Registry::class ) && class_exists( DocBlock::class ) ) {
-			$registry = Registry::getInstance();
-
-			return [
-				'class'  => $registry->forClassName( static::class )->symbolAnnotations(),
-				'method' => $registry->forMethod( static::class, $this->name() )->symbolAnnotations(),
-			];
-		}
-
-		return [];
-	}
-
-	/**
-	 * Read the attributes for the current test case and method.
+	 * Returned in order from the most distant parent class to the test method.
 	 *
 	 * @template T of object
 	 *
-	 * @param class-string|null $name Filter the results to include only ReflectionAttribute instances for attributes matching this class name.
-	 * @param int               $flags Flags to pass to getAttributes().
-	 * @param bool              $inherit Whether to include attributes from parent classes.
-	 * @return array<\ReflectionAttribute>
-	 *
-	 * @phpstan-param class-string<T>|null $name
-	 * @phpstan-return ($name is null ? array<\ReflectionAttribute> : array<\ReflectionAttribute<T>>)
+	 * @param class-string<T> $name The attribute class. Subclasses of it match.
+	 * @return list<T>
 	 */
-	public function get_attributes_for_method( ?string $name = null, int $flags = 0, bool $inherit = true ): array {
-		$class = new ReflectionClass( $this );
-
-		if ( method_exists( $this, 'name' ) ) { // @phpstan-ignore-line function.alreadyNarrowedType
-			$method = $class->getMethod( $this->name() );
-		} elseif ( isset( $this->name ) ) {
-			$method = $class->getMethod( $this->name );
-		} else {
-			trigger_error( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
-				'Unable to read attributes for test method. Please file an issue with https://github.com/alleyinteractive/mantle-framework',
-			);
-
-			return [];
-		}
-
+	public function get_attributes_for_method( string $name ): array {
 		return [
-			...Reflector::get_attributes_for_class( $this, $name, $flags, $inherit ),
-			...$method->getAttributes( $name, $flags ),
+			...array_reverse( Reflector::class_attributes( static::class, $name ) ),
+			...Reflector::method_attributes( static::class, $this->name(), $name ),
 		];
 	}
 
 	/**
-	 * Check if the method has an attribute of a given name.
+	 * Check if the current test class or method has an attribute of a given type.
 	 *
-	 * @template T of object
-	 *
-	 * @param class-string<T> $name The name of the method to check.
+	 * @param class-string $name The attribute class.
 	 */
 	public function method_has_attribute( string $name ): bool {
 		return ! empty( $this->get_attributes_for_method( $name ) );
