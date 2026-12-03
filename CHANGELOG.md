@@ -10,12 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Mantle\Support\Reflector` can now read built attribute instances, cached per class: `class_attribute()` / `class_attributes()` walk parent classes (child first) and `method_attribute()` / `method_attributes()` read a method as the class resolves it. Subclasses of the attribute match, and the return type is generic for PHPStan.
-- Console commands are configured with attributes: `#[Console_Command( name:, description:, help: )]` sets the name and text, and repeatable `#[Argument]` / `#[Option]` attributes declare the command's inputs (required, optional, and array arguments; flags, value options, array options, shortcuts, and defaults). Attributes on a parent class are inherited, and a child can redeclare an input by name. Symfony's `#[AsCommand]` also works on a Mantle command (PR_LINK).
+- Console commands are configured with attributes: `#[Console_Command( name:, description:, help: )]` sets the name and text, and repeatable `#[Argument]` / `#[Option]` attributes declare the command's inputs (required, optional, and array arguments; flags, value options, array options, shortcuts, and defaults). Attributes on a parent class are inherited, and a child can redeclare an input by name. Symfony's `#[AsCommand]` also works on a Mantle command ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
 
 ### Fixed
 
-- `make:model` no longer uses `: post, term` as the default value of `--model_type`; it is now the option's description (PR_LINK).
+- `make:model` no longer uses `: post, term` as the default value of `--model_type`; it is now the option's description ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 - `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 
 ### Changed
@@ -35,11 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On multisite, a job dispatched inside `switch_to_blog()` is stored in and scheduled on that site, creating its queue table if the site has not booted since the table was added ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
 - A job's `failed()` handler that throws is logged on the job and reported instead of aborting the rest of the worker's batch ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
 - `Database_Query_Builder::where()` with an array value now queries with `IN`, and a where clause that cannot be prepared throws instead of being dropped from the query ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
-- `#[Hide_Console_Isolation_Mode]` on a parent command class now hides its subclasses too (PR_LINK).
+- `#[Hide_Console_Isolation_Mode]` on a parent command class now hides its subclasses too ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 
 ### Removed
 
-- **`Mantle\Console\Command` no longer reads the `$name`, `$signature`, `$description`, `$short_description`, or `$help` properties.** Move them to `#[Console_Command]`, `#[Argument]`, and `#[Option]` attributes; a command still configured through those properties has no name and fails to register. `make:command` and `make:generator` now generate the attribute style (PR_LINK).
+- **`Mantle\Console\Command` no longer reads the `$name`, `$signature`, `$description`, `$short_description`, or `$help` properties.** Move them to `#[Console_Command]`, `#[Argument]`, and `#[Option]` attributes; a command still configured through those properties has no name and fails to register. `make:command` and `make:generator` now generate the attribute style ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
 
 ## v1.24.0
