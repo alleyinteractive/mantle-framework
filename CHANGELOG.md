@@ -7,13 +7,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-### Added
+### Fixed
 
-- Factory `with_meta()` (post, term, user, Co-Authors Plus, and Byline Manager factories) accepts
-  several meta arrays in one call. A key repeated across the arrays is stored once per array,
-  which creates multiple meta entries for the same key (#925).
+- `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
+
+### Changed
+
+- **The minimum supported PHPUnit version is now 11.5.50.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^11.5.50 || ^12.5.8 || ^13.1`. PHPUnit 10 is no longer supported.
+- `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.0`; the older majors only supported PHPUnit 9 and 10.
+- The Mantle test suite now uses PHPUnit attributes exclusively. PHPUnit 11 deprecates docblock annotations such as `@test`, `@dataProvider`, and `@group`, and PHPUnit 12 removes them, so convert your own tests to attributes (Rector's `PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES` set does this automatically).
+- The `Makes_Http_Requests_With_Feeds`, `Makes_Http_Requests_With_Sitemaps`, and `Makes_Http_Requests_With_Templates` set-up methods now run through a `#[Before]` attribute after `setUp()` finishes, rather than from inside `TestCase::setUp()`.
+- A trait's `{trait}_set_up()` method that has a `#[Before]` attribute is no longer also called by `TestCase::setUp()`, so it runs once per test instead of twice.
+
+### Removed
+
+- Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
+
+## v1.24.0
+
+### Security
+
+- `where_raw()` / `whereRaw()` now pass array values (used with `IN` / `NOT IN`) through `$wpdb->prepare()`. Before, each value was only run through `esc_sql()` and left unquoted, which allowed SQL injection ([#1039](https://github.com/alleyinteractive/mantle-framework/pull/1039)).
+
+### PHP 8.6
+
+Completes PHP 8.6 support, which started in 1.23.0 with the move off `spl_object_hash()` ([#1014](https://github.com/alleyinteractive/mantle-framework/pull/1014)). Tracked in [#1012](https://github.com/alleyinteractive/mantle-framework/issues/1012).
+
+- Mantle now installs on PHP 8.6 without `--ignore-platform-req`. Its Laminas Validator dependencies (through `alleyinteractive/wp-type-extensions` 5.1 and `alleyinteractive/wp-match-blocks` 5.0) now support PHP 8.6.
+- Testing: `mantle-framework/testing-dependencies` now requires `alleyinteractive/wp-match-blocks`, which the block assertions (`assertStringHasBlock()`, `assertPostHasBlock()`, and others) call but no package declared. It allows `^4.0 || ^5.0`: PHP 8.3 resolves 4.x, and PHP 8.4+ resolves 5.0 ([#1036](https://github.com/alleyinteractive/mantle-framework/pull/1036)).
 
 ### Fixed
+
+- `Collection::where()` accepts a non-string operator, as in Laravel, instead of throwing a `TypeError` ([#1018](https://github.com/alleyinteractive/mantle-framework/pull/1018)).
+- Remove redundant return tags and document that `preg_replace_array()` can return `null` on a regex error. Native signatures are unchanged ([#1033](https://github.com/alleyinteractive/mantle-framework/pull/1033)).
+
+### Added
+
+- Testing: `test-image.webp` in the test kit's `data/images` folder, copied from WordPress core's test data, for tests that need a WebP file (`DIR_TESTDATA . '/images/test-image.webp'`) ([#561](https://github.com/alleyinteractive/mantle-framework/issues/561)).
+- Testing: `#[Acting_As_Super_Admin]` signs in a super admin for multisite tests and cleans up after the test ([#1028](https://github.com/alleyinteractive/mantle-framework/issues/1028)).
+- Testing: Public skip helpers accept custom messages without changing their default messages or skip conditions ([#1027](https://github.com/alleyinteractive/mantle-framework/issues/1027)).
+- Testing: `assertHookCallbackCount()` asserts how many callbacks on a hook call a method on an object of a class, at one priority or at any. It does not need the object that added them ([#1025](https://github.com/alleyinteractive/mantle-framework/pull/1025)).
+- `Option::save()` accepts an optional `$autoload` argument to set whether the option is autoloaded. The default (`null`) keeps the current behavior. The value is only applied when the option value changes ([#1021](https://github.com/alleyinteractive/mantle-framework/pull/1021)).
+
+### Changed
+
+- Normalize spacing after `@param` in PHPDoc across the repository ([#1029](https://github.com/alleyinteractive/mantle-framework/issues/1029)).
+
+## v1.23.0
+
+### Added
+
+- PHP 8.6 support. `spl_object_hash()`, deprecated in PHP 8.6, is replaced with `spl_object_id()` in the query builders, global scopes, view cache keys, and the testing preload. Closure global scope keys now carry a `closure:` prefix and stay string keys for `with_global_scope()` ([#1014](https://github.com/alleyinteractive/mantle-framework/pull/1014)).
+- Chainable HTML assertions `assertHasClass()`, `assertNotHasClass()`, `assertHasAnyClass()`, and `assertNotHasAnyClass()`. They replace `has_class()` mid-chain, which silently returned `false` instead of failing ([#883](https://github.com/alleyinteractive/mantle-framework/pull/883)).
+- Factory `with_meta()` (post, term, user, Co-Authors Plus, and Byline Manager factories) accepts
+  several meta arrays in one call. A key repeated across the arrays is stored once per array,
+  which creates multiple meta entries for the same key ([#925](https://github.com/alleyinteractive/mantle-framework/pull/925)).
+
+### Fixed
+
+- `WordPress_Cache_Repository::get_multiple()` (and `getMultiple()`) unwraps values stored by `flexible()`, matching `get()` ([#971](https://github.com/alleyinteractive/mantle-framework/pull/971)).
+- Child views (`view( '_child' )`) resolve when a directory in the parent view's path contains a dot ([#1014](https://github.com/alleyinteractive/mantle-framework/pull/1014)).
 
 #### Database
 
@@ -35,7 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### HTTP
 
-- Route model binding no longer resolves draft, pending, private, future, or trashed posts for users who cannot read them (#165).
+- Route model binding no longer resolves draft, pending, private, future, or trashed posts for users who cannot read them ([#165](https://github.com/alleyinteractive/mantle-framework/pull/165)).
 - `Request::file()`, `all_files()`, and `has_file()` no longer throw a `TypeError` on a real upload.
 - Fluent route attributes such as `middleware()` and `name()` no longer leak to sibling routes registered inside a `rest_api()` closure.
 - REST routes sharing a path across different namespaces no longer overwrite each other.
@@ -87,8 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A test skipped by a `#[Before]` hook (such as `Multisite_Test` and `Single_Site_Test`) is no longer reported as an error on PHPUnit 12.5.40 and later, which does not run `setUp()` for it but still runs `tearDown()`.
 - REST requests made with the test client are served once instead of once per request made so far in the test.
 - `wp_scripts` and `wp_styles` are deep-copied so localized and inline data on core handles no longer leaks between tests.
-- User roles and capabilities are restored between tests (#828).
-- A checkout whose path contains the content directory but has no WordPress installation above it is rsynced instead of silently skipping `maybe_rsync()`, `with_sqlite()`, and related calls (#906).
+- User roles and capabilities are restored between tests ([#828](https://github.com/alleyinteractive/mantle-framework/pull/828)).
+- A checkout whose path contains the content directory but has no WordPress installation above it is rsynced instead of silently skipping `maybe_rsync()`, `with_sqlite()`, and related calls ([#906](https://github.com/alleyinteractive/mantle-framework/pull/906)).
 - `assertDatabaseHas()` and `assertHookApplied()` honor an explicit count of 0.
 - A failed `chdir()` fallback during rsync no longer exits silently, and the composer executable detection works.
 - The user factory generates unique logins and emails.
@@ -105,21 +158,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Web routes enforce `where()` patterns and `domain()` hosts. A request that fails a pattern or comes from another host now gets a 404 where it used to match the route.
 - After a verb call such as `get()` or `post()`, the HTTP client's `url()` and `method()` no longer return that request's values, and `purge()` with no URL throws instead of purging the previous request. Pass the URL to `purge()`.
 - HTTP client middleware receives a per-request copy of the pending request, so changes it makes (such as a refreshed auth header) no longer carry over to later requests made with the same client.
-- **The minimum supported PHPUnit version is now 11.5.50.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^11.5.50 || ^12.5.8 || ^13.1`. PHPUnit 10 is no longer supported.
-- `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.0`; the older majors only supported PHPUnit 9 and 10.
-- The Mantle test suite now uses PHPUnit attributes exclusively. PHPUnit 11 deprecates docblock annotations such as `@test`, `@dataProvider`, and `@group`, and PHPUnit 12 removes them, so convert your own tests to attributes (Rector's `PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES` set does this automatically).
-- The `Makes_Http_Requests_With_Feeds`, `Makes_Http_Requests_With_Sitemaps`, and `Makes_Http_Requests_With_Templates` set-up methods now run through a `#[Before]` attribute after `setUp()` finishes, rather than from inside `TestCase::setUp()`.
-- A trait's `{trait}_set_up()` method that has a `#[Before]` attribute is no longer also called by `TestCase::setUp()`, so it runs once per test instead of twice.
+- The `guzzlehttp/guzzle` requirement allows `^7.7 || ^8.0` ([#910](https://github.com/alleyinteractive/mantle-framework/pull/910)).
 
-### Removed
+### Deprecated
 
-- Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
+- `assertNodeHasClass()` and `assertNodeHasAnyClass()` on the HTML assertions. Use `assertHasClass()` and `assertHasAnyClass()` ([#883](https://github.com/alleyinteractive/mantle-framework/pull/883)).
+- Rector config (`rector.php`) drops skips and rules that Rector 2.8 deprecated, so `composer rector` prints no warnings.
 
 ## v1.22.2
 
 ### Changed
 
-- Updated the `alleyinteractive/wp-asset-manager` requirement to allow `^1.4.0 || ^2.0` (#919).
+- Updated the `alleyinteractive/wp-asset-manager` requirement to allow `^1.4.0 || ^2.0` ([#919](https://github.com/alleyinteractive/mantle-framework/pull/919)).
   Projects that require the plugin only through Mantle will upgrade to 2.x on `composer update`.
   Review the [wp-asset-manager 2.0 changes](https://github.com/alleyinteractive/wp-asset-manager/releases/tag/v2.0.0)
   first: for example, a stylesheet with the `defer` load method now loads as `async` and raises
@@ -157,7 +207,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Rector target version were updated to match. This is a backwards-incompatible change
   for projects still running PHP 8.2.
 
-- **The framework is now fully PSR-4 compliant (#812).** Class, trait, interface, and
+- **The framework is now fully PSR-4 compliant ([#812](https://github.com/alleyinteractive/mantle-framework/pull/812)).** Class, trait, interface, and
   enum names — and the published package names (which remain lowercase-hyphenated, e.g.
   `mantle-framework/http-client`) — are unchanged, so this is not a breaking change.
 

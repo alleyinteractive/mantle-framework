@@ -163,12 +163,12 @@ class Schedule {
 	/**
 	 * Get all of the events on the schedule that are due.
 	 *
-	 * @param  Application $app Application instance.
+	 * @param Application $app Application instance.
 	 * @return Collection<int, Event>
 	 */
 	public function due_events( Application $app ): Collection {
 		return collect( $this->events() )->filter(
-			fn ( Event $event ) => $event->is_due( $app ),
+			static fn ( Event $event ) => $event->is_due( $app ),
 		);
 	}
 

@@ -228,7 +228,8 @@ class Factory implements Contract {
 	 * @param string $slug Slug of the view to load.
 	 */
 	protected function resolve_child_view_path_from_parent( string $slug ): string {
-		$path = Str::before( (string) $this->current?->get_path(), '.' ) . '-' . Str::substr( $slug, 1 );
+		$parent = (string) $this->current?->get_path();
+		$path   = dirname( $parent ) . '/' . Str::before( basename( $parent ), '.' ) . '-' . Str::substr( $slug, 1 );
 
 		foreach ( $this->finder->get_possible_view_files( $path ) as $file ) {
 			if ( file_exists( $file ) ) {
@@ -328,14 +329,14 @@ class Factory implements Contract {
 	/**
 	 * Get the extension used by the view file.
 	 *
-	 * @param  string $path Path to check against.
+	 * @param string $path Path to check against.
 	 */
 	protected function get_extension( string $path ): ?string {
 		$extensions = array_keys( $this->extensions );
 
 		return Arr::first(
 			$extensions,
-			fn ( $value ) => Str::ends_with( $path, '.' . $value )
+			static fn ( $value ) => Str::ends_with( $path, '.' . $value )
 		);
 	}
 }
