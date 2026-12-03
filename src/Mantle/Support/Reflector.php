@@ -223,8 +223,10 @@ class Reflector {
 			static::$attribute_cache[ $key ] = $instances;
 		}
 
-		/** @var list<T> */
-		return static::$attribute_cache[ $key ];
+		/** @var list<T> $cached */
+		$cached = static::$attribute_cache[ $key ];
+
+		return $cached;
 	}
 
 	/**
@@ -272,8 +274,10 @@ class Reflector {
 				: [];
 		}
 
-		/** @var list<T> */
-		return static::$attribute_cache[ $key ];
+		/** @var list<T> $cached */
+		$cached = static::$attribute_cache[ $key ];
+
+		return $cached;
 	}
 
 	/**

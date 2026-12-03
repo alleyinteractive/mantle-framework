@@ -11,9 +11,9 @@ use Mantle\Support\Attributes\Action;
 use Mantle\Support\Attributes\Filter;
 use Mantle\Support\Attributes\Hookable\Allow_Legacy_Duplicate_Registration;
 use Mantle\Support\Collection;
+use Mantle\Support\Reflector;
 use Mantle\Support\Service_Provider;
 use Mantle\Support\Str;
-use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
@@ -133,7 +133,7 @@ trait Hookable {
 					// method name.
 					if (
 						! $has_legacy_attribute
-						&& collect( $reflection_method->getAttributes( Filter::class, ReflectionAttribute::IS_INSTANCEOF ) )->is_not_empty()
+						&& [] !== Reflector::method_attributes( static::class, $method_name, Filter::class )
 					) {
 						return null;
 					}
@@ -186,7 +186,7 @@ trait Hookable {
 		$items = new Collection();
 
 		foreach ( $this->reflection->getMethods() as $method ) {
-			foreach ( $method->getAttributes( Action::class ) as $attribute ) {
+			foreach ( Reflector::method_attributes( static::class, $method->getName(), Filter::class ) as $instance ) {
 				// Skip non-public methods.
 				if ( ! $method->isPublic() ) {
 					$this->fire_doing_it_wrong( $method );
@@ -198,35 +198,9 @@ trait Hookable {
 					continue;
 				}
 
-				$instance = $attribute->newInstance();
-
 				$items->push(
 					[
-						'type'     => 'action',
-						'hook'     => $instance->hook_name,
-						'method'   => $method->getName(),
-						'priority' => $instance->priority,
-					]
-				);
-			}
-
-			foreach ( $method->getAttributes( Filter::class ) as $attribute ) {
-				// Skip non-public methods.
-				if ( ! $method->isPublic() ) {
-					$this->fire_doing_it_wrong( $method );
-					continue;
-				}
-
-				// Check if the method passes all validators.
-				if ( false === $this->validate_method( $method ) ) {
-					continue;
-				}
-
-				$instance = $attribute->newInstance();
-
-				$items->push(
-					[
-						'type'     => 'filter',
+						'type'     => $instance instanceof Action ? 'action' : 'filter',
 						'hook'     => $instance->hook_name,
 						'method'   => $method->getName(),
 						'priority' => $instance->priority,
@@ -285,11 +259,9 @@ trait Hookable {
 			return true;
 		}
 
-		$attributes = $method->getAttributes( \Mantle\Types\Validator::class, \ReflectionAttribute::IS_INSTANCEOF );
-
 		// Check all validators for this method.
-		foreach ( $attributes as $attribute ) {
-			if ( ! $attribute->newInstance()->validate() ) {
+		foreach ( Reflector::method_attributes( $method->class, $method->getName(), \Mantle\Types\Validator::class ) as $validator ) {
+			if ( ! $validator->validate() ) {
 				return false;
 			}
 		}
