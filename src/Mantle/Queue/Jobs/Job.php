@@ -7,6 +7,8 @@
 
 namespace Mantle\Queue\Jobs;
 
+use Mantle\Queue\Attributes\Retry_Backoff;
+use ReflectionClass;
 use Throwable;
 
 /**
@@ -86,6 +88,32 @@ abstract class Job {
 	 * @return int The retry backoff in seconds.
 	 */
 	public function get_retry_backoff(): int {
-		return $this->get_job()->retry_backoff ?? 0;
+		return max( 0, $this->get_job_attribute( Retry_Backoff::class )->seconds ?? 0 );
+	}
+
+	/**
+	 * Retrieve an attribute from the stored job's class or its nearest parent that declares it.
+	 *
+	 * @template TAttribute of object
+	 *
+	 * @param class-string<TAttribute> $attribute Attribute class name.
+	 * @return TAttribute|null
+	 */
+	protected function get_job_attribute( string $attribute ): ?object {
+		$job = $this->get_job();
+
+		if ( ! is_object( $job ) ) {
+			return null;
+		}
+
+		for ( $class = new ReflectionClass( $job ); false !== $class; $class = $class->getParentClass() ) {
+			$attributes = $class->getAttributes( $attribute );
+
+			if ( [] !== $attributes ) {
+				return $attributes[0]->newInstance();
+			}
+		}
+
+		return null;
 	}
 }
