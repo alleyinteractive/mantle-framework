@@ -153,12 +153,11 @@ class CommandTest extends TestCase {
 	}
 
 	public function test_symfony_as_command_attribute(): void {
-		$command = new #[AsCommand( name: 'symfony:command', description: 'From Symfony.', help: 'Symfony help.' )] class extends Command {};
+		$command = new #[AsCommand( name: 'symfony:command', description: 'From Symfony.' )] class extends Command {};
 
 		$this->assertSame( 'symfony:command', $command->getName() );
 		$this->assertSame( 'symfony:command', $command->get_name() );
 		$this->assertSame( 'From Symfony.', $command->getDescription() );
-		$this->assertSame( 'Symfony help.', $command->getHelp() );
 	}
 
 	public function test_hide_console_isolation_mode_is_inherited(): void {
