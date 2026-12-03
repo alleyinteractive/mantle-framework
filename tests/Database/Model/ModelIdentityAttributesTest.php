@@ -32,6 +32,11 @@ class ModelIdentityAttributesTest extends FrameworkTestCase {
 		$this->assertSame( 'identity_novel', Testable_Identity_Novel::get_object_name() );
 	}
 
+	public function test_object_name_property_redeclared_below_the_attribute_wins(): void {
+		$this->assertSame( 'identity_legacy_media', Testable_Identity_Legacy_Media::get_object_name() );
+		$this->assertSame( 'identity_attribute_media', Testable_Identity_Attribute_Media::get_object_name() );
+	}
+
 	public function test_object_name_is_inferred_without_attribute(): void {
 		$this->assertSame( 'testable_identity_inferred', Testable_Identity_Inferred::get_object_name() );
 	}
@@ -76,6 +81,13 @@ class Testable_Identity_Child_Book extends Testable_Identity_Book {}
 class Testable_Identity_Novel extends Testable_Identity_Book {}
 
 class Testable_Identity_Inferred extends Post {}
+
+class Testable_Identity_Legacy_Media extends Attachment {
+	public static $object_name = 'identity_legacy_media';
+}
+
+#[Object_Name( 'identity_attribute_media' )]
+class Testable_Identity_Attribute_Media extends Testable_Identity_Legacy_Media {}
 
 /**
  * @extends Post_Query_Builder<Testable_Identity_Custom_Builder>

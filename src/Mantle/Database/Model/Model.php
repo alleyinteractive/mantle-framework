@@ -9,18 +9,19 @@ namespace Mantle\Database\Model;
 
 use ArrayAccess;
 use JsonSerializable;
-use Mantle\Database\Attributes\Object_Name;
-use Mantle\Database\Attributes\Primary_Key;
-use Mantle\Database\Attributes\Query_Builder;
 use Mantle\Contracts\Database\Updatable;
 use Mantle\Contracts\Http\Routing\Url_Routable;
 use Mantle\Contracts\Support\Arrayable;
 use Mantle\Contracts\Support\Jsonable;
+use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\Primary_Key;
+use Mantle\Database\Attributes\Query_Builder;
 use Mantle\Database\Query\Builder;
 use Mantle\Support\Collection;
 use Mantle\Support\Forward_Calls;
 use Mantle\Support\Reflector;
 use Mantle\Support\Str;
+use ReflectionProperty;
 
 use function Mantle\Support\Helpers\class_basename;
 use function Mantle\Support\Helpers\class_uses_recursive;
@@ -335,7 +336,7 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	 * Get the object type for the model from its Object_Name attribute, or infer it from the class name.
 	 */
 	public static function get_object_name(): ?string {
-		$attribute = Reflector::class_attribute( static::class, Object_Name::class );
+		$attribute = static::configuration_attributes( Object_Name::class, 'object_name' )[0] ?? null;
 
 		if ( $attribute ) {
 			return $attribute->name;
@@ -503,7 +504,35 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	 * Get the primary key column from the model's Primary_Key attribute, defaulting to `id`.
 	 */
 	public static function get_primary_key(): string {
-		return Reflector::class_attribute( static::class, Primary_Key::class )->name ?? static::$primary_key;
+		return static::configuration_attributes( Primary_Key::class, 'primary_key' )[0]->name ?? static::$primary_key;
+	}
+
+	/**
+	 * Get a configuration attribute's instances on the model, child first.
+	 *
+	 * Attributes above a class that redeclares the property they configure are
+	 * skipped, so that class's property value is not overridden by a parent's attribute.
+	 *
+	 * @template T of object
+	 *
+	 * @param class-string<T> $attribute Attribute class.
+	 * @param string          $property  Property the attribute configures.
+	 * @return list<T>
+	 */
+	protected static function configuration_attributes( string $attribute, string $property ): array {
+		$attributes = Reflector::class_attributes( static::class, $attribute );
+
+		if ( [] === $attributes || ! property_exists( static::class, $property ) ) {
+			return $attributes;
+		}
+
+		$parent = ( new ReflectionProperty( static::class, $property ) )->getDeclaringClass()->getParentClass();
+
+		if ( false === $parent ) {
+			return $attributes;
+		}
+
+		return array_slice( $attributes, 0, count( $attributes ) - count( Reflector::class_attributes( $parent->getName(), $attribute ) ) );
 	}
 
 	/**
