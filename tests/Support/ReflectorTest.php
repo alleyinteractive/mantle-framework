@@ -3,7 +3,6 @@ namespace Mantle\Tests\Support;
 
 use Attribute;
 use Mantle\Support\Reflector;
-use Mantle\Testing\Attributes\Expected_Deprecation;
 use Mantle\Testing\FrameworkTestCase;
 
 class ReflectorTest extends FrameworkTestCase {
@@ -141,50 +140,6 @@ class ReflectorTest extends FrameworkTestCase {
 		$this->assertSame( 1, ExampleCountingAttribute::$instances );
 	}
 
-	#[Expected_Deprecation( 'Mantle\Tests\Support\ExampleClass::$name' )]
-	public function test_deprecated_for_attribute_fires_a_deprecation(): void {
-		$fired = [];
-
-		add_action(
-			'deprecated_function_run',
-			function ( string $function_name, string $replacement, string $version ) use ( &$fired ): void {
-				$fired[] = [ $function_name, $replacement, $version ];
-			},
-			10,
-			3,
-		);
-
-		Reflector::deprecated_for_attribute( new ExampleClass(), '$name', ExampleValueAttribute::class );
-
-		$this->assertSame(
-			[
-				[
-					'Mantle\Tests\Support\ExampleClass::$name',
-					'the #[Mantle\Tests\Support\ExampleValueAttribute] attribute',
-					'2.0.0',
-				],
-			],
-			$fired,
-		);
-	}
-
-	#[Expected_Deprecation( 'Mantle\Tests\Support\ExampleClass::get_name()' )]
-	public function test_deprecated_for_attribute_accepts_a_version(): void {
-		$version = null;
-
-		add_action(
-			'deprecated_function_run',
-			function ( string $function_name, string $replacement, string $deprecated_in ) use ( &$version ): void {
-				$version = $deprecated_in;
-			},
-			10,
-			3,
-		);
-
-		Reflector::deprecated_for_attribute( ExampleClass::class, 'get_name()', ExampleValueAttribute::class, '2.1.0' );
-
-		$this->assertSame( '2.1.0', $version );
-	}
 }
 
 #[Attribute]

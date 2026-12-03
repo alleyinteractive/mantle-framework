@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `Mantle\Support\Reflector` can now read built attribute instances, cached per class: `class_attribute()` / `class_attributes()` walk parent classes (child first) and `method_attribute()` / `method_attributes()` read a method as the class resolves it. Subclasses of the attribute match, and the return type is generic for PHPStan. `Reflector::deprecated_for_attribute()` fires a deprecation notice for a class still configured through a property or method that an attribute replaces.
+- `Mantle\Support\Reflector` can now read built attribute instances, cached per class: `class_attribute()` / `class_attributes()` walk parent classes (child first) and `method_attribute()` / `method_attributes()` read a method as the class resolves it. Subclasses of the attribute match, and the return type is generic for PHPStan.
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
 
 ### Fixed
