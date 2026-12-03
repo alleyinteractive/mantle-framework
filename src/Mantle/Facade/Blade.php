@@ -7,6 +7,7 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\Facade_Accessor;
 use Mantle\View\Engines\Blade_Engine;
 
 /**
@@ -51,14 +52,8 @@ use Mantle\View\Engines\Blade_Engine;
  *
  * @see \Illuminate\View\Compilers\BladeCompiler
  */
+#[Facade_Accessor( 'blade.compiler' )]
 class Blade extends Facade {
-	/**
-	 * Facade Accessor
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'blade.compiler';
-	}
-
 	/**
 	 * Alias for compileString().
 	 *

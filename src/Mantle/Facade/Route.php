@@ -7,6 +7,8 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\Facade_Accessor;
+
 /**
  * Route Facade
  *
@@ -59,11 +61,5 @@ namespace Mantle\Facade;
  *
  * @see \Mantle\Http\Routing\Router
  */
-class Route extends Facade {
-	/**
-	 * Get the registered name of the component.
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'router';
-	}
-}
+#[Facade_Accessor( 'router' )]
+class Route extends Facade {}

@@ -7,6 +7,7 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\Facade_Accessor;
 use Mantle\Http_Client\Factory;
 
 /**
@@ -67,11 +68,5 @@ use Mantle\Http_Client\Factory;
  *
  * @see \Mantle\Http_Client\Factory
  */
-class Http extends Facade {
-	/**
-	 * Get the registered name of the component.
-	 */
-	protected static function get_facade_accessor(): string {
-		return Factory::class;
-	}
-}
+#[Facade_Accessor( Factory::class )]
+class Http extends Facade {}

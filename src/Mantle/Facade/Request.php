@@ -7,6 +7,8 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\Facade_Accessor;
+
 /**
  * Request Facade
  *
@@ -149,11 +151,5 @@ namespace Mantle\Facade;
  *
  * @see \Mantle\Http\Request
  */
-class Request extends Facade {
-	/**
-	 * Get the registered name of the component.
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'request';
-	}
-}
+#[Facade_Accessor( 'request' )]
+class Request extends Facade {}
