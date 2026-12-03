@@ -13,6 +13,7 @@ use DateTimeInterface;
 use Mantle\Container\Container;
 use Mantle\Contracts\Queue\Can_Queue;
 use Mantle\Contracts\Queue\Job;
+use Throwable;
 
 /**
  * Queue job that runs a class-based event listener with the event payload.
@@ -71,6 +72,19 @@ class Call_Queued_Listener implements Can_Queue, Job {
 		}
 
 		$callback( ...array_values( $this->data ) ); // @phpstan-ignore callable.nonCallable
+	}
+
+	/**
+	 * Pass a job failure on to the listener's `failed()` method, if it has one.
+	 *
+	 * @param Throwable $e Exception that failed the job.
+	 */
+	public function failed( Throwable $e ): void {
+		$listener = Container::get_instance()->make( $this->class );
+
+		if ( is_object( $listener ) && method_exists( $listener, 'failed' ) ) {
+			$listener->failed( ...[ ...array_values( $this->data ), $e ] );
+		}
 	}
 
 	/**

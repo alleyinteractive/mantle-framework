@@ -340,7 +340,7 @@ class Dispatcher implements Dispatcher_Contract {
 	protected function queue_handler( string $class, string $method, array $payload ): void {
 		$listener = $this->container->make( $class );
 
-		if ( is_object( $listener ) && method_exists( $listener, 'should_queue' ) && ! $listener->should_queue( ...$payload ) ) {
+		if ( is_object( $listener ) && method_exists( $listener, 'should_queue' ) && ! $this->create_action_callback( [ $listener, 'should_queue' ] )( ...$payload ) ) {
 			return;
 		}
 

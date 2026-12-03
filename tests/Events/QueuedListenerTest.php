@@ -118,6 +118,28 @@ class QueuedListenerTest extends \Mockery\Adapter\Phpunit\MockeryTestCase {
 		$this->assertSame( [], $_SERVER['__queued_listener'] );
 	}
 
+	public function test_should_queue_receives_type_converted_arguments(): void {
+		$events = new Dispatcher( $this->container );
+		$events->listen( __FUNCTION__, Typed_Conditional_Listener::class );
+
+		$events->dispatch( __FUNCTION__, [ 'a', 'b' ] );
+
+		$this->assertCount( 1, $this->queue->jobs );
+	}
+
+	public function test_job_failure_is_passed_to_the_listener(): void {
+		$events = new Dispatcher( $this->container );
+		$events->listen( __FUNCTION__, Failing_Listener::class );
+
+		$events->dispatch( __FUNCTION__, 'foo' );
+
+		$exception = new RuntimeException( 'boom' );
+
+		$this->queue->jobs[0]->failed( $exception );
+
+		$this->assertSame( [ [ 'failed', 'foo', $exception ] ], $_SERVER['__queued_listener'] );
+	}
+
 	public function test_listener_queue_and_delay_are_applied_to_the_job(): void {
 		$events = new Dispatcher( $this->container );
 		$events->listen( __FUNCTION__, Delayed_Listener::class );
@@ -207,5 +229,21 @@ class Delayed_Listener implements Can_Queue {
 
 	public function handle( mixed ...$args ): void {
 		$_SERVER['__queued_listener'][] = [ 'delayed', ...$args ];
+	}
+}
+
+class Typed_Conditional_Listener implements Can_Queue {
+	public function should_queue( \Mantle\Support\Collection $items ): bool {
+		return 2 === $items->count();
+	}
+
+	public function handle( mixed ...$args ): void {}
+}
+
+class Failing_Listener implements Can_Queue {
+	public function handle( mixed ...$args ): void {}
+
+	public function failed( string $value, \Throwable $e ): void {
+		$_SERVER['__queued_listener'][] = [ 'failed', $value, $e ];
 	}
 }
