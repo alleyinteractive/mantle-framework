@@ -7,6 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Command;
 use Mantle\Contracts\Application;
 use Mantle\Filesystem\Filesystem;
@@ -14,21 +15,11 @@ use Mantle\Filesystem\Filesystem;
 /**
  * Clear Config Cache Command
  */
+#[Console_Command(
+	name: 'config:clear',
+	description: 'Delete the local Mantle cache for the configuration.',
+)]
 class Config_Clear_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'config:clear';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Delete the local Mantle cache for the configuration.';
-
 	/**
 	 * Filesystem instance.
 	 *

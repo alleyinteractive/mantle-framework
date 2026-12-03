@@ -7,6 +7,8 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Option;
+use Mantle\Console\Attributes\Console_Command;
 use InvalidArgumentException;
 use Mantle\Console\Command;
 
@@ -15,34 +17,19 @@ use Mantle\Console\Command;
  *
  * @todo Add support for generating a controller, migration, and seed in addition to the model.
  */
+#[Console_Command( name: 'make:model', description: 'Generate a model.' )]
+#[Option( 'model_type', 'The model type: post or term.', value: true )]
+#[Option( 'registrable' )]
+#[Option( 'object_name', value: true )]
+#[Option( 'label_singular', value: true )]
+#[Option( 'label_plural', value: true )]
 class Model_Make_Command extends Stub_Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:model';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a model.';
-
 	/**
 	 * The type of class being generated.
 	 *
 	 * @var string
 	 */
 	protected $type = 'Models';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name} {--model_type=: post, term} {--registrable} {--object_name=} {--label_singular=} {--label_plural=}';
 
 	/**
 	 * Get the stub file for the generator.

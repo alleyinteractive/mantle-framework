@@ -7,27 +7,18 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Command;
 use Mantle\Filesystem\Filesystem;
 
 /**
  * Command to install the test configuration file
  */
+#[Console_Command(
+	name: 'test-config',
+	description: 'Create a wp-test-config.php file for local development.',
+)]
 class Test_Config_Install_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'test-config';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Create a wp-test-config.php file for local development.';
-
 	/**
 	 * Constructor.
 	 */

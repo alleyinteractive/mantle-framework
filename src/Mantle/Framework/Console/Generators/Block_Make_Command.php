@@ -7,6 +7,9 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Option;
+use Mantle\Console\Attributes\Argument;
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Command;
 use Mantle\Support\Str;
 use Mantle\Support\String_Replacements;
@@ -17,41 +20,21 @@ use RuntimeException;
  *
  * @todo Add support for generating a controller, migration, and seed in addition to the model.
  */
+#[Console_Command( name: 'make:block', description: 'Generate a Gutenberg Block.' )]
+#[Argument( 'name', 'Full name for PHP Class (e.g. App\\Blocks\\Test_Block)' )]
+#[Argument( 'block_namespace', 'Gutenberg Block Namespace' )]
+#[Argument( 'block_name', 'Gutenberg Block Name' )]
+#[Option( 'description', 'A description for the block', value: true )]
+#[Option( 'category', 'A category for the block', value: true )]
+#[Option( 'icon', 'Icon for the block', value: true )]
+#[Option( 'title', 'Title for the block', value: true )]
 class Block_Make_Command extends Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:block';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a Gutenberg Block.';
-
 	/**
 	 * The type of class being generated.
 	 *
 	 * @var string
 	 */
 	protected $type = 'Blocks';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = 'make:block
-		{name            : Full name for PHP Class (e.g. App\\Blocks\\Test_Block)}
-		{block_namespace : Gutenberg Block Namespace}
-		{block_name      : Gutenberg Block Name}
-		{--description=  : A description for the block}
-		{--category=     : A category for the block}
-		{--icon=         : Icon for the block}
-		{--title=        : Title for the block}';
 
 	/**
 	 * Retrieve the generated PHP class contents.

@@ -7,6 +7,9 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Option;
+use Mantle\Console\Attributes\Argument;
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Database\Model\Model;
 use Mantle\Http\Controller;
 use Mantle\Http\Request;
@@ -16,37 +19,18 @@ use Nette\PhpGenerator\PhpFile;
 /**
  * Controller Generator
  */
+#[Console_Command( name: 'make:controller', description: 'Generate a controller.' )]
+#[Argument( 'name', 'The name of the controller.' )]
+#[Option( 'invokable', 'Flag if the model should be invokable.' )]
+#[Option( 'entity', 'Flag to generate an entity controller.' )]
+#[Option( 'entity-model', 'Entity controller model.', value: true )]
 class Controller_Make_Command extends Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:controller';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a controller.';
-
 	/**
 	 * The type of class being generated.
 	 *
 	 * @var string
 	 */
 	protected $type = 'Http\Controller';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name : The name of the controller.}
-		{--invokable                : Flag if the model should be invokable.}
-		{--entity                   : Flag to generate an entity controller.}
-		{--entity-model=            : Entity controller model.}';
 
 	/**
 	 * Build the generated file.

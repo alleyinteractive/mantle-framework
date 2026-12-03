@@ -7,6 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Console_Command;
 use LogicException;
 use Mantle\Contracts\Application;
 use Mantle\Console\Command;
@@ -16,21 +17,8 @@ use Mantle\Framework\Events\Events_Manifest;
 /**
  * Store the event cache.
  */
+#[Console_Command( name: 'event:cache', description: 'Cache the currently registered events.' )]
 class Event_Cache_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'event:cache';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Cache the currently registered events.';
-
 	/**
 	 * Flush Mantle's local cache.
 	 *

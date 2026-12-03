@@ -11,10 +11,13 @@ namespace Mantle\Console;
 
 use Mantle\Contracts\Application as Application_Contract;
 use InvalidArgumentException;
+use Mantle\Console\Attributes\Argument;
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Attributes\Hide_Console_Isolation_Mode;
+use Mantle\Console\Attributes\Option;
 use Mantle\Framework\Bootloader;
+use Mantle\Support\Reflector;
 use Mantle\Support\Traits\Macroable;
-use ReflectionClass;
 use Symfony\Component\Console\Command\Command as Symfony_Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -32,39 +35,6 @@ abstract class Command extends Symfony_Command {
 	use Macroable;
 
 	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name;
-
-	/**
-	 * Command Short Description.
-	 *
-	 * @var string
-	 */
-	protected $short_description = '';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = '';
-
-	/**
-	 * The console command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature;
-
-	/**
-	 * The command's help text.
-	 */
-	protected string $help;
-
-	/**
 	 * Container instance.
 	 */
 	protected Application_Contract $container;
@@ -73,40 +43,87 @@ abstract class Command extends Symfony_Command {
 	 * Constructor.
 	 */
 	public function __construct() {
-		// Infer the name from the signature.
-		if ( ! empty( $this->signature ) ) {
-			$this->set_definition_from_signature();
+		$name        = null;
+		$signature   = null;
+		$description = null;
+		$help        = null;
+
+		foreach ( Reflector::class_attributes( $this, Console_Command::class ) as $attribute ) {
+			$name        ??= $attribute->name;
+			$signature   ??= $attribute->signature;
+			$description ??= $attribute->description;
+			$help        ??= $attribute->help;
+		}
+
+		if ( ! empty( $signature ) ) {
+			if ( ! empty( $name ) && ! str_starts_with( $signature, $name ) ) {
+				$signature = $name . ' ' . $signature;
+			}
+
+			$this->set_definition_from_signature( $signature );
 		} else {
-			parent::__construct( $this->name );
+			parent::__construct( $name );
 		}
 
-		$this->setDescription( $this->short_description ?: $this->description );
-
-		if ( ! empty( $this->help ) ) {
-			$this->setHelp( $this->help );
+		foreach ( $this->input_attributes( Argument::class ) as $argument ) {
+			$this->getDefinition()->addArgument( $argument->to_input() );
 		}
 
-		if ( ( new ReflectionClass( $this ) )->getAttributes( Hide_Console_Isolation_Mode::class ) ) {
+		foreach ( $this->input_attributes( Option::class ) as $option ) {
+			$this->getDefinition()->addOption( $option->to_input() );
+		}
+
+		if ( null !== $description ) {
+			$this->setDescription( $description );
+		}
+
+		if ( null !== $help ) {
+			$this->setHelp( $help );
+		}
+
+		if ( Reflector::class_attribute( $this, Hide_Console_Isolation_Mode::class ) ) {
 			$this->setHidden( true );
 		}
 	}
 
 	/**
-	 * Setup the definition from the signature.
+	 * Get the #[Argument] or #[Option] attributes for the command, parent classes first.
+	 *
+	 * A child class that redeclares an input by name replaces the parent's in place.
+	 *
+	 * @template T of Argument|Option
+	 *
+	 * @param class-string<T> $attribute The attribute class.
+	 * @return list<T>
 	 */
-	protected function set_definition_from_signature(): void {
-		// Prefix the signature with the name if defined separately.
-		if ( ! empty( $this->name ) && ! str_starts_with( $this->signature, $this->name ) ) {
-			$this->signature = $this->name . ' ' . $this->signature;
+	protected function input_attributes( string $attribute ): array {
+		$inputs    = [];
+		$inherited = 0;
+
+		// Reflector returns a class's own attributes followed by its parents', so slice off the inherited tail.
+		foreach ( array_reverse( [ static::class, ...array_values( class_parents( $this ) ) ] ) as $class ) {
+			$attributes = Reflector::class_attributes( $class, $attribute );
+
+			foreach ( array_slice( $attributes, 0, count( $attributes ) - $inherited ) as $input ) {
+				$inputs[ $input->name ] = $input;
+			}
+
+			$inherited = count( $attributes );
 		}
 
-		[ $this->name, $arguments, $options ] = Parser::parse( $this->signature );
+		return array_values( $inputs );
+	}
 
-		parent::__construct( $this->name );
+	/**
+	 * Set up the command's name, arguments, and options from a signature.
+	 *
+	 * @param string $signature The command signature, such as `foo:bar {arg} {--opt}`.
+	 */
+	protected function set_definition_from_signature( string $signature ): void {
+		[ $name, $arguments, $options ] = Parser::parse( $signature );
 
-		// After parsing the signature we will spin through the arguments and options
-		// and set them on this command. These will already be changed into proper
-		// instances of these "InputArgument" and "InputOption" Symfony classes.
+		parent::__construct( is_string( $name ) ? $name : null );
+
 		$this->getDefinition()->addArguments( $arguments );
 		$this->getDefinition()->addOptions( $options );
 	}
@@ -115,7 +132,7 @@ abstract class Command extends Symfony_Command {
 	 * Getter for the command name.
 	 */
 	public function get_name(): string {
-		return $this->name;
+		return (string) $this->getName();
 	}
 
 	/**

@@ -7,6 +7,8 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Option;
+use Mantle\Console\Attributes\Console_Command;
 use InvalidArgumentException;
 use Mantle\Console\Command;
 use Mantle\Support\Str;
@@ -14,34 +16,16 @@ use Mantle\Support\Str;
 /**
  * Factory Generator
  */
+#[Console_Command( name: 'make:factory', description: 'Generate a factory.' )]
+#[Option( 'model_type', value: true )]
+#[Option( 'object_name', value: true )]
 class Factory_Make_Command extends Stub_Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:factory';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a factory.';
-
 	/**
 	 * The type of class being generated.
 	 *
 	 * @var string
 	 */
 	protected $type = 'Database\Factory';
-
-	/**
-	 * Command synopsis.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name} {--model_type=} {--object_name=}';
 
 	/**
 	 * Get the stub file for the generator.

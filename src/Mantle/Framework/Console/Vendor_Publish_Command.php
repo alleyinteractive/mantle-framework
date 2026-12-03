@@ -7,6 +7,8 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Option;
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Attributes\Hide_Console_Isolation_Mode;
 use Mantle\Console\Command;
 use Mantle\Filesystem\Filesystem;
@@ -19,37 +21,20 @@ use function Mantle\Support\Helpers\collect;
  * Vendor Publish Command
  */
 #[Hide_Console_Isolation_Mode]
+#[Console_Command(
+	name: 'vendor:publish',
+	description: 'Publish any publishable assets from vendor packages',
+)]
+#[Option( 'force', 'Overwrite any existing files.' )]
+#[Option( 'providers', 'One or many specific providers that have assets you want to publish.', array: true )]
+#[Option( 'tags', 'One or many tags that have assets you want to publish.', array: true )]
+#[Option( 'list', 'List all tags that can be published.' )]
+#[Option( 'all', 'Publish assets for all tags.' )]
 class Vendor_Publish_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'vendor:publish';
-
-	/**
-	 * Command description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Publish any publishable assets from vendor packages';
-
 	/**
 	 * Filesystem instance.
 	 */
 	protected Filesystem $filesystem;
-
-	/**
-	 * The console command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = 'vendor:publish
-		{--force : Overwrite any existing files.}
-		{--providers=* : One or many specific providers that have assets you want to publish.}
-		{--tags=* : One or many tags that have assets you want to publish.}
-		{--list : List all tags that can be published.}
-		{--all : Publish assets for all tags.}';
 
 	/**
 	 * Publish any publishable assets from vendor packages.

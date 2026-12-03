@@ -7,6 +7,8 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Option;
+use Mantle\Console\Attributes\Console_Command;
 use Illuminate\View\Compilers\BladeCompiler;
 use Mantle\Console\Command;
 use Mantle\Contracts\Application;
@@ -21,21 +23,11 @@ use function Mantle\Support\Helpers\collect;
 /**
  * View Cache Command
  */
+#[Console_Command( name: 'view:cache', description: 'Compile all Blade templates in an application' )]
+#[Option( 'wp-content' )]
+#[Option( 'path', value: true )]
+#[Option( 'skip-clear' )]
 class View_Cache_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $signature = 'view:cache {--wp-content} {--path=} {--skip-clear}';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Compile all Blade templates in an application';
-
 	/**
 	 * Blade compiler.
 	 */

@@ -7,27 +7,18 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Command;
 use Mantle\Framework\Manifest\Model_Manifest;
 
 /**
  * Model Discover Command
  */
+#[Console_Command(
+	name: 'model:discover',
+	description: 'Discover models within the application for automatic registration.',
+)]
 class Model_Discover_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'model:discover';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Discover models within the application for automatic registration.';
-
 	/**
 	 * Manifest Object
 	 *

@@ -7,6 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Command;
 use Mantle\Framework\Manifest\Model_Manifest;
 use Mantle\Framework\Manifest\Package_Manifest;
@@ -16,21 +17,11 @@ use function Mantle\Support\Helpers\collect;
 /**
  * About Publish Command
  */
+#[Console_Command(
+	name: 'about',
+	description: 'Display information about the current Mantle installation.',
+)]
 class About_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'about';
-
-	/**
-	 * Command description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Display information about the current Mantle installation.';
-
 	/**
 	 * Sections of data for the command.
 	 *

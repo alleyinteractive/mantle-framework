@@ -7,24 +7,12 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Console_Command;
 /**
  * Seeder Generator
  */
+#[Console_Command( name: 'make:seeder', description: 'Generate a seeder.' )]
 class Seeder_Make_Command extends Stub_Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:seeder';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a seeder.';
-
 	/**
 	 * The type of class being generated.
 	 *

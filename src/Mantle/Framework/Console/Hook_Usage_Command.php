@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\Option;
+use Mantle\Console\Attributes\Argument;
+use Mantle\Console\Attributes\Console_Command;
 use Mantle\Console\Command;
 use Mantle\Support\Collection;
 use Mantle\Support\Str;
@@ -28,21 +31,11 @@ use function Mantle\Support\Helpers\collect;
  *
  * @phpstan-type HookUsage array{file: string, line: int, method: string}
  */
+#[Console_Command( name: 'hook-usage', description: 'Tabulate all the usage of a hook in the code base.' )]
+#[Argument( 'hook' )]
+#[Option( 'search-path', value: true )]
+#[Option( 'format', default: 'table' )]
 class Hook_Usage_Command extends Command {
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Tabulate all the usage of a hook in the code base.';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = 'hook-usage {hook} {--search-path=} {--format=table}';
-
 	/**
 	 * Functions that reference a hook by name as their first argument.
 	 *
