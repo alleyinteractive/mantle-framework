@@ -28,9 +28,9 @@ class Database_Scheduler {
 	public const EVENT = 'mantle_queue';
 
 	/**
-	 * Pending queues that need scheduling.
+	 * Pending queues that need scheduling, keyed by the site they were dispatched on.
 	 *
-	 * @var string[]
+	 * @var array<int, string[]>
 	 */
 	public static array $pending_queues = [];
 
@@ -49,8 +49,10 @@ class Database_Scheduler {
 	 * @param string $queue Queue name.
 	 */
 	public function handle_job_queued( string $queue ): void {
-		if ( ! in_array( $queue, static::$pending_queues, true ) ) {
-			static::$pending_queues[] = $queue;
+		$site_id = get_current_blog_id();
+
+		if ( ! in_array( $queue, static::$pending_queues[ $site_id ] ?? [], true ) ) {
+			static::$pending_queues[ $site_id ][] = $queue;
 		}
 
 		if ( ! has_action( 'shutdown', [ $this, 'schedule_on_shutdown' ] ) ) {
@@ -65,11 +67,25 @@ class Database_Scheduler {
 	 * shutdown to deduplicate any scheduling calls.
 	 */
 	public function schedule_on_shutdown(): void {
-		foreach ( static::$pending_queues as $pending_queue ) {
-			$this->schedule_next_run( $pending_queue );
-		}
-
+		$pending                = static::$pending_queues;
 		static::$pending_queues = [];
+
+		foreach ( $pending as $site_id => $queues ) {
+			// Jobs dispatched inside switch_to_blog() live in that site's table and must be scheduled on its cron.
+			$switched = is_multisite() && get_current_blog_id() !== $site_id;
+
+			if ( $switched ) {
+				switch_to_blog( $site_id ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog
+			}
+
+			foreach ( $queues as $queue ) {
+				$this->schedule_next_run( $queue );
+			}
+
+			if ( $switched ) {
+				restore_current_blog();
+			}
+		}
 	}
 
 	/**

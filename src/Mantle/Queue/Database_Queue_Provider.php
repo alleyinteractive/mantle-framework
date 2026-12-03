@@ -17,11 +17,14 @@ use Mantle\Queue\Events\Job_Failed;
 use Mantle\Queue\Jobs\Status;
 use Mantle\Support\Collection;
 use RuntimeException;
+use Throwable;
 
 /**
  * WordPress Cron Queue Provider
  */
 class Database_Queue_Provider implements Contract {
+	use Concerns\Database_Queue_Schema;
+
 	/**
 	 * The name of the provider.
 	 *
@@ -83,6 +86,11 @@ class Database_Queue_Provider implements Contract {
 			return true;
 		}
 
+		// A site reached through switch_to_blog() may not have booted the framework since the table was added.
+		if ( is_multisite() ) {
+			$this->create_tables();
+		}
+
 		// Resolve the queue and scheduled date from the job before it is
 		// serialized, otherwise the property reads would be against a string.
 		$queue ??= $job->queue ?? 'default';
@@ -142,8 +150,7 @@ class Database_Queue_Provider implements Contract {
 				break;
 			}
 
-			$job   = $candidate->job();
-			$inner = $job->get_job();
+			$job = $candidate->job();
 
 			// Atomically claim the job, skipping it if another worker won the race.
 			if ( ! $candidate->claim( now( 'UTC' )->addSeconds( $job->get_timeout() ) ) ) {
@@ -152,14 +159,17 @@ class Database_Queue_Provider implements Contract {
 
 			// A job reclaimed after crashing its worker has used up an attempt without
 			// recording a failure, so fail it once it runs out of tries.
-			$max_attempts = max( 1, (int) ( is_object( $inner ) ? $inner->tries ?? 1 : 1 ) );
-
-			if ( $candidate->attempts >= $max_attempts ) {
+			if ( $candidate->attempts >= $job->get_max_attempts() ) {
 				$exception = new RuntimeException( 'Job exceeded its maximum attempts without completing.' );
 
 				$job->failed( $exception );
 
-				$this->app['events']->dispatch( new Job_Failed( $this, $job, $exception ) );
+				// Run_Start has not fired yet, so nothing would wake the queue to recover the jobs already claimed.
+				try {
+					$this->app['events']->dispatch( new Job_Failed( $this, $job, $exception ) );
+				} catch ( Throwable $listener_exception ) {
+					Jobs\Database_Job::report( $listener_exception );
+				}
 
 				continue;
 			}

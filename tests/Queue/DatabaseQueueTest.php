@@ -2,6 +2,7 @@
 namespace Mantle\Tests\Queue;
 
 use Carbon\Carbon;
+use Mantle\Contracts\Exceptions\Handler as ExceptionHandler;
 use Mantle\Contracts\Queue\Can_Queue;
 use Mantle\Contracts\Queue\Job;
 use Mantle\Queue\Database_Queue_Provider;
@@ -14,8 +15,10 @@ use Mantle\Queue\Jobs\Status;
 use Mantle\Queue\Queueable;
 use Mantle\Testing\Concerns\Refresh_Database;
 use Mantle\Testing\FrameworkTestCase;
+use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
+use Throwable;
 
 use function Mantle\Queue\dispatch;
 
@@ -389,6 +392,28 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertDatabaseHas( 'mantle_queue', [ 'status' => Status::FAILED->value ], 1 );
 	}
 
+	public function test_throwing_failed_handler_does_not_abort_the_batch(): void {
+		$_SERVER['__example_job'] = false;
+
+		$reported = new \ArrayObject();
+
+		$handler = Mockery::mock( ExceptionHandler::class );
+		$handler->shouldReceive( 'report' )->andReturnUsing( static fn ( Throwable $e ) => $reported->append( $e ) );
+
+		app()->instance( ExceptionHandler::class, $handler );
+
+		Job_With_Throwing_Failed_Handler::dispatch();
+		Example_Job::dispatch();
+
+		$this->dispatch_queue();
+
+		$this->assertTrue( $_SERVER['__example_job'] );
+		$this->assertDatabaseHas( 'mantle_queue', [ 'status' => Status::FAILED->value ], 1 );
+		$this->assertDatabaseHas( 'mantle_queue', [ 'status' => Status::COMPLETED->value ], 1 );
+		$this->assertCount( 1, $reported );
+		$this->assertStringContainsString( 'handler', (string) Database_Job_Record::query()->where( 'status', Status::FAILED->value )->first_or_fail()->log );
+	}
+
 	public function test_job_whose_class_no_longer_exists_is_failed(): void {
 		Example_Job::dispatch();
 
@@ -500,6 +525,40 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertSame( 0, Database_Job_Record::query()->count() );
 	}
 
+	public function test_dispatch_inside_switch_to_blog_schedules_on_that_site(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Requires multisite.' );
+		}
+
+		global $wpdb;
+
+		$blog_id = static::factory()->blog->create();
+
+		$this->assertIsInt( $blog_id );
+
+		switch_to_blog( $blog_id );
+
+		// Simulate a site that has not booted the framework since the queue table was added.
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}mantle_queue" ); // phpcs:ignore WordPress.DB
+		delete_option( 'mantle_queue_db_version' );
+
+		Example_Job::dispatch();
+
+		$this->assertSame( 1, Database_Job_Record::query()->count() );
+
+		restore_current_blog();
+
+		app()->make( Database_Scheduler::class )->schedule_on_shutdown();
+
+		$this->assertSame( 0, Database_Scheduler::get_scheduled_count( 'default' ) );
+
+		switch_to_blog( $blog_id );
+
+		$this->assertSame( 1, Database_Scheduler::get_scheduled_count( 'default' ) );
+
+		restore_current_blog();
+	}
+
 	public function test_cleanup_deletes_legacy_post_jobs(): void {
 		$post_id = static::factory()->post->create( [
 			'post_type'   => 'mantle_queue',
@@ -596,3 +655,9 @@ class Job_To_Fail_Retry extends Job_To_Fail {
 }
 
 class Job_With_An_Exceptionally_Long_Class_Name_For_Testing_The_Type_Column extends Example_Job {}
+
+class Job_With_Throwing_Failed_Handler extends Job_To_Fail {
+	public function failed(): void {
+		throw new RuntimeException( 'The failure handler broke.' );
+	}
+}

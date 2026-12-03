@@ -8,6 +8,8 @@
 namespace Mantle\Queue\Jobs;
 
 use Mantle\Application\Application;
+use Mantle\Container\Container;
+use Mantle\Contracts\Exceptions\Handler as ExceptionHandler;
 use Mantle\Contracts\Queue\Job as JobContract;
 use Mantle\Queue\Closure_Job;
 use Mantle\Queue\Database_Queue_Provider;
@@ -111,11 +113,9 @@ class Database_Job extends Job {
 
 		$job = $this->get_job();
 
-		$max_attempts = $job->tries ?? 1;
-
 		// Attempts are counted when the job is claimed. If the job has exceeded the maximum number of attempts, set the status to
 		// failed. Otherwise, it will be retried.
-		if ( $this->model->attempts >= $max_attempts ) {
+		if ( $this->model->attempts >= $this->get_max_attempts() ) {
 			$this->model->status = Status::FAILED->value;
 		}
 
@@ -127,8 +127,33 @@ class Database_Job extends Job {
 			'trace'     => explode( "\n", $e->getTraceAsString() ),
 		] );
 
-		if ( is_object( $job ) && method_exists( $job, 'failed' ) ) {
+		if ( ! is_object( $job ) || ! method_exists( $job, 'failed' ) ) {
+			return;
+		}
+
+		// A throwing handler would abort the rest of the worker's batch and strand the jobs it claimed.
+		try {
 			$job->failed( $e );
+		} catch ( Throwable $handler_exception ) {
+			$this->model->log_event( Database_Event::FAILED, [
+				'exception' => $handler_exception::class,
+				'message'   => "The job's failed() handler threw: " . $handler_exception->getMessage(),
+			] );
+
+			static::report( $handler_exception );
+		}
+	}
+
+	/**
+	 * Report an exception to the application's exception handler, if one is registered.
+	 *
+	 * @param Throwable $e Exception to report.
+	 */
+	public static function report( Throwable $e ): void {
+		$app = Container::get_instance();
+
+		if ( $app->bound( ExceptionHandler::class ) ) {
+			$app->make( ExceptionHandler::class )->report( $e );
 		}
 	}
 
@@ -158,9 +183,16 @@ class Database_Job extends Job {
 	 * Check if the job can be retried.
 	 */
 	public function can_retry(): bool {
-		$max_attempts = $this->get_job()->tries ?? 1;
+		return $this->has_failed() && $this->model->attempts < $this->get_max_attempts();
+	}
 
-		return $this->has_failed() && $max_attempts && $this->model->attempts < $max_attempts;
+	/**
+	 * Retrieve the maximum number of times the job may be attempted.
+	 */
+	public function get_max_attempts(): int {
+		$job = $this->get_job();
+
+		return max( 1, (int) ( is_object( $job ) ? $job->tries ?? 1 : 1 ) );
 	}
 
 	/**
