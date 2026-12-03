@@ -21,6 +21,7 @@ class ModelTest extends FrameworkTestCase {
 		$_SERVER['__initialize_model_trait_to_test'] = 0;
 	}
 	public function test_boot_methods(): void {
+
 		$this->assertSame( 0, $_SERVER['__testable_model_boot'] );
 		$this->assertSame( 0, $_SERVER['__initialize_model_trait_to_test'] );
 		$this->assertSame( 0, $_SERVER['__boot_model_trait_to_test'] );

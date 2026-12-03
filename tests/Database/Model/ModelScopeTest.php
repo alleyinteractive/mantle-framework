@@ -107,6 +107,7 @@ class Testable_Post_For_Scope extends Post {
 }
 
 class Testable_Post_For_Scope_Global_Scope extends Testable_Post_For_Scope {
+
 	protected static function boot(): void {
 		parent::boot();
 
@@ -120,6 +121,7 @@ class Testable_Post_For_Scope_Global_Scope extends Testable_Post_For_Scope {
 }
 
 class Testable_Post_For_Scope_Global_Scope_Class extends Testable_Post_For_Scope {
+
 	protected static function boot(): void {
 		parent::boot();
 
