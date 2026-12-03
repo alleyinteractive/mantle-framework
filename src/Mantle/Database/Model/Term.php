@@ -12,9 +12,11 @@ use Mantle\Contracts\Database\Model_Meta;
 use Mantle\Contracts\Database\Updatable;
 use Mantle\Database\Attributes\Alias;
 use Mantle\Database\Attributes\Guarded;
+use Mantle\Database\Attributes\Model_Route;
 use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Query\Term_Query_Builder;
 use Mantle\Support\Helpers;
+use Mantle\Support\Reflector;
 use WP_Term;
 
 use function Mantle\Support\Helpers\stringable;
@@ -55,9 +57,7 @@ class Term extends Model implements Core_Object, Model_Meta, Updatable {
 	use Meta\Term_Meta;
 
 	/**
-	 * Object type for the model when registering the taxonomy.
-	 *
-	 * Used to associate a taxonomy with another object (post type).
+	 * @internal
 	 *
 	 * @var string[]
 	 */
@@ -284,6 +284,12 @@ PHP
 	 */
 	#[\Override]
 	public static function get_route(): ?string {
+		$attribute = Reflector::class_attribute( static::class, Model_Route::class );
+
+		if ( $attribute ) {
+			return $attribute->route;
+		}
+
 		$route_structure = static::get_archive_route() . '/{' . static::get_object_name() . '}/';
 
 		/**

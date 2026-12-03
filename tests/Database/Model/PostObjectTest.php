@@ -4,6 +4,7 @@ namespace Mantle\Tests\Database\Model;
 use Carbon\Carbon;
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\Post_Type;
 use Mantle\Database\Model\Attachment;
 use Mantle\Database\Model\Dates\Model_Date_Proxy;
 use Mantle\Database\Model\Model_Exception;
@@ -29,7 +30,7 @@ class PostObjectTest extends FrameworkTestCase {
 
 	protected function tearDown(): void {
 		parent::tearDown();
-		unregister_post_type( Test_Post_Type::get_registration_name() );
+		unregister_post_type( 'example-post-type' );
 	}
 
 	public function test_post_object(): void {
@@ -586,28 +587,9 @@ class Testable_Post extends Post {
 }
 
 #[ObjectName( 'example-post-type' )]
+#[Post_Type( public: true )]
 class Test_Post_Type extends Post implements Registrable {
 	use Register_Post_Type;
-
-	/**
-	 * Registration name for the model (post type, taxonomy name, etc.)
-	 *
-	 * @return string
-	 */
-	public static function get_registration_name(): string {
-		return 'example-post-type';
-	}
-
-	/**
-	 * Arguments to register the model with.
-	 *
-	 * @return array<mixed>
-	 */
-	public static function get_registration_args(): array {
-		return [
-			'public' => true,
-		];
-	}
 }
 
 #[ObjectName( 'post' )]

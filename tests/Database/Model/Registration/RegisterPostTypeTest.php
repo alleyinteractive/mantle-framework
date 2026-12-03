@@ -4,13 +4,13 @@ namespace Mantle\Tests\Database\Model\Registration;
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Contracts\Database\Registrable_Fields;
 use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\Post_Type;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
 use Mantle\Database\Model\Registration\Register_Rest_Fields;
 use Mockery as m;
 use Mantle\REST_API\Registered_REST_Field;
-use Mantle\Support\Registration\Post_Type;
 use Mantle\Support\Registration\Post_Type_Arguments;
 use Mantle\Testing\FrameworkTestCase;
 
@@ -132,18 +132,18 @@ class RegisterPostTypeTest extends FrameworkTestCase {
 }
 
 #[ObjectName( 'test-post-type' )]
+#[Post_Type( public: true )]
 class Testable_Registration_Post_Type extends Post implements Registrable {
 	use Register_Post_Type;
-
-	public static function get_registration_args(): array {
-		return [ 'public' => true ];
-	}
 }
 
 #[ObjectName( 'test-post-type' )]
 class Testable_Registration_Post_Type_Fluent extends Post implements Registrable {
 	use Register_Post_Type;
 
+	/**
+	 * @return array<mixed>
+	 */
 	public static function get_registration_args(): array {
 		return Post_Type_Arguments::make()
 			->label( 'Testable Post Type' )
