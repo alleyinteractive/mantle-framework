@@ -39,9 +39,7 @@ class Discover_Events {
 
 		$discovered_events = [];
 
-		foreach ( $listeners as $listener => $events ) {
-			[ $events, $priority ] = $events;
-
+		foreach ( $listeners as [ $listener, $events, $priority ] ) {
 			foreach ( $events as $event ) {
 				$discovered_events[ $event ] ??= [];
 
@@ -57,7 +55,7 @@ class Discover_Events {
 	 *
 	 * @param iterable<\SplFileInfo> $listeners Listener files.
 	 * @param string                 $base_path Base path.
-	 * @return array<mixed>
+	 * @return list<array{0: string, 1: array<string>, 2: int}> Listener, events, and priority.
 	 */
 	protected static function get_listener_events( $listeners, string $base_path ): array {
 		$listener_events = [];
@@ -76,16 +74,14 @@ class Discover_Events {
 			}
 
 			foreach ( $listener->getMethods( ReflectionMethod::IS_PUBLIC ) as $method ) {
-				// Check if the method has an attribute action.
-				$actions = Reflector::method_attributes( $listener->name, $method->name, Action::class );
+				$action_attributes = Reflector::method_attributes( $listener->name, $method->name, Action::class );
 
-				if ( ! empty( $actions ) ) {
-					foreach ( $actions as $instance ) {
-						$listener_events[ $listener->name . '@' . $method->name ] = [
-							[
-								$instance->hook_name,
-							],
-							$instance->priority,
+				if ( ! empty( $action_attributes ) ) {
+					foreach ( $action_attributes as $action ) {
+						$listener_events[] = [
+							$listener->name . '@' . $method->name,
+							[ $action->hook_name ],
+							$action->priority,
 						];
 					}
 
@@ -103,7 +99,8 @@ class Discover_Events {
 						$hook     = Str::before_last( $hook, '_at_' );
 					}
 
-					$listener_events[ $listener->name . '@' . $method->name ] = [
+					$listener_events[] = [
+						$listener->name . '@' . $method->name,
 						[ $hook ],
 						$priority,
 					];
@@ -123,7 +120,8 @@ class Discover_Events {
 					$priority = (int) Str::after_last( $method->name, '_at_' );
 				}
 
-				$listener_events[ $listener->name . '@' . $method->name ] = [
+				$listener_events[] = [
+					$listener->name . '@' . $method->name,
 					Reflector::get_parameter_class_names(
 						$method->getParameters()[0]
 					),
@@ -132,7 +130,7 @@ class Discover_Events {
 			}
 		}
 
-		return array_filter( $listener_events ); // @phpstan-ignore-line arrayFilter.same
+		return $listener_events;
 	}
 
 	/**
