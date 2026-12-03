@@ -5,6 +5,9 @@ use Carbon\Carbon;
 use Mantle\Contracts\Exceptions\Handler as ExceptionHandler;
 use Mantle\Contracts\Queue\Can_Queue;
 use Mantle\Contracts\Queue\Job;
+use Mantle\Queue\Attributes\Retry_Backoff;
+use Mantle\Queue\Attributes\Timeout;
+use Mantle\Queue\Attributes\Tries;
 use Mantle\Queue\Database_Queue_Provider;
 use Mantle\Queue\Database_Scheduler;
 use Mantle\Queue\Dispatchable;
@@ -225,6 +228,44 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		], 1 );
 
 		$this->assertSame( 3, $_SERVER['__failed_run'] );
+	}
+
+	public function test_queue_attributes_configure_the_job(): void {
+		Job_To_Fail_Retry::dispatch();
+
+		$job = new Database_Job( Database_Job_Record::query()->first_or_fail() );
+
+		$this->assertSame( 3, $job->get_max_attempts() );
+		$this->assertSame( 30, $job->get_retry_backoff() );
+		$this->assertSame( 120, $job->get_timeout() );
+	}
+
+	public function test_queue_attributes_are_inherited_from_parent_classes(): void {
+		Job_Inheriting_Queue_Attributes::dispatch();
+		Job_Overriding_Queue_Attributes::dispatch();
+
+		[ $inherited, $overridden ] = Database_Job_Record::query()
+			->orderBy( 'id', 'asc' )
+			->get()
+			->map( fn ( Database_Job_Record $record ) => new Database_Job( $record ) )
+			->all();
+
+		$this->assertSame( 3, $inherited->get_max_attempts() );
+		$this->assertSame( 30, $inherited->get_retry_backoff() );
+		$this->assertSame( 120, $inherited->get_timeout() );
+
+		$this->assertSame( 5, $overridden->get_max_attempts() );
+		$this->assertSame( 30, $overridden->get_retry_backoff() );
+	}
+
+	public function test_queue_properties_are_ignored(): void {
+		Job_With_Legacy_Queue_Properties::dispatch();
+
+		$job = new Database_Job( Database_Job_Record::query()->first_or_fail() );
+
+		$this->assertSame( 1, $job->get_max_attempts() );
+		$this->assertSame( 0, $job->get_retry_backoff() );
+		$this->assertSame( 600, $job->get_timeout() );
 	}
 
 	public function test_job_dispatch_anonymous(): void {
@@ -646,12 +687,22 @@ class Job_To_Fail implements Job, Can_Queue {
 	}
 }
 
-class Job_To_Fail_Retry extends Job_To_Fail {
-	public bool $retry = true;
+#[Tries( 3 )]
+#[Retry_Backoff( 30 )]
+#[Timeout( 120 )]
+class Job_To_Fail_Retry extends Job_To_Fail {}
+
+class Job_Inheriting_Queue_Attributes extends Job_To_Fail_Retry {}
+
+#[Tries( 5 )]
+class Job_Overriding_Queue_Attributes extends Job_To_Fail_Retry {}
+
+class Job_With_Legacy_Queue_Properties extends Job_To_Fail {
+	public int $tries = 3;
 
 	public int $retry_backoff = 30;
 
-	public int $tries = 3;
+	public int $timeout = 120;
 }
 
 class Job_With_An_Exceptionally_Long_Class_Name_For_Testing_The_Type_Column extends Example_Job {}

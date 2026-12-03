@@ -11,6 +11,8 @@ use Mantle\Application\Application;
 use Mantle\Container\Container;
 use Mantle\Contracts\Exceptions\Handler as ExceptionHandler;
 use Mantle\Contracts\Queue\Job as JobContract;
+use Mantle\Queue\Attributes\Timeout;
+use Mantle\Queue\Attributes\Tries;
 use Mantle\Queue\Closure_Job;
 use Mantle\Queue\Database_Queue_Provider;
 use Mantle\Queue\Events\Job_Queued;
@@ -84,9 +86,7 @@ class Database_Job extends Job {
 	 * Retrieve how long the job is locked for while it runs, in seconds.
 	 */
 	public function get_timeout(): int {
-		$job = $this->get_job();
-
-		return is_object( $job ) && isset( $job->timeout ) ? max( 1, (int) $job->timeout ) : 600;
+		return max( 1, $this->get_job_attribute( Timeout::class )->seconds ?? 600 );
 	}
 
 	/**
@@ -190,9 +190,7 @@ class Database_Job extends Job {
 	 * Retrieve the maximum number of times the job may be attempted.
 	 */
 	public function get_max_attempts(): int {
-		$job = $this->get_job();
-
-		return max( 1, (int) ( is_object( $job ) ? $job->tries ?? 1 : 1 ) );
+		return max( 1, $this->get_job_attribute( Tries::class )->tries ?? 1 );
 	}
 
 	/**
