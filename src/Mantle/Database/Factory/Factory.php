@@ -12,9 +12,11 @@ namespace Mantle\Database\Factory;
 use Closure;
 use Faker\Generator;
 use Mantle\Contracts\Database\Core_Object;
+use Mantle\Database\Attributes\Factory_For;
 use Mantle\Database\Model\Model;
 use Mantle\Support\Collection;
 use Mantle\Support\Pipeline;
+use Mantle\Support\Reflector;
 use Mantle\Support\Traits\Conditionable;
 use Mantle\Support\Traits\Macroable;
 
@@ -50,7 +52,7 @@ abstract class Factory {
 	public Collection $middleware;
 
 	/**
-	 * Model to use when creating objects.
+	 * Model to use when creating objects, set from the #[Factory_For] attribute or `with_model()`.
 	 *
 	 * @var class-string
 	 */
@@ -69,6 +71,12 @@ abstract class Factory {
 	 */
 	public function __construct( protected Generator $faker ) {
 		$this->middleware = new Collection();
+
+		$model = Reflector::class_attribute( $this, Factory_For::class )?->model;
+
+		if ( null !== $model ) {
+			$this->model ??= $model;
+		}
 	}
 
 	/**

@@ -9,6 +9,7 @@ namespace Mantle\Database\Factory;
 
 use Closure;
 use Faker\Generator;
+use Mantle\Database\Attributes\Factory_For;
 use Mantle\Database\Model\Term;
 
 use function Mantle\Support\Helpers\get_term_object;
@@ -23,15 +24,9 @@ use function Mantle\Support\Helpers\tap;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
+#[Factory_For( Term::class )]
 class Term_Factory extends Factory {
 	use Concerns\With_Meta;
-
-	/**
-	 * Model to use when creating objects.
-	 *
-	 * @var class-string<TModel>
-	 */
-	protected string $model = Term::class;
 
 	/**
 	 * Constructor.

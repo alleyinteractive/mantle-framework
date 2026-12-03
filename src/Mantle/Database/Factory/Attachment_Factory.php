@@ -9,6 +9,7 @@ namespace Mantle\Database\Factory;
 
 use Closure;
 use Mantle\Contracts\Database\Core_Object;
+use Mantle\Database\Attributes\Factory_For;
 use Mantle\Database\Model\Attachment;
 use RuntimeException;
 use WP_Post;
@@ -25,15 +26,9 @@ use function Mantle\Support\Helpers\value;
  *
  * @extends Post_Factory<TModel, TObject, TReturnValue>
  */
+#[Factory_For( Attachment::class )]
 class Attachment_Factory extends Post_Factory {
 	use Concerns\Generates_Images;
-
-	/**
-	 * Model to use when creating objects.
-	 *
-	 * @var class-string<TModel>
-	 */
-	protected string $model = Attachment::class;
 
 	/**
 	 * Definition of the factory.

@@ -9,22 +9,16 @@
 
 namespace {{ namespace }};
 
-use Mantle\Support\Str;
 use App\Models\{{ class }};
+use Mantle\Database\Attributes\Factory_For;
 
 /**
  * {{ class }} Factory
  *
  * @extends \Mantle\Database\Factory\Post_Factory<\App\Models\{{ class }}, \WP_Post, {{ class }}>
  */
+#[Factory_For( {{ class }}::class )]
 class {{ class }}_Factory extends \Mantle\Database\Factory\Post_Factory {
-	/**
-	 * Model to use when creating objects.
-	 *
-	 * @var class-string<{{ class }}>
-	 */
-	protected string $model = {{ class }}::class;
-
 	/**
 	 * Define the model's default state.
 	 *

@@ -7,6 +7,7 @@
 
 namespace Mantle\Database\Factory;
 
+use Mantle\Database\Attributes\Factory_For;
 use Mantle\Database\Model\Site;
 use RuntimeException;
 use WP_Network;
@@ -22,14 +23,8 @@ use function Mantle\Support\Helpers\get_site_object;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
+#[Factory_For( Site::class )]
 class Blog_Factory extends Factory {
-	/**
-	 * Model to use when creating objects.
-	 *
-	 * @var class-string<TModel>
-	 */
-	protected string $model = Site::class;
-
 	/**
 	 * Definition of the factory.
 	 *
