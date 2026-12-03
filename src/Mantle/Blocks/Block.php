@@ -5,115 +5,45 @@
  * @package Mantle
  */
 
+declare(strict_types=1);
+
 namespace Mantle\Blocks;
 
 use InvalidArgumentException;
+use LogicException;
+use Mantle\Blocks\Attributes\Block as Block_Attribute;
+use Mantle\Blocks\Attributes\Block_Assets;
 use Mantle\Contracts\Block as Block_Contract;
 use Mantle\Facade\View_Loader;
 use Mantle\Http\View\View;
 use Mantle\Http\View\Factory as View_Factory;
+use Mantle\Support\Reflector;
 use Mantle\Support\Str;
 use Throwable;
 
 /**
  * Abstract class that handles the majority of Gutenberg Block
- * registration.
+ * registration. Configure a block with the {@see Block_Attribute} and
+ * {@see Block_Assets} attributes.
  */
 abstract class Block implements Block_Contract {
 
 	/**
-	 * The block attributes.
+	 * Get the block's configuration.
 	 *
-	 * @var mixed[]
+	 * @throws LogicException If the block is missing the attribute.
 	 */
-	protected array $attributes = [];
+	final protected function get_config(): Block_Attribute {
+		return Reflector::class_attribute( $this, Block_Attribute::class )
+			?? throw new LogicException( sprintf( '%s is missing the #[%s] attribute.', static::class, Block_Attribute::class ) );
+	}
 
 	/**
-	 * A custom override value for the block's Editor script location.
+	 * Get the block's asset overrides, if any.
 	 */
-	protected string $editor_script = '';
-
-	/**
-	 * A custom override value for the block's Editor script asset file location.
-	 */
-	protected string $editor_script_asset = '';
-
-	/**
-	 * A custom override value for the block's Editor script dependencies.
-	 */
-	protected array $editor_script_dependencies = [];
-
-	/**
-	 * Editor script version, read from the asset file when empty.
-	 */
-	protected string $editor_script_version = '';
-
-	/**
-	 * A custom override value for the block's Editor script handle.
-	 */
-	protected string $editor_script_handle = '';
-
-	/**
-	 * A custom override value for the block's Editor style location.
-	 */
-	protected string $editor_style = '';
-
-	/**
-	 * A custom override value for the block's Editor style handle.
-	 */
-	protected string $editor_style_handle = '';
-
-	/**
-	 * The block's entry file without the extension.
-	 *
-	 * Generally this is going to be an index file (e.g. index.js, index.jsx)
-	 */
-	protected string $entry_filename = 'index';
-
-	/**
-	 * A custom override value for the block's Frontend script location.
-	 */
-	protected string $frontend_script = '';
-
-	/**
-	 * A custom override value for the block's Frontend script handle.
-	 */
-	protected string $frontend_script_handle = '';
-
-	/**
-	 * A custom override value for the block's Frontend style location.
-	 */
-	protected string $frontend_style = '';
-
-	/**
-	 * A custom override value for the block's Frontend style handle.
-	 */
-	protected string $frontend_style_handle = '';
-
-	/**
-	 * Whether the block is a dynamic block or not.
-	 * Default is true.
-	 */
-	protected bool $is_dynamic = true;
-
-	/**
-	 * The name of the block.
-	 */
-	protected string $name = '';
-
-	/**
-	 * The namespace of the block.
-	 */
-	protected string $namespace = '';
-
-	/**
-	 * Post types that support this block.
-	 *
-	 * Defaults to [ 'all' ], which is all registered post types.
-	 *
-	 * @var string[]
-	 */
-	protected array $post_types = [ 'all' ];
+	final protected function get_assets_config(): ?Block_Assets {
+		return Reflector::class_attribute( $this, Block_Assets::class );
+	}
 
 	/**
 	 * Executed by the Block Service Provider to handle registering the block
@@ -140,7 +70,7 @@ abstract class Block implements Block_Contract {
 					[
 						'attributes'      => $this->get_attributes(),
 						'editor_script'   => $this->get_editor_script_handle(),
-						'render_callback' => $this->is_dynamic ? fn ( array $attributes, string $content ) => $this->render( $attributes, $content ) : null,
+						'render_callback' => $this->is_dynamic() ? fn ( array $attributes, string $content ) => $this->render( $attributes, $content ) : null,
 						'editor_style'    => $this->get_editor_style_handle(),
 					]
 				);
@@ -180,10 +110,14 @@ abstract class Block implements Block_Contract {
 	}
 
 	/**
-	 * Returns the blocks attributes array.
+	 * Get the block's attribute schema.
+	 *
+	 * Override to build a schema with runtime values, such as translated defaults.
+	 *
+	 * @return array<string, mixed>
 	 */
 	protected function get_attributes(): array {
-		return $this->attributes;
+		return $this->get_config()->attributes;
 	}
 
 	/**
@@ -192,8 +126,8 @@ abstract class Block implements Block_Contract {
 	 * Supports the PHP asset file emitted by @wordpress/scripts and the older
 	 * JSON format.
 	 */
-	protected function get_block_assets(): object {
-		$base = \trailingslashit( base_path( (string) app( 'config' )->get( 'assets.path', 'build' ) ) ) . "blocks/{$this->name}/{$this->entry_filename}";
+	final protected function get_block_assets(): object {
+		$base = \trailingslashit( base_path( (string) app( 'config' )->get( 'assets.path', 'build' ) ) ) . "blocks/{$this->get_name()}/{$this->get_entry_filename()}";
 
 		try {
 			if ( is_readable( "{$base}.asset.php" ) ) {
@@ -219,19 +153,76 @@ abstract class Block implements Block_Contract {
 	 * e.g. `namespace/name` if a namespace is defined, or simply
 	 * `name` if a namespace is not defined.
 	 */
-	protected function get_block_name(): string {
-		return sprintf( '%1$s/%2$s', $this->get_namespace(), $this->name );
+	final protected function get_block_name(): string {
+		return sprintf( '%1$s/%2$s', $this->get_namespace(), $this->get_name() );
+	}
+
+	/**
+	 * Get the block name without its namespace.
+	 */
+	final protected function get_name(): string {
+		return $this->get_config()->name;
+	}
+
+	/**
+	 * Whether the block renders on the server.
+	 */
+	final protected function is_dynamic(): bool {
+		return $this->get_config()->dynamic;
+	}
+
+	/**
+	 * Get the post types that support the block.
+	 *
+	 * @return string[]
+	 */
+	final protected function get_post_types(): array {
+		return $this->get_config()->post_types;
+	}
+
+	/**
+	 * Get the block's built entry file, without the extension.
+	 */
+	final protected function get_entry_filename(): string {
+		return $this->get_config()->entry_filename;
+	}
+
+	/**
+	 * Get the editor script URL.
+	 */
+	final protected function get_editor_script(): string {
+		return $this->get_assets_config()?->editor_script ?? '';
+	}
+
+	/**
+	 * Get the editor style URL.
+	 */
+	final protected function get_editor_style(): string {
+		return $this->get_assets_config()?->editor_style ?? '';
+	}
+
+	/**
+	 * Get the frontend script URL.
+	 */
+	final protected function get_frontend_script(): string {
+		return $this->get_assets_config()?->frontend_script ?? '';
+	}
+
+	/**
+	 * Get the frontend style URL.
+	 */
+	final protected function get_frontend_style(): string {
+		return $this->get_assets_config()?->frontend_style ?? '';
 	}
 
 	/**
 	 * Get the editor scripts array of dependencies.
 	 */
-	protected function get_editor_script_dependencies(): array {
-		if (
-			is_array( $this->editor_script_dependencies )
-			&& ! empty( $this->editor_script_dependencies )
-		) {
-			return $this->editor_script_dependencies;
+	final protected function get_editor_script_dependencies(): array {
+		$dependencies = $this->get_assets_config()?->editor_script_dependencies;
+
+		if ( ! empty( $dependencies ) ) {
+			return $dependencies;
 		}
 
 		$assets = $this->get_block_assets();
@@ -246,9 +237,9 @@ abstract class Block implements Block_Contract {
 	/**
 	 * Resolve the built editor script URL for the block, if the asset exists.
 	 */
-	protected function get_default_editor_script_url(): string {
+	final protected function get_default_editor_script_url(): string {
 		try {
-			return (string) ( asset_loader( "/blocks/{$this->name}/{$this->entry_filename}.js" ) ?? '' );
+			return (string) ( asset_loader( "/blocks/{$this->get_name()}/{$this->get_entry_filename()}.js" ) ?? '' );
 		} catch ( Throwable ) {
 			return '';
 		}
@@ -257,9 +248,11 @@ abstract class Block implements Block_Contract {
 	/**
 	 * Get the version value from the Editor script's asset file.
 	 */
-	protected function get_editor_script_version(): string {
-		if ( '' !== $this->editor_script_version ) {
-			return $this->editor_script_version;
+	final protected function get_editor_script_version(): string {
+		$version = $this->get_assets_config()?->editor_script_version;
+
+		if ( null !== $version && '' !== $version ) {
+			return $version;
 		}
 
 		$assets = $this->get_block_assets();
@@ -271,40 +264,39 @@ abstract class Block implements Block_Contract {
 	 * Get the editor script handle. Use override if provided, otherwise generate
 	 * a handle.
 	 */
-	protected function get_editor_script_handle(): string {
-		return $this->editor_script_handle ?: $this->format_handle( 'editor-script' );
+	final protected function get_editor_script_handle(): string {
+		return $this->get_assets_config()?->editor_script_handle ?: $this->format_handle( 'editor-script' );
 	}
-
 
 	/**
 	 * Get the editor style handle. Use override if provided, otherwise generate
 	 * a handle.
 	 */
-	protected function get_editor_style_handle(): string {
-		return $this->editor_style_handle ?: $this->format_handle( 'editor-style' );
+	final protected function get_editor_style_handle(): string {
+		return $this->get_assets_config()?->editor_style_handle ?: $this->format_handle( 'editor-style' );
 	}
 
 	/**
 	 * Get the frontend script handle. Use override if provided, otherwise generate
 	 * a handle.
 	 */
-	protected function get_frontend_script_handle(): string {
-		return $this->frontend_script_handle ?: $this->format_handle( 'frontend-script' );
+	final protected function get_frontend_script_handle(): string {
+		return $this->get_assets_config()?->frontend_script_handle ?: $this->format_handle( 'frontend-script' );
 	}
 
 	/**
 	 * Get the frontend style handle. Use override if provided, otherwise generate
 	 * a handle.
 	 */
-	protected function get_frontend_style_handle(): string {
-		return $this->frontend_style_handle ?: $this->format_handle( 'frontend-style' );
+	final protected function get_frontend_style_handle(): string {
+		return $this->get_assets_config()?->frontend_style_handle ?: $this->format_handle( 'frontend-style' );
 	}
 
 	/**
 	 * Return the namespace for the block. Generate one if necessary.
 	 */
-	protected function get_namespace(): string {
-		return $this->namespace ?: Str::lower( app( 'config' )->get( 'app.namespace', 'app' ) );
+	final protected function get_namespace(): string {
+		return $this->get_config()->namespace ?: Str::lower( app( 'config' )->get( 'app.namespace', 'app' ) );
 	}
 
 	/**
@@ -314,15 +306,15 @@ abstract class Block implements Block_Contract {
 		asset()
 			->script(
 				$this->get_editor_script_handle(),
-				$this->editor_script ?: $this->get_default_editor_script_url()
+				$this->get_editor_script() ?: $this->get_default_editor_script_url()
 			)
 			->dependencies( $this->get_editor_script_dependencies() )
 			->version( $this->get_editor_script_version() )
 			->only_block_editor();
 
-		if ( ! empty( $this->editor_style ) ) {
+		if ( '' !== $this->get_editor_style() ) {
 			asset()
-				->style( $this->get_editor_style_handle(), $this->editor_style )
+				->style( $this->get_editor_style_handle(), $this->get_editor_style() )
 				->only_block_editor();
 		}
 	}
@@ -331,15 +323,15 @@ abstract class Block implements Block_Contract {
 	 * Handle registering the block's frontend assets.
 	 */
 	protected function register_frontend_assets(): void {
-		if ( ! empty( $this->frontend_script ) ) {
+		if ( '' !== $this->get_frontend_script() ) {
 			asset()
-				->script( $this->get_frontend_script_handle(), $this->frontend_script )
+				->script( $this->get_frontend_script_handle(), $this->get_frontend_script() )
 				->only_frontend();
 		}
 
-		if ( ! empty( $this->frontend_style ) ) {
+		if ( '' !== $this->get_frontend_style() ) {
 			asset()
-				->style( $this->get_frontend_style_handle(), $this->frontend_style )
+				->style( $this->get_frontend_style_handle(), $this->get_frontend_style() )
 				->only_frontend();
 		}
 	}
@@ -400,7 +392,7 @@ abstract class Block implements Block_Contract {
 	 * @return boolean True if this block should be registered for the current post type, false otherwise.
 	 */
 	protected function should_register() {
-		$should_register = in_array( 'all', $this->post_types, true ) || in_array( get_post_type(), $this->post_types, true );
+		$should_register = in_array( 'all', $this->get_post_types(), true ) || in_array( get_post_type(), $this->get_post_types(), true );
 
 		/**
 		 * Allow blocks to be disabled programmatically.
