@@ -15,6 +15,8 @@ use Mantle\Contracts\Framework\Bootloader as Contract;
 use Mantle\Framework\Bootstrap\Load_Configuration;
 use Mantle\Framework\Bootstrap\Register_Providers;
 use Mantle\Http\Request;
+use Mantle\Http\Routing\Route_Discovery;
+use Mantle\Http\Routing\Router;
 use Mantle\Support\Str;
 use Mantle\Support\Traits\Conditionable;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -214,23 +216,38 @@ class Bootloader implements Contract {
 	}
 
 	/**
-	 * Setup routing from files for the application.
+	 * Setup routing for the application from files and controller attributes.
+	 *
+	 * Routes from the callback and files are registered before discovered
+	 * routes, so they match first when two routes overlap.
 	 *
 	 * @param Closure(\Mantle\Contracts\Http\Routing\Router):void|null $callback Callback to setup routes.
 	 * @param string|null                                              $web Web routes file.
 	 * @param string|null                                              $rest_api REST API routes file.
 	 * @param bool|callable(\Mantle\Http\Request):bool|null            $pass_through Pass requests through to WordPress (or a callback to determine if it should).
+	 * @param bool|string[]                                            $discover Discover routes from controller attributes: true to scan app/http/controller, or the directories to scan.
 	 */
 	public function with_routing(
 		?Closure $callback = null,
 		?string $web = null,
 		?string $rest_api = null,
 		bool|callable|null $pass_through = null,
+		bool|array $discover = false,
 	): static {
 		assert( $this->app instanceof Contracts\Application, 'Application instance is not set on Bootloader.' );
 
+		if ( false !== $discover ) {
+			$this->app->singleton(
+				Route_Discovery::class,
+				static fn ( Contracts\Application $app ) => new Route_Discovery(
+					true === $discover ? [ $app->get_app_path( 'http/controller' ) ] : $discover,
+					$app->get_cached_routes_path(),
+				),
+			);
+		}
+
 		$this->app->booted(
-			static function ( Application $app ) use ( $callback, $web, $rest_api, $pass_through ): void {
+			static function ( Application $app ) use ( $callback, $web, $rest_api, $pass_through, $discover ): void {
 				$router = $app['router'];
 
 				if ( $callback ) {
@@ -243,6 +260,13 @@ class Bootloader implements Contract {
 
 				if ( $rest_api ) {
 					$router->middleware( 'rest-api' )->group( $rest_api );
+				}
+
+				if ( false !== $discover ) {
+					$discovery = $app->make( Route_Discovery::class );
+
+					$router->middleware( 'web' )->group( static fn ( Router $router ) => $discovery->register( $router, rest: false ) );
+					$router->middleware( 'rest-api' )->group( static fn ( Router $router ) => $discovery->register( $router, rest: true ) );
 				}
 
 				if ( ! is_null( $pass_through ) ) {

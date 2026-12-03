@@ -25,6 +25,7 @@ namespace Mantle\Facade;
  * @method static string get_cached_config_path()
  * @method static bool is_events_cached()
  * @method static string get_cached_events_path()
+ * @method static string get_cached_routes_path()
  * @method static string get_config_path()
  * @method static bool has_been_bootstrapped()
  * @method static void register_base_services()
