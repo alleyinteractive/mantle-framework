@@ -215,7 +215,7 @@ class Database_Scheduler {
 	public function unschedule( ?string $queue = null ): void {
 		static::get_scheduled_cron_jobs( $queue )
 			->each(
-				fn ( array $job ) => wp_unschedule_event( $job['timestamp'], static::EVENT, $job['args'] ?? [] ),
+				static fn ( array $job ) => wp_unschedule_event( $job['timestamp'], static::EVENT, $job['args'] ?? [] ),
 			);
 	}
 
@@ -259,7 +259,7 @@ class Database_Scheduler {
 	 */
 	public static function get_scheduled_count( ?string $queue = null, ?int $before = null ): int {
 		return static::get_scheduled_cron_jobs( $queue )
-			->filter( fn ( array $job ) => null === $before || $job['timestamp'] <= $before )
+			->filter( static fn ( array $job ) => null === $before || $job['timestamp'] <= $before )
 			->count();
 	}
 

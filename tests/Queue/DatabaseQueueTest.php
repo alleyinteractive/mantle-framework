@@ -21,20 +21,17 @@ use function Mantle\Queue\dispatch;
 
 /**
  * WordPress Queue Provider Test
- *
- * @group queue
- * @group wordpress-queue
  */
 #[Group( 'queue' )]
 #[Group( 'wordpress-queue' )]
 class DatabaseQueueTest extends FrameworkTestCase {
 	use Refresh_Database;
 
-	public function test_cron_action() {
+	public function test_cron_action(): void {
 		$this->assertTrue( has_action( Database_Scheduler::EVENT ) );
 	}
 
-	public function test_job_dispatch() {
+	public function test_job_dispatch(): void {
 		$_SERVER['__example_job'] = false;
 
 		$this->assertDatabaseDoesNotHave( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::PENDING->value ] );
@@ -58,7 +55,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertDatabaseHas( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::COMPLETED->value ] );
 	}
 
-	public function test_reclaims_expired_running_job() {
+	public function test_reclaims_expired_running_job(): void {
 		$_SERVER['__example_job'] = false;
 
 		Example_Job::dispatch();
@@ -83,7 +80,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertDatabaseHas( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::COMPLETED->value ] );
 	}
 
-	public function test_does_not_reclaim_locked_running_job() {
+	public function test_does_not_reclaim_locked_running_job(): void {
 		$_SERVER['__example_job'] = false;
 
 		Example_Job::dispatch();
@@ -106,7 +103,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertDatabaseHas( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::RUNNING->value ] );
 	}
 
-	public function test_job_dispatch_now() {
+	public function test_job_dispatch_now(): void {
 		$this->assertNotInCronQueue( Example_Job::class );
 
 		$_SERVER['__example_job'] = false;
@@ -118,10 +115,10 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertDatabaseDoesNotHave( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::PENDING->value ] );
 	}
 
-	public function test_job_failure() {
+	public function test_job_failure(): void {
 		$_SERVER['__failed_run'] = 0;
 
-		$this->app['events']->listen( Job_Failed::class, fn () => $_SERVER['__failed_run']++ );
+		app()['events']->listen( Job_Failed::class, static fn () => $_SERVER['__failed_run']++ );
 
 		$this->assertDatabaseDoesNotHave(
 			'mantle_queue',
@@ -141,7 +138,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->dispatch_queue();
 
 		$this->assertDatabaseDoesNotHave( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::PENDING->value ] );
-		$this->assertEquals( 2, $_SERVER['__failed_run'] );
+		$this->assertSame( 2, $_SERVER['__failed_run'] );
 
 		// Get the last database job record and ensure it has the correct date set.
 		$record = Database_Job_Record::query()
@@ -171,7 +168,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 			'attempts' => 1,
 		], 1 );
 
-		$this->assertEquals( 1, $_SERVER['__failed_run'] );
+		$this->assertSame( 1, $_SERVER['__failed_run'] );
 
 		// Check if the available_at_gmt is set to the retry backoff time.
 		$record = Database_Job_Record::query()
@@ -192,7 +189,9 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		// Refresh the record to ensure we have the latest data.
 		$record = $record->refresh();
 
-		$this->assertEquals( 2, $record->attempts );
+		$this->assertNotNull( $record );
+
+		$this->assertSame( 2, $record->attempts );
 
 		$this->assertDatabaseHas( 'mantle_queue', [
 			'queue'  => 'default',
@@ -200,10 +199,10 @@ class DatabaseQueueTest extends FrameworkTestCase {
 			'attempts' => 2,
 		], 1 );
 
-		$this->assertEquals( 2, $_SERVER['__failed_run'] );
+		$this->assertSame( 2, $_SERVER['__failed_run'] );
 
 		// Run it once more to ensure it fails finally (max of 3 attempts).
-		$record->refresh()->save( [
+		$record->save( [
 			'available_at_gmt' => now()->toDateTimeString(),
 		] );
 
@@ -212,7 +211,9 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		// Refresh the record to ensure we have the latest data.
 		$record = $record->refresh();
 
-		$this->assertEquals( 3, $record->attempts );
+		$this->assertNotNull( $record );
+
+		$this->assertSame( 3, $record->attempts );
 
 		$this->assertDatabaseHas( 'mantle_queue', [
 			'queue'  => 'default',
@@ -220,13 +221,13 @@ class DatabaseQueueTest extends FrameworkTestCase {
 			'attempts' => 3,
 		], 1 );
 
-		$this->assertEquals( 3, $_SERVER['__failed_run'] );
+		$this->assertSame( 3, $_SERVER['__failed_run'] );
 	}
 
-	public function test_job_dispatch_anonymous() {
+	public function test_job_dispatch_anonymous(): void {
 		$_SERVER['__closure_job'] = false;
 
-		dispatch( function() {
+		dispatch( static function() {
 			$_SERVER['__closure_job'] = true;
 		} );
 
@@ -244,18 +245,18 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertDatabaseDoesNotHave( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::PENDING->value ] );
 	}
 
-	public function test_job_dispatch_anonymous_failure() {
+	public function test_job_dispatch_anonymous_failure(): void {
 		$_SERVER['__closure_job'] = false;
 		$_SERVER['__failed_run']  = false;
 
-		$this->app['events']->listen(
+		app()['events']->listen(
 			Job_Failed::class,
-			fn () => $_SERVER['__failed_run'] = true,
+			static fn () => $_SERVER['__failed_run'] = true,
 		);
 
 		dispatch(
-			fn () => throw new RuntimeException( 'Something went wrong' ),
-		)->catch( fn () => $_SERVER['__failed_run'] = true );
+			static fn () => throw new RuntimeException( 'Something went wrong' ),
+		)->catch( static fn () => $_SERVER['__failed_run'] = true );
 
 		// Assert the serialize queue post exists.
 		// TODO: Add check for the serialized closure.
@@ -272,7 +273,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->assertDatabaseDoesNotHave( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::PENDING->value ] );
 	}
 
-	public function test_dispatch_job_delay() {
+	public function test_dispatch_job_delay(): void {
 		$_SERVER['__example_job'] = false;
 
 		$start = now()->addMonth();
@@ -302,18 +303,18 @@ class DatabaseQueueTest extends FrameworkTestCase {
 	public function test_dispatch_to_named_queue_schedules_that_queue(): void {
 		Example_Job::dispatch()->on_queue( 'emails' );
 
-		$this->app->make( Database_Scheduler::class )->schedule_on_shutdown();
+		app()->make( Database_Scheduler::class )->schedule_on_shutdown();
 
 		$this->assertTrue( Database_Scheduler::get_scheduled_count( 'emails' ) > 0 );
 		$this->assertSame( 0, Database_Scheduler::get_scheduled_count( 'default' ) );
 	}
 
 	public function test_retry_schedules_the_queue_the_job_is_stored_in(): void {
-		$this->app->make( Database_Queue_Provider::class )->push( new Example_Job(), 'high' );
+		app()->make( Database_Queue_Provider::class )->push( new Example_Job(), 'high' );
 
-		( new Database_Job( Database_Job_Record::query()->first() ) )->retry();
+		( new Database_Job( Database_Job_Record::query()->first_or_fail() ) )->retry();
 
-		$this->app->make( Database_Scheduler::class )->schedule_on_shutdown();
+		app()->make( Database_Scheduler::class )->schedule_on_shutdown();
 
 		$this->assertTrue( Database_Scheduler::get_scheduled_count( 'high' ) > 0 );
 		$this->assertSame( 0, Database_Scheduler::get_scheduled_count( 'default' ) );
@@ -322,7 +323,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 	public function test_dispatch_with_future_delay_schedules_run_for_when_it_is_available(): void {
 		Example_Job::dispatch()->delay( 3600 );
 
-		$this->app->make( Database_Scheduler::class )->schedule_on_shutdown();
+		app()->make( Database_Scheduler::class )->schedule_on_shutdown();
 
 		$this->assertCronCount( Database_Scheduler::EVENT, 1 );
 		$this->assertSame( 0, Database_Scheduler::get_scheduled_count( 'default', time() + 60 ) );
@@ -333,14 +334,13 @@ class DatabaseQueueTest extends FrameworkTestCase {
 
 		Example_Job::dispatch();
 
-		$record = Database_Job_Record::query()->where( 'status', Status::PENDING->value )->first();
+		$record = Database_Job_Record::query()->where( 'status', Status::PENDING->value )->first_or_fail();
 
-		$this->assertNotNull( $record );
 		$this->assertEqualsWithDelta( time(), Carbon::parse( $record->created_date_gmt, 'UTC' )->getTimestamp(), 5 );
 
 		$this->assertTrue( $record->claim( now()->addMinutes( 10 ) ) );
 		$this->assertTrue( $record->is_locked() );
-		$this->assertTrue( Database_Job_Record::find( $record->id )->is_locked() );
+		$this->assertTrue( Database_Job_Record::find( $record->id )?->is_locked() );
 	}
 
 	public function test_job_that_keeps_crashing_its_worker_is_failed(): void {
@@ -348,7 +348,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 
 		Example_Job::dispatch();
 
-		$record = Database_Job_Record::query()->where( 'status', Status::PENDING->value )->first();
+		$record = Database_Job_Record::query()->where( 'status', Status::PENDING->value )->first_or_fail();
 
 		// Simulate a worker that claimed the job and then crashed without recording a failure.
 		$record->save( [
@@ -360,7 +360,53 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		$this->dispatch_queue();
 
 		$this->assertFalse( $_SERVER['__example_job'] );
-		$this->assertSame( Status::FAILED->value, Database_Job_Record::find( $record->id )->status );
+		$this->assertSame( Status::FAILED->value, Database_Job_Record::find( $record->id )?->status );
+	}
+
+	public function test_job_that_crashed_its_worker_runs_its_failure_handlers(): void {
+		$_SERVER['__failed_run'] = 0;
+		$_SERVER['__failed_event'] = 0;
+
+		app()['events']->listen(
+			Job_Failed::class,
+			static function (): void {
+				$_SERVER['__failed_event']++;
+			},
+		);
+
+		Job_To_Fail::dispatch();
+
+		Database_Job_Record::query()->first_or_fail()->save( [
+			'status'           => Status::RUNNING->value,
+			'attempts'         => 1,
+			'available_at_gmt' => now( 'UTC' )->subMinutes( 15 )->toDateTimeString(),
+		] );
+
+		$this->dispatch_queue();
+
+		$this->assertSame( 1, $_SERVER['__failed_run'] );
+		$this->assertSame( 1, $_SERVER['__failed_event'] );
+		$this->assertDatabaseHas( 'mantle_queue', [ 'status' => Status::FAILED->value ], 1 );
+	}
+
+	public function test_job_whose_class_no_longer_exists_is_failed(): void {
+		Example_Job::dispatch();
+
+		$record = Database_Job_Record::query()->first_or_fail();
+
+		$record->save( [
+			'action' => str_replace( Example_Job::class, 'Mantle\\Tests\\Queue\\Removed_Job', $record->action ),
+			'type'   => 'Mantle\\Tests\\Queue\\Removed_Job',
+		] );
+
+		$this->dispatch_queue();
+
+		$record = $record->refresh();
+
+		$this->assertNotNull( $record );
+		$this->assertSame( Status::FAILED->value, $record->status );
+		$this->assertStringContainsString( 'Removed_Job', (string) $record->log );
+		$this->assertSame( 'Mantle\\Tests\\Queue\\Removed_Job', $record->job()->get_id() );
 	}
 
 	public function test_claimed_job_that_never_started_is_not_failed_on_reclaim(): void {
@@ -369,9 +415,9 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		Example_Job::dispatch();
 
 		// A worker claimed the job in a batch, then crashed before reaching it.
-		$this->app['queue']->get_provider()->pop( 'default', 1 );
+		app()['queue']->get_provider()->pop( 'default', 1 );
 
-		Database_Job_Record::query()->first()->save( [
+		Database_Job_Record::query()->first_or_fail()->save( [
 			'available_at_gmt' => now( 'UTC' )->subMinutes( 15 )->toDateTimeString(),
 		] );
 
@@ -385,12 +431,12 @@ class DatabaseQueueTest extends FrameworkTestCase {
 
 		Example_Job::dispatch();
 
-		$job = $this->app['queue']->get_provider()->pop( 'default', 1 )->first();
+		$job = app()['queue']->get_provider()->pop( 'default', 1 )->first();
 
 		$this->assertNotNull( $job );
 
 		// Another worker reclaims the job after this worker's lock expired.
-		Database_Job_Record::query()->first()->save( [
+		Database_Job_Record::query()->first_or_fail()->save( [
 			'available_at_gmt' => now( 'UTC' )->addHour()->toDateTimeString(),
 		] );
 
@@ -417,7 +463,7 @@ class DatabaseQueueTest extends FrameworkTestCase {
 	public function test_saving_a_record_without_changes_does_not_throw(): void {
 		Example_Job::dispatch();
 
-		$record = Database_Job_Record::query()->first();
+		$record = Database_Job_Record::query()->first_or_fail();
 
 		$this->assertTrue( $record->save() );
 		$this->assertTrue( $record->save( [ 'status' => $record->status ] ) );
@@ -439,6 +485,8 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		global $wpdb;
 
 		$blog_id = static::factory()->blog->create();
+
+		$this->assertIsInt( $blog_id );
 
 		switch_to_blog( $blog_id );
 
@@ -476,11 +524,11 @@ class DatabaseQueueTest extends FrameworkTestCase {
 	}
 
 	public function test_queue_delay_configuration(): void {
-		$this->app['config']->set( 'queue.wordpress.delay', 120 );
+		app()['config']->set( 'queue.wordpress.delay', 120 );
 
 		Example_Job::dispatch();
 
-		$this->app->make( Database_Scheduler::class )->schedule_on_shutdown();
+		app()->make( Database_Scheduler::class )->schedule_on_shutdown();
 
 		$timestamps = [];
 

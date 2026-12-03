@@ -251,7 +251,7 @@ trait Interacts_With_Cron {
 		// If future events are not allowed, filter out future events.
 		if ( ! $future ) {
 			$events = $events->filter(
-				fn ( object $event ) => time() >= $event->time
+				static fn ( object $event ) => time() >= $event->time
 			);
 		}
 
@@ -265,7 +265,7 @@ trait Interacts_With_Cron {
 			return 0;
 		}
 
-		return $events->filter( fn ( object $event ) => self::run_cron_event( $event ) )->count();
+		return $events->filter( static fn ( object $event ) => self::run_cron_event( $event ) )->count();
 	}
 
 	/**

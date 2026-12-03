@@ -13,6 +13,7 @@ use Mantle\Contracts\Application;
 use Mantle\Contracts\Queue\Provider as Contract;
 use Mantle\Contracts\Queue\Queue_Manager;
 use Mantle\Database\Query\Builder;
+use Mantle\Queue\Events\Job_Failed;
 use Mantle\Queue\Jobs\Status;
 use Mantle\Support\Collection;
 use RuntimeException;
@@ -154,8 +155,11 @@ class Database_Queue_Provider implements Contract {
 			$max_attempts = max( 1, (int) ( is_object( $inner ) ? $inner->tries ?? 1 : 1 ) );
 
 			if ( $candidate->attempts >= $max_attempts ) {
-				$candidate->log_event( Database_Event::FAILED, [ 'message' => 'Job exceeded its maximum attempts without completing.' ] );
-				$candidate->save( [ 'status' => Status::FAILED->value ] );
+				$exception = new RuntimeException( 'Job exceeded its maximum attempts without completing.' );
+
+				$job->failed( $exception );
+
+				$this->app['events']->dispatch( new Job_Failed( $this, $job, $exception ) );
 
 				continue;
 			}
@@ -230,7 +234,7 @@ class Database_Queue_Provider implements Contract {
 	public function pending_size( ?string $queue = null, ?string $type = null ): int {
 		return $this->query( $queue )
 			->where( 'status', Status::PENDING->value )
-			->when( $type, fn ( $query ) => $query->where( 'type', $type ) )
+			->when( $type, static fn ( $query ) => $query->where( 'type', $type ) )
 			->count();
 	}
 
@@ -259,7 +263,7 @@ class Database_Queue_Provider implements Contract {
 		return Jobs\Database_Job_Record::query()
 			->when(
 				$queue,
-				fn ( $query ) => $query->where( 'queue', $queue )
+				static fn ( $query ) => $query->where( 'queue', $queue )
 			)
 			->where( 'type', get_debug_type( $job ) )
 			->where( 'action', maybe_serialize( $job ) )

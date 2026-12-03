@@ -86,7 +86,7 @@ class Queue_Jobs_Table extends WP_List_Table {
 					->title()
 					->when(
 						$count > 0,
-						fn ( $str ) => $str->append(
+						static fn ( $str ) => $str->append(
 							sprintf(
 								' <span class="count">(%d)</span>',
 								esc_html( number_format_i18n( $count ) ),
@@ -136,16 +136,16 @@ class Queue_Jobs_Table extends WP_List_Table {
 		$active_queue_filter = sanitize_text_field( wp_unslash( $_GET['queue'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		$query = Database_Job_Record::query()
-			->orderBy( 'created_date_gmt', 'asc' )
+			->orderBy( 'id', 'desc' )
 			// Allow the query to be filtered by status.
 			->when(
 				! empty( $active_status_filter ),
-				fn ( $query ) => $query->where( 'status', $active_status_filter ),
+				static fn ( $query ) => $query->where( 'status', $active_status_filter ),
 			)
 			// Allow the query to be filtered by queue.
 			->when(
 				! empty( $active_queue_filter ),
-				fn ( $query ) => $query->where( 'queue', $active_queue_filter ),
+				static fn ( $query ) => $query->where( 'queue', $active_queue_filter ),
 			);
 
 		$total_items = ( clone $query )->count();

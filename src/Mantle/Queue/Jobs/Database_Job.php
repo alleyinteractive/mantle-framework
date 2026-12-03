@@ -13,6 +13,7 @@ use Mantle\Queue\Closure_Job;
 use Mantle\Queue\Database_Queue_Provider;
 use Mantle\Queue\Events\Job_Queued;
 use Mantle\Queue\Database_Event;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -47,6 +48,8 @@ class Database_Job extends Job {
 
 	/**
 	 * Fire the job.
+	 *
+	 * @throws RuntimeException If the stored job cannot be run.
 	 */
 	public function fire(): void {
 		$this->model->log_event( Database_Event::STARTING );
@@ -58,6 +61,8 @@ class Database_Job extends Job {
 			$job->handle();
 		} elseif ( is_callable( $job ) ) {
 			$job();
+		} else {
+			throw new RuntimeException( sprintf( 'Unable to run queued job of type [%s]. Its class may no longer exist.', $this->model->type ) );
 		}
 
 		$this->model->log_event( Database_Event::FINISHED );
@@ -91,6 +96,7 @@ class Database_Job extends Job {
 		return (string) match ( true ) {
 			$job instanceof Closure_Job => $job->get_id(),
 			is_object( $job ) => $job::class,
+			null === $job => $this->model->type,
 			default => $this->model->id,
 		};
 	}
@@ -187,7 +193,10 @@ class Database_Job extends Job {
 	 */
 	public function get_job(): mixed {
 		if ( ! $this->job_resolved ) {
-			$this->job          = maybe_unserialize( $this->model->action );
+			$job = maybe_unserialize( $this->model->action );
+
+			// A job whose class no longer exists unserializes to an object that errors on any method call or property read.
+			$this->job          = $job instanceof \__PHP_Incomplete_Class ? null : $job;
 			$this->job_resolved = true;
 		}
 

@@ -30,7 +30,7 @@ class Database_Service_Provider extends Base_Service_Provider {
 	 * Register the service provider.
 	 */
 	public function register(): void {
-		$this->app->singleton( Database_Scheduler::class, fn ( $app ) => new Database_Scheduler(
+		$this->app->singleton( Database_Scheduler::class, static fn ( $app ) => new Database_Scheduler(
 			$app->make( 'queue' ),
 			$app->make( 'queue.worker' ),
 			$app->make( 'config' ),

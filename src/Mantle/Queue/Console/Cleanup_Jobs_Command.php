@@ -63,9 +63,10 @@ class Cleanup_Jobs_Command extends Command {
 
 		Database_Job_Record::query()
 			->whereIn( 'status', [ Status::FAILED->value, Status::COMPLETED->value ] )
-			->where_raw( 'scheduled_date_gmt', '<', now( 'UTC' )->subSeconds( (int) $this->container['config']->get( 'queue.delete_after', 60 ) )->toDateTimeString() )
+			// Age a job from when it last ran, so one that waited in a backed-up queue isn't deleted as soon as it finishes.
+			->where_raw( 'COALESCE(last_attempt_gmt, scheduled_date_gmt)', '<', now( 'UTC' )->subSeconds( (int) $this->container['config']->get( 'queue.delete_after', 60 ) )->toDateTimeString() )
 			->each_by_id(
-				function ( Database_Job_Record $record ) use ( &$count ): void {
+				static function ( Database_Job_Record $record ) use ( &$count ): void {
 					$record->delete( true );
 
 					$count++;

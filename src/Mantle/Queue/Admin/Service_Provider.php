@@ -36,7 +36,7 @@ class Service_Provider extends Base_Service_Provider {
 		);
 
 		if ( $hook ) {
-			add_action( "load-{$hook}", fn () => ( new Queue_Job_Admin_Page() )->handle_action() );
+			add_action( "load-{$hook}", static fn () => ( new Queue_Job_Admin_Page() )->handle_action() );
 		}
 	}
 
