@@ -153,6 +153,20 @@ class ScheduleAttributeTest extends FrameworkTestCase {
 		$this->assertSame( $app->get_namespace() . '\Jobs', $paths[ $app->get_app_path( 'jobs' ) ] );
 	}
 
+	public function test_application_discovery_paths_are_read_lazily(): void {
+		$app      = app();
+		$schedule = $this->schedule()->discover_application();
+		$app_path = $app->get_app_path();
+
+		$app->set_app_path( __DIR__ . '/Fixtures' );
+
+		try {
+			$this->assertArrayHasKey( __DIR__ . '/Fixtures/console', $schedule->discovery_paths() );
+		} finally {
+			$app->set_app_path( $app_path );
+		}
+	}
+
 	protected function schedule(): Schedule {
 		return new Schedule( app() );
 	}

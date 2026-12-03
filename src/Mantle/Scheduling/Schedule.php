@@ -61,6 +61,11 @@ class Schedule {
 	protected array $discovery_paths = [];
 
 	/**
+	 * Indicates if the application's console and jobs directories should be discovered.
+	 */
+	protected bool $discover_application = false;
+
+	/**
 	 * Discovery paths that have already been scanned.
 	 *
 	 * @var array<string, true>
@@ -223,11 +228,33 @@ class Schedule {
 	}
 
 	/**
+	 * Discover #[Schedule] classes in the application's console and jobs directories.
+	 *
+	 * The paths and namespace are read when the events are, not when this is called.
+	 */
+	public function discover_application(): static {
+		$this->discover_application = true;
+
+		return $this;
+	}
+
+	/**
 	 * Get the directories to discover #[Schedule] classes in.
 	 *
 	 * @return array<string, string> Namespaces keyed by path.
 	 */
 	public function discovery_paths(): array {
+		if ( $this->discover_application ) {
+			$this->discover_application = false;
+
+			$namespace = $this->container->get_namespace();
+
+			$this->discovery_paths = [
+				$this->container->get_app_path( 'console' ) => $namespace . '\\Console',
+				$this->container->get_app_path( 'jobs' ) => $namespace . '\\Jobs',
+			] + $this->discovery_paths;
+		}
+
 		return $this->discovery_paths;
 	}
 
@@ -235,7 +262,7 @@ class Schedule {
 	 * Add the events for the classes in the discovery paths.
 	 */
 	protected function discover_events(): void {
-		foreach ( array_diff_key( $this->discovery_paths, $this->discovered_paths ) as $path => $namespace ) {
+		foreach ( array_diff_key( $this->discovery_paths(), $this->discovered_paths ) as $path => $namespace ) {
 			$this->discovered_paths[ $path ] = true;
 
 			if ( ! is_dir( $path ) ) {

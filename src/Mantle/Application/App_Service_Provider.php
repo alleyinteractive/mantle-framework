@@ -34,9 +34,7 @@ class App_Service_Provider extends Service_Provider {
 	 */
 	public function register(): void {
 		$this->app->singleton( 'scheduler', function ( Application $app ): Schedule {
-			$schedule = ( new Schedule( $app ) )
-				->discover( $app->get_app_path( 'console' ), $app->get_namespace() . '\\Console' )
-				->discover( $app->get_app_path( 'jobs' ), $app->get_namespace() . '\\Jobs' );
+			$schedule = ( new Schedule( $app ) )->discover_application();
 
 			$this->schedule( $schedule );
 
