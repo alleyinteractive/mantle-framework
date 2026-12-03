@@ -8,7 +8,7 @@
 namespace Mantle\Queue\Jobs;
 
 use Mantle\Queue\Attributes\Retry_Backoff;
-use ReflectionClass;
+use Mantle\Support\Reflector;
 use Throwable;
 
 /**
@@ -106,14 +106,8 @@ abstract class Job {
 			return null;
 		}
 
-		for ( $class = new ReflectionClass( $job ); false !== $class; $class = $class->getParentClass() ) {
-			$attributes = $class->getAttributes( $attribute );
+		$attributes = Reflector::get_attributes_for_class( $job, $attribute );
 
-			if ( [] !== $attributes ) {
-				return $attributes[0]->newInstance();
-			}
-		}
-
-		return null;
+		return [] === $attributes ? null : end( $attributes )->newInstance();
 	}
 }
