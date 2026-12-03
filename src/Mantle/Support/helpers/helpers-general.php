@@ -199,12 +199,12 @@ function object_get( $object, $key, $default = null ) {
  * @param array<string>  $replacements Strings in which to replace sequentially.
  * @param string $subject Subject in which to search/replace.
  *
- * @return string
+ * @return string|null The result, or null on a regex error.
  */
 function preg_replace_array( $pattern, array $replacements, $subject ): ?string {
 	return preg_replace_callback(
 		$pattern,
-		function () use ( &$replacements ): string {
+		static function () use ( &$replacements ): string {
 			return array_shift( $replacements ) ?? '';
 		},
 		$subject
@@ -488,8 +488,8 @@ function add_filter( string $hook, callable $callable, int $priority = 10 ): voi
 /**
  * Dispatch an event and call the listeners.
  *
- * @param  string|object  $event Event object.
- * @param  mixed          ...$payload Event payload.
+ * @param string|object  $event Event object.
+ * @param mixed          ...$payload Event payload.
  */
 function event( string|object $event, mixed ...$payload ): mixed {
 	return Container::get_instance()->make( 'events' )->dispatch( $event, ...$payload );
@@ -505,7 +505,7 @@ function event( string|object $event, mixed ...$payload ): mixed {
  */
 function hook_callable( string $hook, callable $callable, int $priority = 10 ): void {
 	if ( ! did_action( $hook ) && ! doing_action( $hook ) ) {
-		\add_action( $hook, fn () => $callable(), $priority );
+		\add_action( $hook, static fn () => $callable(), $priority );
 	} else {
 		$callable();
 	}
@@ -571,7 +571,7 @@ function defer( callable $callback, int $priority = 10 ): void {
 
 	\add_action(
 		'shutdown',
-		function () use ( $callback, &$request_sent ): void {
+		static function () use ( $callback, &$request_sent ): void {
 			if ( ! $request_sent ) {
 				if ( function_exists( 'fastcgi_finish_request' ) ) {
 					fastcgi_finish_request();
@@ -607,7 +607,7 @@ function dump_backtrace( ?int $limit = null, bool $with_arguments = false ): voi
 		$frames = $frames->withArguments();
 	}
 
-	collect( $frames->frames() )->map( fn ( Frame $frame ) => [
+	collect( $frames->frames() )->map( static fn ( Frame $frame ) => [
 		'file'        => $frame->file,
 		'line number' => $frame->lineNumber,
 		'class'       => $frame->class,

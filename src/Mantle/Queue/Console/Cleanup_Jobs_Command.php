@@ -52,7 +52,7 @@ class Cleanup_Jobs_Command extends Command {
 			Post::for( 'mantle_queue' )
 				->where( 'post_status', 'any' )
 				->each_by_id(
-					function ( Post $post ) use ( &$count ): void {
+					static function ( Post $post ) use ( &$count ): void {
 						$post->delete( true );
 
 						$count++;

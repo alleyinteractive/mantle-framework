@@ -76,7 +76,7 @@ class Database_Query_Builder extends Builder {
 
 		return new Collection(
 			array_map(
-				fn ( array $row ) => $model::new_from_existing( $row ),
+				static fn ( array $row ) => $model::new_from_existing( $row ),
 				$query
 			)
 		);

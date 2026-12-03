@@ -39,7 +39,9 @@ use Mantle\Testing\Concerns\Reads_Annotations;
 use Mantle\Testing\Concerns\Refresh_Database;
 use Mantle\Testing\Concerns\WordPress_Authentication;
 use Mantle\Testing\Concerns\WordPress_State;
+use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\TestCase as BaseTestCase;
+use ReflectionMethod;
 use Spatie\Snapshots\MatchesSnapshots;
 use WP;
 use WP_Query;
@@ -94,6 +96,14 @@ abstract class TestCase extends BaseTestCase {
 	protected ?Application $app = null;
 
 	/**
+	 * Whether setUp() started for this test.
+	 *
+	 * PHPUnit 12.5.40 and later skip setUp() when a #[Before] hook skips the
+	 * test, but still call tearDown().
+	 */
+	private bool $set_up_started = false;
+
+	/**
 	 * Factory Instance.
 	 */
 	protected static ?Factory_Container $factory;
@@ -122,7 +132,7 @@ abstract class TestCase extends BaseTestCase {
 
 		if ( ! empty( static::$test_uses ) ) {
 			static::get_test_case_traits()->each(
-				function ( string|object $trait ): void {
+				static function ( string|object $trait ): void {
 					$callback = [ static::class, strtolower( class_basename( $trait ) ) . '_set_up_before_class' ];
 
 					if ( is_callable( $callback ) ) {
@@ -143,7 +153,7 @@ abstract class TestCase extends BaseTestCase {
 	public static function tearDownAfterClass(): void {
 		if ( ! empty( static::$test_uses ) ) {
 			static::get_test_case_traits()->each(
-				function ( string|object $trait ): void {
+				static function ( string|object $trait ): void {
 					$callback = [ static::class, strtolower( class_basename( $trait ) ) . '_tear_down_after_class' ];
 
 					if ( is_callable( $callback ) ) {
@@ -178,6 +188,8 @@ abstract class TestCase extends BaseTestCase {
 	 * Runs the routine before each test is executed.
 	 */
 	protected function setUp(): void {
+		$this->set_up_started = true;
+
 		set_time_limit( 0 );
 
 		parent::setUp();
@@ -204,7 +216,8 @@ abstract class TestCase extends BaseTestCase {
 			function ( string|object $trait ): void {
 				$method = strtolower( class_basename( $trait ) ) . '_set_up';
 
-				if ( method_exists( $this, $method ) ) {
+				// PHPUnit already runs methods marked with the Before attribute.
+				if ( method_exists( $this, $method ) && ! ( new ReflectionMethod( $this, $method ) )->getAttributes( Before::class ) ) {
 					$this->{$method}();
 				}
 			}
@@ -225,6 +238,13 @@ abstract class TestCase extends BaseTestCase {
 	 * @throws \Throwable Re-throws the first exception raised by a trait teardown once cleanup completes.
 	 */
 	protected function tearDown(): void {
+		// Nothing was set up (a #[Before] hook skipped the test), so there is nothing to clean up.
+		if ( ! $this->set_up_started ) {
+			parent::tearDown();
+
+			return;
+		}
+
 		// phpcs:disable WordPress.WP.GlobalVariablesOverride,WordPress.NamingConventions.PrefixAllGlobals
 		global $wp_query, $wp_the_query, $wp;
 

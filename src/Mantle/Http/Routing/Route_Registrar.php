@@ -21,6 +21,13 @@ use Mantle\Support\Str;
  * class will be called to setup attributes such as middleware, prefix, etc.
  * that should be shared across multiple routes that are registered in a group.
  *
+ * @method Route get(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route post(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route put(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route patch(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route delete(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route options(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route any(string $uri, \Closure|array<mixed>|string|null $action = null)
  * @method \Mantle\Http\Routing\Route_Registrar as(string $value)
  * @method \Mantle\Http\Routing\Route_Registrar domain(string $value)
  * @method \Mantle\Http\Routing\Route_Registrar middleware(array<string>|string|null $middleware)
@@ -92,8 +99,8 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Set the value for a given attribute.
 	 *
-	 * @param  string $key
-	 * @param  mixed  $value
+	 * @param string $key
+	 * @param mixed  $value
 	 *
 	 * @throws InvalidArgumentException Thrown on unknown attribute.
 	 */
@@ -110,7 +117,7 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Create a route group with shared attributes.
 	 *
-	 * @param  \Closure|string $callback
+	 * @param \Closure|string $callback
 	 */
 	public function group( callable|string $callback ): static {
 		assert( $this->router instanceof Router, 'Router instance is required to create route groups.' );
@@ -123,9 +130,9 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Register a new route with the router.
 	 *
-	 * @param  string|string[]                   $method
-	 * @param  string                            $uri
-	 * @param  \Closure|array<mixed>|string|null $action
+	 * @param string|string[]                   $method
+	 * @param string                            $uri
+	 * @param \Closure|array<mixed>|string|null $action
 	 */
 	public function register_route( string|array $method, string $uri, Closure|array|string|null $action = null ): Route {
 		assert( $this->router instanceof Router, 'Router instance is required to create route groups.' );
@@ -159,7 +166,7 @@ class Route_Registrar implements Registrar_Contract {
 
 		$this->router->group(
 			$attributes,
-			function () use ( $callback, &$route ): void {
+			static function () use ( $callback, &$route ): void {
 				$route = $callback();
 			},
 		);
@@ -266,8 +273,8 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Dynamically handle calls into the route registrar.
 	 *
-	 * @param  string       $method
-	 * @param  array<mixed> $parameters
+	 * @param string       $method
+	 * @param array<mixed> $parameters
 	 *
 	 * @throws BadMethodCallException Thrown on missing method.
 	 */
