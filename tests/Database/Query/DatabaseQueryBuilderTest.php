@@ -32,21 +32,21 @@ class DatabaseQueryBuilderTest extends FrameworkTestCase {
 	}
 
 	public function test_retrieve_models(): void {
-		$this->assertNull( TestableDatabaseModel::first() );
+		$this->assertNull( TestableDatabaseModel::query()->first() );
 
 		TestableDatabaseModel::create( [
 			'name' => 'John Doe',
 		] );
 
-		$this->assertEquals(
+		$this->assertSame(
 			'John Doe',
-			TestableDatabaseModel::first()->name,
+			TestableDatabaseModel::query()->first_or_fail()->name,
 		);
 
 		$first = TestableDatabaseModel::query()->where( 'name', 'John Doe' )->first();
 
 		$this->assertInstanceOf( TestableDatabaseModel::class, $first );
-		$this->assertEquals( 'John Doe', $first->name );
+		$this->assertSame( 'John Doe', $first->name );
 		$this->assertNotNull( $first->id );
 
 		$missing = TestableDatabaseModel::query()->where( 'name', 'Jane Doe' )->first();
@@ -65,10 +65,14 @@ class DatabaseQueryBuilderTest extends FrameworkTestCase {
 
 		$count = TestableDatabaseModel::query()->count();
 
-		$this->assertEquals( 2, $count );
+		$this->assertSame( 2, $count );
 
-		$this->assertEquals( 0, TestableDatabaseModel::query()->where( 'name', 'Non-existing' )->count() );
+		$this->assertSame( 0, TestableDatabaseModel::query()->where( 'name', 'Non-existing' )->count() );
 	}
 }
 
+/**
+ * @property int|null $id
+ * @property string $name
+ */
 class TestableDatabaseModel extends Database_Table_Model {}

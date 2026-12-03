@@ -28,9 +28,9 @@ class Database_Scheduler {
 	public const EVENT = 'mantle_queue';
 
 	/**
-	 * Pending queues that need scheduling.
+	 * Pending queues that need scheduling, keyed by the site they were dispatched on.
 	 *
-	 * @var string[]
+	 * @var array<int, string[]>
 	 */
 	public static array $pending_queues = [];
 
@@ -49,8 +49,10 @@ class Database_Scheduler {
 	 * @param string $queue Queue name.
 	 */
 	public function handle_job_queued( string $queue ): void {
-		if ( ! in_array( $queue, static::$pending_queues, true ) ) {
-			static::$pending_queues[] = $queue;
+		$site_id = get_current_blog_id();
+
+		if ( ! in_array( $queue, static::$pending_queues[ $site_id ] ?? [], true ) ) {
+			static::$pending_queues[ $site_id ][] = $queue;
 		}
 
 		if ( ! has_action( 'shutdown', [ $this, 'schedule_on_shutdown' ] ) ) {
@@ -65,11 +67,25 @@ class Database_Scheduler {
 	 * shutdown to deduplicate any scheduling calls.
 	 */
 	public function schedule_on_shutdown(): void {
-		foreach ( static::$pending_queues as $pending_queue ) {
-			$this->schedule_next_run( $pending_queue );
-		}
-
+		$pending                = static::$pending_queues;
 		static::$pending_queues = [];
+
+		foreach ( $pending as $site_id => $queues ) {
+			// Jobs dispatched inside switch_to_blog() live in that site's table and must be scheduled on its cron.
+			$switched = is_multisite() && get_current_blog_id() !== $site_id;
+
+			if ( $switched ) {
+				switch_to_blog( $site_id ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog
+			}
+
+			foreach ( $queues as $queue ) {
+				$this->schedule_next_run( $queue );
+			}
+
+			if ( $switched ) {
+				restore_current_blog();
+			}
+		}
 	}
 
 	/**
@@ -145,6 +161,36 @@ class Database_Scheduler {
 	}
 
 	/**
+	 * Schedule a run for when the locks on a queue's running jobs expire.
+	 *
+	 * WordPress removes a single cron event before running it, so if the worker
+	 * is killed mid-batch nothing else would wake the queue to reclaim its jobs.
+	 *
+	 * @param string $queue Queue name.
+	 * @return bool Flag if a run was scheduled.
+	 */
+	public function schedule_lock_recovery( ?string $queue = null ): bool {
+		if ( ! $queue ) {
+			$queue = 'default';
+		}
+
+		$provider = $this->manager->get_provider( Database_Queue_Provider::NAME );
+
+		if ( ! $provider instanceof Database_Queue_Provider ) {
+			return false;
+		}
+
+		$expiry = $provider->next_lock_expiry( $queue );
+
+		// Any run at or before the expiry reschedules on its own, so it covers recovery too.
+		if ( ! $expiry instanceof Carbon || static::get_scheduled_count( $queue, $expiry->getTimestamp() ) > 0 ) {
+			return false;
+		}
+
+		return $this->schedule( $queue, max( 0, $expiry->getTimestamp() - time() ) );
+	}
+
+	/**
 	 * Callback for the cron event.
 	 *
 	 * @param string $queue Queue name, optional.
@@ -185,7 +231,7 @@ class Database_Scheduler {
 	public function unschedule( ?string $queue = null ): void {
 		static::get_scheduled_cron_jobs( $queue )
 			->each(
-				fn ( array $job ) => wp_unschedule_event( $job['timestamp'], static::EVENT, $job['args'] ?? [] ),
+				static fn ( array $job ) => wp_unschedule_event( $job['timestamp'], static::EVENT, $job['args'] ?? [] ),
 			);
 	}
 
@@ -229,7 +275,7 @@ class Database_Scheduler {
 	 */
 	public static function get_scheduled_count( ?string $queue = null, ?int $before = null ): int {
 		return static::get_scheduled_cron_jobs( $queue )
-			->filter( fn ( array $job ) => null === $before || $job['timestamp'] <= $before )
+			->filter( static fn ( array $job ) => null === $before || $job['timestamp'] <= $before )
 			->count();
 	}
 

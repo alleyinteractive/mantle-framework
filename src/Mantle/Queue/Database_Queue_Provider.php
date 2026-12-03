@@ -9,19 +9,22 @@ namespace Mantle\Queue;
 
 use Carbon\Carbon;
 use DateTimeInterface;
-use Laravel\SerializableClosure\SerializableClosure;
 use Mantle\Contracts\Application;
 use Mantle\Contracts\Queue\Provider as Contract;
 use Mantle\Contracts\Queue\Queue_Manager;
 use Mantle\Database\Query\Builder;
+use Mantle\Queue\Events\Job_Failed;
 use Mantle\Queue\Jobs\Status;
 use Mantle\Support\Collection;
 use RuntimeException;
+use Throwable;
 
 /**
  * WordPress Cron Queue Provider
  */
 class Database_Queue_Provider implements Contract {
+	use Concerns\Database_Queue_Schema;
+
 	/**
 	 * The name of the provider.
 	 *
@@ -44,12 +47,15 @@ class Database_Queue_Provider implements Contract {
 			return;
 		}
 
+		$pending               = static::$pending_queue;
+		static::$pending_queue = [];
+
 		$manager = app( Queue_Manager::class );
 
 		if ( $manager instanceof Queue_Manager ) {
 			$provider = $manager->get_provider();
 
-			foreach ( static::$pending_queue as $args ) {
+			foreach ( $pending as $args ) {
 				$provider->push( ...$args );
 			}
 		}
@@ -80,6 +86,11 @@ class Database_Queue_Provider implements Contract {
 			return true;
 		}
 
+		// A site reached through switch_to_blog() may not have booted the framework since the table was added.
+		if ( is_multisite() ) {
+			$this->create_tables();
+		}
+
 		// Resolve the queue and scheduled date from the job before it is
 		// serialized, otherwise the property reads would be against a string.
 		$queue ??= $job->queue ?? 'default';
@@ -89,10 +100,6 @@ class Database_Queue_Provider implements Contract {
 			isset( $job->delay ) && is_int( $job->delay ) => now( 'UTC' )->addSeconds( $job->delay )->toDateTimeString(),
 			default => $now,
 		};
-
-		if ( $job instanceof SerializableClosure ) {
-			$job = serialize( $job ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
-		}
 
 		$object = new Jobs\Database_Job_Record( [
 			'action'             => maybe_serialize( $job ),
@@ -143,25 +150,26 @@ class Database_Queue_Provider implements Contract {
 				break;
 			}
 
-			$job   = new Jobs\Database_Job( $candidate );
-			$inner = $job->get_job();
-
-			// Lock the job until the configured timeout while it is processed. A
-			// positive timeout is required so the new lock is always in the future.
-			$timeout = is_object( $inner ) && isset( $inner->timeout ) ? max( 1, (int) $inner->timeout ) : 600;
+			$job = $candidate->job();
 
 			// Atomically claim the job, skipping it if another worker won the race.
-			if ( ! $candidate->claim( now( 'UTC' )->addSeconds( $timeout ) ) ) {
+			if ( ! $candidate->claim( now( 'UTC' )->addSeconds( $job->get_timeout() ) ) ) {
 				continue;
 			}
 
 			// A job reclaimed after crashing its worker has used up an attempt without
 			// recording a failure, so fail it once it runs out of tries.
-			$max_attempts = max( 1, (int) ( is_object( $inner ) ? $inner->tries ?? 1 : 1 ) );
+			if ( $candidate->attempts >= $job->get_max_attempts() ) {
+				$exception = new RuntimeException( 'Job exceeded its maximum attempts without completing.' );
 
-			if ( $candidate->attempts >= $max_attempts ) {
-				$candidate->log_event( Database_Event::FAILED, [ 'message' => 'Job exceeded its maximum attempts without completing.' ] );
-				$candidate->save( [ 'status' => Status::FAILED->value ] );
+				$job->failed( $exception );
+
+				// Run_Start has not fired yet, so nothing would wake the queue to recover the jobs already claimed.
+				try {
+					$this->app['events']->dispatch( new Job_Failed( $this, $job, $exception ) );
+				} catch ( Throwable $listener_exception ) {
+					Jobs\Database_Job::report( $listener_exception );
+				}
 
 				continue;
 			}
@@ -198,6 +206,21 @@ class Database_Queue_Provider implements Contract {
 	}
 
 	/**
+	 * Retrieve the time the earliest lock on a running job in the queue expires, if any.
+	 *
+	 * @param string|null $queue Queue name, optional.
+	 */
+	public function next_lock_expiry( ?string $queue = null ): ?Carbon {
+		$record = Jobs\Database_Job_Record::query()
+			->where( 'queue', $queue ?? 'default' )
+			->where( 'status', Status::RUNNING->value )
+			->order_by( 'available_at_gmt', 'asc' )
+			->first();
+
+		return $record instanceof Jobs\Database_Job_Record ? Carbon::parse( $record->available_at_gmt, 'UTC' ) : null;
+	}
+
+	/**
 	 * Retrieve the time the next job in the queue becomes available, if any.
 	 *
 	 * @param string|null $queue Queue name, optional.
@@ -221,7 +244,7 @@ class Database_Queue_Provider implements Contract {
 	public function pending_size( ?string $queue = null, ?string $type = null ): int {
 		return $this->query( $queue )
 			->where( 'status', Status::PENDING->value )
-			->when( $type, fn ( $query ) => $query->where( 'type', $type ) )
+			->when( $type, static fn ( $query ) => $query->where( 'type', $type ) )
 			->count();
 	}
 
@@ -250,7 +273,7 @@ class Database_Queue_Provider implements Contract {
 		return Jobs\Database_Job_Record::query()
 			->when(
 				$queue,
-				fn ( $query ) => $query->where( 'queue', $queue )
+				static fn ( $query ) => $query->where( 'queue', $queue )
 			)
 			->where( 'type', get_debug_type( $job ) )
 			->where( 'action', maybe_serialize( $job ) )

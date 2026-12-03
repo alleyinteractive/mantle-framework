@@ -461,30 +461,29 @@ abstract class Builder {
 	 * Retrieve the builder order to use in the query.
 	 *
 	 * Used internally to get the order/order by for use in term/post queries.
-	 * Queries support multiple conditions to order by but run into issues in some
-	 * cases where arrays are used in place of strings (post__in for example). To
-	 * support both, we'll store the order/order by as arrays and then flatten it
-	 * here if only one pair is set.
+	 * A single clause is returned as a string pair. Multiple clauses are
+	 * returned as a `column => direction` map, which is the only array shape
+	 * WP_Query accepts for `orderby`.
 	 *
 	 * @param string $default_order Default order.
 	 * @param string $default_order_by Default order by.
-	 * @return array{0: string, 1: string}
+	 * @return array{0: string, 1: string|array<string, string>}
 	 */
 	protected function get_builder_order( string $default_order, string $default_order_by ): array {
-		$order    = count( $this->order ) > 1 ? $this->order : Arr::first( $this->order );
-		$order_by = count( $this->order_by ) > 1 ? $this->order_by : Arr::first( $this->order_by );
-
-		// Provide a default order by if none is set.
-		if ( empty( $order ) ) {
-			$order = $default_order;
+		if ( count( $this->order_by ) > 1 ) {
+			return [
+				(string) Arr::first( $this->order ),
+				array_combine( $this->order_by, $this->order ),
+			];
 		}
 
-		// Provide a default order by if none is set.
-		if ( empty( $order_by ) ) {
-			$order_by = $default_order_by;
-		}
+		$order    = Arr::first( $this->order );
+		$order_by = Arr::first( $this->order_by );
 
-		return [ $order, $order_by ];
+		return [
+			empty( $order ) ? $default_order : $order,
+			empty( $order_by ) ? $default_order_by : $order_by,
+		];
 	}
 
 	/**
@@ -586,7 +585,7 @@ abstract class Builder {
 	/**
 	 * Register a new global scope.
 	 *
-	 * @param  string        $identifier Scope name.
+	 * @param string        $identifier Scope name.
 	 * @param Scope|\Closure $scope Scope callback.
 	 * @return static
 	 */
@@ -618,6 +617,39 @@ abstract class Builder {
 		$this->page = $page;
 
 		return $this;
+	}
+
+	/**
+	 * Set the number of results to skip, applied on top of the current page.
+	 *
+	 * @param int $offset Offset to set.
+	 */
+	public function offset( int $offset ): static {
+		$this->offset = max( 0, $offset );
+
+		return $this;
+	}
+
+	/**
+	 * Alias for `offset()`.
+	 *
+	 * @param int $offset Offset to set.
+	 */
+	public function skip( int $offset ): static {
+		return $this->offset( $offset );
+	}
+
+	/**
+	 * Calculate the absolute result offset from the page, limit, and offset.
+	 */
+	protected function get_result_offset(): int {
+		$per_page = (int) $this->limit;
+
+		if ( $per_page < 1 ) {
+			return $this->offset;
+		}
+
+		return ( max( 1, $this->page ) - 1 ) * $per_page + $this->offset;
 	}
 
 	/**
@@ -703,7 +735,7 @@ abstract class Builder {
 	 * @param bool $force Flag to force delete.
 	 */
 	public function delete( bool $force = false ): void {
-		$this->all()->each->delete( $force ); // @phpstan-ignore-line undefined method
+		$this->all()->each->delete( $force );
 	}
 
 	/**
@@ -711,7 +743,7 @@ abstract class Builder {
 	 *
 	 * @param int $per_page Items per page.
 	 * @param int $current_page Current page number.
-	 * @return PaginatorContract<TModel>
+	 * @return Paginator<TModel>
 	 */
 	public function simple_paginate( int $per_page = 20, ?int $current_page = null ): PaginatorContract {
 		return Container::get_instance()->make(
@@ -729,7 +761,7 @@ abstract class Builder {
 	 *
 	 * @param int $per_page Items per page.
 	 * @param int $current_page Current page number.
-	 * @return PaginatorContract<TModel>
+	 * @return Length_Aware_Paginator<TModel>
 	 */
 	public function paginate( int $per_page = 20, ?int $current_page = null ): PaginatorContract {
 		return Container::get_instance()->make(
@@ -832,7 +864,7 @@ abstract class Builder {
 	 * @return boolean
 	 */
 	public function each( callable $callback, int $count = 100 ) {
-		return $this->chunk( $count, function ( Collection $results ) use ( $callback ): bool {
+		return $this->chunk( $count, static function ( Collection $results ) use ( $callback ): bool {
 			foreach ( $results as $result ) {
 				if ( false === $callback( $result ) ) {
 					return false;
@@ -852,7 +884,7 @@ abstract class Builder {
 	 * @return boolean
 	 */
 	public function each_by_id( callable $callback, int $count = 100, string $attribute = 'id' ) {
-		return $this->chunk_by_id( $count, function ( Collection $results ) use ( $callback ): bool {
+		return $this->chunk_by_id( $count, static function ( Collection $results ) use ( $callback ): bool {
 			foreach ( $results as $result ) {
 				if ( false === $callback( $result ) ) {
 					return false;
@@ -875,7 +907,7 @@ abstract class Builder {
 	public function map( callable $callback, int $count = 100 ) {
 		$results = new Collection();
 
-		$this->chunk( $count, function ( Collection $items ) use ( $callback, $results ): bool {
+		$this->chunk( $count, static function ( Collection $items ) use ( $callback, $results ): bool {
 			$results->push( ...$items->map( $callback ) );
 
 			return true;
@@ -920,7 +952,7 @@ abstract class Builder {
 		return ( new Collection( (array) $this->model ) )
 			// @phpstan-ignore argument.type
 			->combine( $this->model )
-			->map( fn ( $model ) => $model::get_object_name() )
+			->map( static fn ( $model ) => $model::get_object_name() )
 			->flip();
 	}
 

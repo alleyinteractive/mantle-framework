@@ -25,7 +25,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Throwable;
 
@@ -58,6 +60,7 @@ class Handler implements Contract {
 		\Symfony\Component\Console\Exception\RuntimeException::class,
 		Authentication_Error::class,
 		HttpException::class,
+		MethodNotAllowedException::class,
 		Model_Not_Found_Exception::class,
 		ResourceNotFoundException::class,
 	];
@@ -79,8 +82,8 @@ class Handler implements Contract {
 	/**
 	 * Set the log level for the given exception type.
 	 *
-	 * @param  class-string<\Throwable> $type
-	 * @param  \Psr\Log\LogLevel::*     $level
+	 * @param class-string<\Throwable> $type
+	 * @param \Psr\Log\LogLevel::*     $level
 	 */
 	public function level( string $type, string $level ): static {
 		$this->levels[ $type ] = $level;
@@ -111,7 +114,7 @@ class Handler implements Contract {
 		$logger = $this->container->make( LoggerInterface::class );
 		$level  = Arr::first(
 			$this->levels,
-			fn ( $level, $type ) => $e instanceof $type,
+			static fn ( $level, $type ) => $e instanceof $type,
 			LogLevel::ERROR,
 		);
 
@@ -128,7 +131,7 @@ class Handler implements Contract {
 	/**
 	 * Determine if the exception should be reported.
 	 *
-	 * @param  \Throwable $e
+	 * @param \Throwable $e
 	 */
 	public function should_report( Throwable $e ): bool {
 		return ! $this->shouldnt_report( $e );
@@ -137,13 +140,13 @@ class Handler implements Contract {
 	/**
 	 * Determine if the exception is in the "do not report" list.
 	 *
-	 * @param  \Throwable $e
+	 * @param \Throwable $e
 	 */
 	protected function shouldnt_report( Throwable $e ): bool {
 		$dont_report = array_merge( $this->dont_report, $this->internal_dont_report );
 
 		return ! is_null(
-			Arr::first( $dont_report, fn ( $type ) => $e instanceof $type ),
+			Arr::first( $dont_report, static fn ( $type ) => $e instanceof $type ),
 		);
 	}
 
@@ -213,6 +216,7 @@ class Handler implements Contract {
 		return match ( true ) {
 			$e instanceof Model_Not_Found_Exception => new NotFoundHttpException( $e->getMessage(), $e, 404 ),
 			$e instanceof ResourceNotFoundException => new NotFoundHttpException( $e->getMessage(), $e, 404 ),
+			$e instanceof MethodNotAllowedException => new MethodNotAllowedHttpException( $e->getAllowedMethods(), $e->getMessage(), $e ),
 			default => $e,
 		};
 	}
@@ -220,8 +224,8 @@ class Handler implements Contract {
 	/**
 	 * Prepare a response for the given exception.
 	 *
-	 * @param  \Mantle\Http\Request $request Request object.
-	 * @param  \Throwable           $e Exception thrown.
+	 * @param \Mantle\Http\Request $request Request object.
+	 * @param \Throwable           $e Exception thrown.
 	 */
 	protected function prepare_http_response( $request, Throwable $e ): Response {
 		return new Response(
@@ -334,7 +338,7 @@ class Handler implements Contract {
 	/**
 	 * Convert the given exception to an array.
 	 *
-	 * @param  \Throwable $e
+	 * @param \Throwable $e
 	 * @return array<string, mixed>
 	 */
 	protected function convert_exception_to_array( Throwable $e ): array {
@@ -344,7 +348,7 @@ class Handler implements Contract {
 			'file'      => $e->getFile(),
 			'line'      => $e->getLine(),
 			'trace'     => collect( $e->getTrace() )->map(
-				fn ( array $trace ) => Arr::except( $trace, [ 'args' ] )
+				static fn ( array $trace ) => Arr::except( $trace, [ 'args' ] )
 			)->all(),
 		] : [
 			'message' => $e instanceof HttpException ? $e->getMessage() : __( 'Server Error', 'mantle' ),

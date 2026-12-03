@@ -71,7 +71,10 @@ trait Response_Dumper {
 		}
 
 		// Request information.
-		$request_headers = $this->compile_data_table( $this->request->headers->all(), 'Header' ); // @phpstan-ignore-line
+		$request_headers = $this->compile_data_table(
+			array_map( static fn ( array $values ): array => array_map( strval( ... ), $values ), $this->request->headers->all() ),
+			'Header'
+		);
 
 		if ( $this->request->is_json() ) {
 			$request_body = json_encode( $this->request->all(), JSON_PRETTY_PRINT );
@@ -276,7 +279,7 @@ trait Response_Dumper {
 	 */
 	private function compile_data_table( array $data, string $label = 'Key' ): string {
 		$data = collect( $data )->reduce(
-			function ( $carry, $value, $key ) {
+			static function ( $carry, $value, $key ) {
 				if ( ! is_array( $value ) ) {
 					$value = [ $value ];
 				}

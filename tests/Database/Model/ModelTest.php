@@ -6,6 +6,8 @@ use Mantle\Database\Model\Post;
 use Mantle\Testing\FrameworkTestCase;
 use PHPUnit\Framework\TestCase;
 
+use function Mantle\Support\Helpers\with;
+
 /**
  * Test non-WordPress specific logic of the model
  */
@@ -17,27 +19,27 @@ class ModelTest extends FrameworkTestCase {
 		$_SERVER['__boot_model_trait_to_test'] = 0;
 		$_SERVER['__initialize_model_trait_to_test'] = 0;
 	}
-	public function test_boot_methods() {
+	public function test_boot_methods(): void {
 
-		$this->assertEquals( 0, $_SERVER['__testable_model_boot'] );
-		$this->assertEquals( 0, $_SERVER['__initialize_model_trait_to_test'] );
-		$this->assertEquals( 0, $_SERVER['__boot_model_trait_to_test'] );
+		$this->assertSame( 0, $_SERVER['__testable_model_boot'] );
+		$this->assertSame( 0, $_SERVER['__initialize_model_trait_to_test'] );
+		$this->assertSame( 0, $_SERVER['__boot_model_trait_to_test'] );
 
 		// Test the boot method.
 		new Testable_Model();
-		$this->assertEquals( 1, $_SERVER['__testable_model_boot'] );
-		$this->assertEquals( 1, $_SERVER['__boot_model_trait_to_test'] );
-		$this->assertEquals( 1, $_SERVER['__initialize_model_trait_to_test'] );
+		$this->assertSame( 1, $_SERVER['__testable_model_boot'] );
+		$this->assertSame( 1, $_SERVER['__boot_model_trait_to_test'] );
+		$this->assertSame( 1, $_SERVER['__initialize_model_trait_to_test'] );
 
 		// Test the initialize method. Should be 2 for the initialize method only.
 		new Testable_Model();
-		$this->assertEquals( 1, $_SERVER['__testable_model_boot'] );
-		$this->assertEquals( 1, $_SERVER['__boot_model_trait_to_test'] );
-		$this->assertEquals( 2, $_SERVER['__initialize_model_trait_to_test'] );
+		$this->assertSame( 1, $_SERVER['__testable_model_boot'] );
+		$this->assertSame( 1, $_SERVER['__boot_model_trait_to_test'] );
+		$this->assertSame( 2, $_SERVER['__initialize_model_trait_to_test'] );
 	}
 
-	public function test_attributes_append() {
-		$post = Testable_Post_For_Appending::find( static::factory()->post->create() );
+	public function test_attributes_append(): void {
+		$post = Testable_Post_For_Appending::find_or_fail( static::factory()->post->create_and_get() );
 
 		$post->append( 'abstract' );
 
@@ -45,8 +47,8 @@ class ModelTest extends FrameworkTestCase {
 
 		$this->assertArrayHasKey( 'abstract', $array );
 		$this->assertArrayHasKey( 'included_append', $array );
-		$this->assertEquals( 'value-to-compare', $array['abstract'] );
-		$this->assertEquals( 'included_append', $array['included_append'] );
+		$this->assertSame( 'value-to-compare', $array['abstract'] );
+		$this->assertSame( 'included_append', $array['included_append'] );
 
 		$post->set_appends( 'abstract' );
 		$array = $post->to_array();
@@ -55,9 +57,9 @@ class ModelTest extends FrameworkTestCase {
 		$this->assertArrayNotHasKey( 'included_append', $array );
 	}
 
-	public function test_hidden_attribute() {
-		$post = Testable_Post_For_Appending::find(
-			static::factory()->post->create( [ 'post_password' => 'password' ] )
+	public function test_hidden_attribute(): void {
+		$post = Testable_Post_For_Appending::find_or_fail(
+			static::factory()->post->create_and_get( [ 'post_password' => 'password' ] )
 		);
 
 		$array = $post->to_array();
@@ -71,17 +73,17 @@ class ModelTest extends FrameworkTestCase {
 		$this->assertArrayNotHasKey( 'post_title', $array );
 		$this->assertArrayNotHasKey( 'included_append', $array );
 		$this->assertArrayHasKey( 'post_password', $array );
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'post_password' => 'password',
 			],
 			$array
 		);
 
-		$post->make_visible_if( function() { return true; }, 'post_title' );
+		$post->make_visible_if( static function() { return true; }, 'post_title' );
 		$array = $post->to_array();
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'post_title' => $post->title,
 				'post_password' => 'password',
@@ -90,7 +92,7 @@ class ModelTest extends FrameworkTestCase {
 		);
 	}
 
-	public function test_first_or_new() {
+	public function test_first_or_new(): void {
 		$existing = static::factory()->post->create( [
 			'title' => 'Original Title',
 		] );
@@ -100,21 +102,22 @@ class ModelTest extends FrameworkTestCase {
 			[ 'title' => 'Updated title' ],
 		);
 
-		$this->assertEquals( $existing, $post->id );
-		$this->assertEquals( 'Original Title', $post->title );
+		$this->assertSame( $existing, $post->id() );
+		$this->assertSame( $existing, $post->id );
+		$this->assertSame( 'Original Title', $post->title );
 
 		$post_to_create = Testable_Post_For_Appending::first_or_new(
 			[ 'title' => 'A title that does not exist' ],
 			[ 'title' => 'New title' ],
 		);
 
-		$this->assertInstanceOf( Testable_Post_For_Appending::class, $post_to_create );
-		$this->assertNull( $post_to_create->id );
+		$this->assertNull( $post_to_create->get( 'id' ) );
+		$this->assertNull( with( $post_to_create->id ) );
 		$this->assertFalse( $post_to_create->exists );
-		$this->assertEquals( 'New title', $post_to_create->title );
+		$this->assertSame( 'New title', $post_to_create->title );
 	}
 
-	public function test_first_or_create() {
+	public function test_first_or_create(): void {
 		$existing = static::factory()->post->create( [
 			'title' => 'Original Title test_first_or_create',
 		] );
@@ -124,21 +127,38 @@ class ModelTest extends FrameworkTestCase {
 			[ 'title' => 'Updated title test_first_or_create' ],
 		);
 
-		$this->assertEquals( $existing, $post->id );
-		$this->assertEquals( 'Original Title test_first_or_create', $post->title );
+		$this->assertSame( $existing, $post->id() );
+		$this->assertSame( $existing, $post->id );
+		$this->assertSame( 'Original Title test_first_or_create', $post->title );
 
 		$post_to_create = Testable_Post_For_Appending::first_or_create(
 			[ 'title' => 'A title that does not exist' ],
 			[ 'title' => 'New title test_first_or_create' ],
 		);
 
-		$this->assertInstanceOf( Testable_Post_For_Appending::class, $post_to_create );
-		$this->assertNotNull( $post_to_create->id );
+		$this->assertNotNull( with( $post_to_create->id ) );
 		$this->assertTrue( $post_to_create->exists );
-		$this->assertEquals( 'New title test_first_or_create', $post_to_create->title );
+		$this->assertSame( 'New title test_first_or_create', $post_to_create->title );
 	}
 
-	public function test_update_or_create() {
+	public function test_update_or_create_by_post_title(): void {
+		$existing = static::factory()->post->create( [ 'title' => 'Original title' ] );
+
+		$post = Testable_Post_For_Appending::update_or_create(
+			[ 'post_title' => 'A title that does not exist' ],
+			[ 'content' => 'Created content', 'status' => 'publish' ],
+		);
+
+		$this->assertNotEquals( $existing, $post->id );
+		$this->assertEquals( 'A title that does not exist', $post->title );
+		$this->assertEquals( 'Original title', get_post_field( 'post_title', $existing ) );
+
+		$found = Testable_Post_For_Appending::first_or_create( [ 'post_title' => 'A title that does not exist' ] );
+
+		$this->assertEquals( $post->id, $found->id );
+	}
+
+	public function test_update_or_create(): void {
 		$existing = static::factory()->post->create( [
 			'title' => 'Original Title test_update_or_create',
 		] );
@@ -148,27 +168,29 @@ class ModelTest extends FrameworkTestCase {
 			[ 'title' => 'Updated title test_update_or_create' ],
 		);
 
-		$this->assertEquals( $existing, $post->id );
-		$this->assertEquals( 'Updated title test_update_or_create', $post->title );
+		$this->assertSame( $existing, $post->id() );
+		$this->assertSame( $existing, $post->id );
+		$this->assertSame( 'Updated title test_update_or_create', $post->title );
 
 		$post_to_create = Testable_Post_For_Appending::update_or_create(
 			[ 'title' => 'A title that does not exist' ],
 			[ 'title' => 'New title test_update_or_create' ],
 		);
 
-		$this->assertInstanceOf( Testable_Post_For_Appending::class, $post_to_create );
-		$this->assertNotNull( $post_to_create->id );
+		$this->assertNotNull( with( $post_to_create->id ) );
 		$this->assertTrue( $post_to_create->exists );
-		$this->assertEquals( 'New title test_update_or_create', $post_to_create->title );
+		$this->assertSame( 'New title test_update_or_create', $post_to_create->title );
 	}
 }
 
 class Testable_Model extends Model {
 	use Model_Trait_To_Test;
 
-	public static function find( mixed $object ): ?static { }
+	public static function find( mixed $object ): ?static {
+		return null;
+	}
 
-	public static function boot() {
+	public static function boot(): void {
 		$_SERVER['__testable_model_boot']++;
 	}
 }
@@ -187,11 +209,11 @@ class Testable_Post_For_Appending extends Post {
 	}
 }
 trait Model_Trait_To_Test {
-	public static function boot_model_trait_to_test() {
+	public static function boot_model_trait_to_test(): void {
 		$_SERVER['__boot_model_trait_to_test']++;
 	}
 
-	public static function initialize_model_trait_to_test() {
+	public static function initialize_model_trait_to_test(): void {
 		$_SERVER['__initialize_model_trait_to_test']++;
 	}
 }

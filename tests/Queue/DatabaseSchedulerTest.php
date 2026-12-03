@@ -3,6 +3,7 @@ namespace Mantle\Tests\Queue;
 
 use Mantle\Queue\Concerns\Database_Queue_Schema;
 use Mantle\Queue\Database_Scheduler;
+use Mantle\Queue\Events\Run_Start;
 use Mantle\Queue\Jobs\Database_Job_Record;
 use Mantle\Queue\Jobs\Status;
 use Mantle\Testing\Concerns\Refresh_Database;
@@ -20,9 +21,6 @@ require_once __DIR__ . '/DatabaseQueueTest.php';
  * dispatch the cron and only dispatches the queued jobs. This test should aim
  * to focus on the interaction with the WordPress Cron API and the database
  * queue.
- *
- * @group queue
- * @group wordpress-queue
  */
 #[Group( 'queue' )]
 #[Group( 'wordpress-queue' )]
@@ -37,7 +35,7 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 
 		parent::setUp();
 
-		$this->scheduler = $this->app->make( Database_Scheduler::class );
+		$this->scheduler = app()->make( Database_Scheduler::class );
 
 		$_SERVER['__example_job'] = false;
 	}
@@ -71,9 +69,9 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 	}
 
 	public function test_schedule_batches(): void {
-		$this->app['config']->set( 'queue.batch_size', 5 );
-		$this->app['config']->set( 'queue.max_concurrent_batches', 5 );
-		$this->app['config']->set( 'queue.wordpress.delay', 0 );
+		app()['config']->set( 'queue.batch_size', 5 );
+		app()['config']->set( 'queue.max_concurrent_batches', 5 );
+		app()['config']->set( 'queue.wordpress.delay', 0 );
 
 		// Dispatch 8 jobs, which should be more than the batch size.
 		// The first 5 will be processed, and the next 3 will be queued
@@ -97,7 +95,7 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 		$this->assertCronCount( Database_Scheduler::EVENT, 2 );
 
 		// Dispatch the cron job to process the first batch of 5.
-		$this->assertEquals( 1, $this->dispatch_cron( Database_Scheduler::EVENT ) );
+		$this->assertSame( 1, $this->dispatch_cron( Database_Scheduler::EVENT ) );
 
 		// Ensure the first batch ran and that there are still jobs queued.
 		$this->assertTrue( $_SERVER['__example_job'] );
@@ -120,9 +118,9 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 		$this->assertCronNotScheduled( Database_Scheduler::EVENT );
 	}
 
-	public function test_schedule_multiple_queue_workers() {
-		$this->app['config']->set( 'queue.max_concurrent_batches', 10 );
-		$this->app['config']->set( 'queue.batch_size', 10 );
+	public function test_schedule_multiple_queue_workers(): void {
+		app()['config']->set( 'queue.max_concurrent_batches', 10 );
+		app()['config']->set( 'queue.batch_size', 10 );
 
 		for ( $i = 0; $i < 100; $i++ ) {
 			Example_Job::dispatch();
@@ -145,7 +143,7 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 		// have 10 queue jobs scheduled to run.
 		$this->assertCronScheduled( Database_Scheduler::EVENT );
 		$this->assertCronCount( Database_Scheduler::EVENT, 10 );
-		$this->assertEquals( 10, Database_Scheduler::get_scheduled_count() );
+		$this->assertSame( 10, Database_Scheduler::get_scheduled_count() );
 
 		$this->dispatch_cron( Database_Scheduler::EVENT, fail_empty: true );
 
@@ -161,14 +159,39 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 	}
 
 	public function test_schedule_does_not_overschedule_when_underutilized(): void {
-		$this->app['config']->set( 'queue.max_concurrent_batches', 5 );
-		$this->app['config']->set( 'queue.batch_size', 100 );
+		app()['config']->set( 'queue.max_concurrent_batches', 5 );
+		app()['config']->set( 'queue.batch_size', 100 );
 
 		Example_Job::dispatch();
 
 		$this->scheduler->schedule_on_shutdown();
 
 		$this->assertSame( 1, Database_Scheduler::get_scheduled_count() );
+	}
+
+	public function test_run_start_schedules_a_wake_up_for_when_claimed_jobs_unlock(): void {
+		Example_Job::dispatch();
+
+		$provider = app()['queue']->get_provider();
+		$jobs     = $provider->pop( 'default', 1 );
+
+		// A worker killed after this point never fires Run_Complete.
+		app()['events']->dispatch( new Run_Start( $provider, 'default', $jobs ) );
+
+		$lock_until = Database_Job_Record::query()->first_or_fail()->get_lock_until()->getTimestamp();
+
+		$this->assertSame( 1, Database_Scheduler::get_scheduled_count() );
+		$this->assertSame( 0, Database_Scheduler::get_scheduled_count( before: $lock_until - 1 ) );
+		$this->assertSame( 1, Database_Scheduler::get_scheduled_count( before: $lock_until ) );
+	}
+
+	public function test_completed_run_clears_the_lock_recovery_wake_up(): void {
+		Example_Job::dispatch();
+
+		$this->dispatch_queue();
+
+		$this->assertTrue( $_SERVER['__example_job'] );
+		$this->assertSame( 0, Database_Scheduler::get_scheduled_count() );
 	}
 
 	public function test_retried_job_does_not_run_during_backoff(): void {
@@ -178,16 +201,16 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 
 		$this->dispatch_queue();
 
-		$this->assertEquals( 1, $_SERVER['__failed_run'] );
+		$this->assertSame( 1, $_SERVER['__failed_run'] );
 
 		$this->dispatch_queue();
 
-		$this->assertEquals( 1, $_SERVER['__failed_run'] );
+		$this->assertSame( 1, $_SERVER['__failed_run'] );
 		$this->assertJobQueued( Job_To_Fail_Retry::class );
 	}
 
-	public function test_cleanup_completed_jobs() {
-		$this->app['config']->set( 'queue.delete_after', 60 * 60 * 24 );
+	public function test_cleanup_completed_jobs(): void {
+		app()['config']->set( 'queue.delete_after', 60 * 60 * 24 );
 
 		$record = Database_Job_Record::create( [
 			'status' => Status::COMPLETED->value,
@@ -210,6 +233,31 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 		$this->assertInCronQueue( Example_Job::class );
 	}
 
+	public function test_cleanup_ages_jobs_from_their_last_attempt(): void {
+		app()['config']->set( 'queue.delete_after', 60 * 60 * 24 );
+
+		$recent = Database_Job_Record::create( [
+			'status'             => Status::FAILED->value,
+			'created_date_gmt'   => now( 'UTC' )->subMonth()->toDateTimeString(),
+			'scheduled_date_gmt' => now( 'UTC' )->subMonth()->toDateTimeString(),
+			'last_attempt_gmt'   => now( 'UTC' )->subMinute()->toDateTimeString(),
+		] );
+
+		$stale = Database_Job_Record::create( [
+			'status'             => Status::COMPLETED->value,
+			'created_date_gmt'   => now( 'UTC' )->subMonth()->toDateTimeString(),
+			'scheduled_date_gmt' => now( 'UTC' )->subMonth()->toDateTimeString(),
+			'last_attempt_gmt'   => now( 'UTC' )->subDays( 2 )->toDateTimeString(),
+		] );
+
+		$this->command( 'mantle queue:cleanup' )
+			->assertOk()
+			->assertOutputContains( 'Deleted 1 job.' );
+
+		$this->assertNotNull( Database_Job_Record::find( $recent->id ) );
+		$this->assertNull( Database_Job_Record::find( $stale->id ) );
+	}
+
 	public function test_dispatch_with_job_delay(): void {
 		$this->markTestIncomplete(
 			'The system will schedule the cron job to run immediately, but the job itself will not run until the delay has passed. ' .
@@ -218,14 +266,14 @@ class DatabaseSchedulerTest extends FrameworkTestCase {
 		);
 	}
 
-	public function test_dispatch_after_response() {
+	public function test_dispatch_after_response(): void {
 		$_SERVER['__example_job'] = false;
 
-		dispatch( fn () => $_SERVER['__example_job'] = true )->after_response();
+		dispatch( static fn () => $_SERVER['__example_job'] = true )->after_response();
 
 		$this->assertFalse( $_SERVER['__example_job'] );
 
-		$this->app->terminate();
+		app()->terminate();
 
 		$this->assertTrue( $_SERVER['__example_job'] );
 	}

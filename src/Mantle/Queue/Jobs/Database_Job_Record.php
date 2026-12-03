@@ -19,6 +19,7 @@ use Mantle\Queue\Database_Event;
  *
  * @property int $id The unique identifier for the job.
  * @property string $queue The name of the queue the job belongs to.
+ * @property string $type The type (class name) of the queued job.
  * @property string $created_date_gmt The date the job was created in GMT.
  * @property string $scheduled_date_gmt The date the job is scheduled to run in GMT.
  * @property mixed $action The action to perform when the job is processed.
@@ -36,7 +37,8 @@ class Database_Job_Record extends Database_Table_Model {
 	 * @var array<string, string>
 	 */
 	protected array $casts = [
-		'id' => 'int',
+		'id'       => 'int',
+		'attempts' => 'int',
 	];
 
 	/**
@@ -148,10 +150,6 @@ class Database_Job_Record extends Database_Table_Model {
 		);
 
 		$updated = null === $query ? false : $wpdb->query( $query ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-
-		if ( false === $updated ) {
-			return false;
-		}
 
 		if ( ! $updated ) {
 			return false;

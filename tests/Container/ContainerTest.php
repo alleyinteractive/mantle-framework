@@ -13,7 +13,24 @@ class ContainerTest extends TestCase {
 		Container::set_instance( null );
 	}
 
-	public function test_container_singleton() {
+	public function test_variadic_primitive_constructor(): void {
+		$container = new Container();
+
+		$instance = $container->make( ContainerVariadicPrimitiveStub::class );
+
+		$this->assertSame( [], $instance->names );
+	}
+
+	public function test_variadic_class_constructor(): void {
+		$container = new Container();
+
+		$instance = $container->make( ContainerVariadicClassStub::class );
+
+		$this->assertCount( 1, $instance->stubs );
+		$this->assertInstanceOf( ContainerConcreteStub::class, $instance->stubs[0] );
+	}
+
+	public function test_container_singleton(): void {
 		$container = Container::set_instance( new Container() );
 
 		$this->assertSame( $container, Container::get_instance() );
@@ -22,15 +39,14 @@ class ContainerTest extends TestCase {
 
 		$container2 = Container::get_instance();
 
-		$this->assertInstanceOf( Container::class, $container2 );
 		$this->assertNotSame( $container, $container2 );
 	}
 
-	public function test_closure_resolution() {
+	public function test_closure_resolution(): void {
 		$container = new Container();
 		$container->bind(
 			'name',
-			function () {
+			static function () {
 					return 'Taylor';
 			}
 		);
@@ -38,17 +54,17 @@ class ContainerTest extends TestCase {
 		$this->assertSame( 'Taylor', $container->make( 'name' ) );
 	}
 
-	public function test_bind_if_doesnt_register_if_service_already_registered() {
+	public function test_bind_if_doesnt_register_if_service_already_registered(): void {
 		$container = new Container();
 		$container->bind(
 			'name',
-			function () {
+			static function () {
 				return 'Taylor';
 			}
 		);
 		$container->bind_if(
 			'name',
-			function () {
+			static function () {
 				return 'Dayle';
 			}
 		);
@@ -56,17 +72,17 @@ class ContainerTest extends TestCase {
 		$this->assertSame( 'Taylor', $container->make( 'name' ) );
 	}
 
-	public function test_bind_if_does_register_if_service_not_registered_yet() {
+	public function test_bind_if_does_register_if_service_not_registered_yet(): void {
 		$container = new Container();
 		$container->bind(
 			'surname',
-			function () {
+			static function () {
 				return 'Taylor';
 			}
 		);
 		$container->bind_if(
 			'name',
-			function () {
+			static function () {
 				return 'Dayle';
 			}
 		);
@@ -74,18 +90,18 @@ class ContainerTest extends TestCase {
 		$this->assertSame( 'Dayle', $container->make( 'name' ) );
 	}
 
-	public function test_singleton_if_doesnt_register_if_binding_already_registered() {
+	public function test_singleton_if_doesnt_register_if_binding_already_registered(): void {
 		$container = new Container();
 		$container->singleton(
 			'class',
-			function () {
+			static function () {
 				return new \stdClass();
 			}
 		);
 		$firstInstantiation = $container->make( 'class' );
 		$container->singleton_if(
 			'class',
-			function () {
+			static function () {
 				return new ContainerConcreteStub();
 			}
 		);
@@ -93,17 +109,17 @@ class ContainerTest extends TestCase {
 		$this->assertSame( $firstInstantiation, $secondInstantiation );
 	}
 
-	public function test_singleton_if_does_register_if_binding_not_registered_yet() {
+	public function test_singleton_if_does_register_if_binding_not_registered_yet(): void {
 		$container = new Container();
 		$container->singleton(
 			'class',
-			function () {
+			static function () {
 				return new \stdClass();
 			}
 		);
 		$container->singleton_if(
 			'otherClass',
-			function () {
+			static function () {
 				return new ContainerConcreteStub();
 			}
 		);
@@ -112,11 +128,11 @@ class ContainerTest extends TestCase {
 		$this->assertSame( $firstInstantiation, $secondInstantiation );
 	}
 
-	public function test_shared_closure_resolution() {
+	public function test_shared_closure_resolution(): void {
 		$container = new Container();
 		$container->singleton(
 			'class',
-			function () {
+			static function () {
 				return new \stdClass();
 			}
 		);
@@ -125,12 +141,12 @@ class ContainerTest extends TestCase {
 		$this->assertSame( $firstInstantiation, $secondInstantiation );
 	}
 
-	public function testAutoConcreteResolution() {
+	public function testAutoConcreteResolution(): void {
 		$container = new Container();
 		$this->assertInstanceOf( ContainerConcreteStub::class, $container->make( ContainerConcreteStub::class ) );
 	}
 
-	public function testSharedConcreteResolution() {
+	public function testSharedConcreteResolution(): void {
 		$container = new Container();
 		$container->singleton( ContainerConcreteStub::class );
 
@@ -139,14 +155,14 @@ class ContainerTest extends TestCase {
 		$this->assertSame( $var1, $var2 );
 	}
 
-	public function testAbstractToConcreteResolution() {
+	public function testAbstractToConcreteResolution(): void {
 		$container = new Container();
 		$container->bind( IContainerContractStub::class, ContainerImplementationStub::class );
 		$class = $container->make( ContainerDependentStub::class );
 		$this->assertInstanceOf( ContainerImplementationStub::class, $class->impl );
 	}
 
-	public function testNestedDependencyResolution() {
+	public function testNestedDependencyResolution(): void {
 		$container = new Container();
 		$container->bind( IContainerContractStub::class, ContainerImplementationStub::class );
 		$class = $container->make( ContainerNestedDependentStub::class );
@@ -154,11 +170,11 @@ class ContainerTest extends TestCase {
 		$this->assertInstanceOf( ContainerImplementationStub::class, $class->inner->impl );
 	}
 
-	public function testContainerIsPassedToResolvers() {
+	public function testContainerIsPassedToResolvers(): void {
 		$container = new Container();
 		$container->bind(
 			'something',
-			function ( $c ) {
+			static function ( $c ) {
 					return $c;
 			}
 		);
@@ -166,9 +182,9 @@ class ContainerTest extends TestCase {
 		$this->assertSame( $c, $container );
 	}
 
-	public function testArrayAccess() {
+	public function testArrayAccess(): void {
 		$container             = new Container();
-		$container['something'] = function () {
+		$container['something'] = static function () {
 			return 'foo';
 		};
 		$this->assertTrue( isset( $container['something'] ) );
@@ -177,7 +193,7 @@ class ContainerTest extends TestCase {
 		$this->assertFalse( isset( $container['something'] ) );
 	}
 
-	public function testAliases() {
+	public function testAliases(): void {
 		$container       = new Container();
 		$container['foo'] = 'bar';
 		$container->alias( 'foo', 'baz' );
@@ -187,26 +203,26 @@ class ContainerTest extends TestCase {
 		$this->assertSame( 'bar', $container->make( 'bat' ) );
 	}
 
-	public function testAliasesWithArrayOfParameters() {
+	public function testAliasesWithArrayOfParameters(): void {
 		$container = new Container();
 		$container->bind(
 			'foo',
-			function ( $app, $config ) {
+			static function ( $app, $config ) {
 					return $config;
 			}
 		);
 		$container->alias( 'foo', 'baz' );
-		$this->assertEquals( [ 1, 2, 3 ], $container->make( 'baz', [ 1, 2, 3 ] ) );
+		$this->assertSame( [ 1, 2, 3 ], $container->make( 'baz', [ 1, 2, 3 ] ) );
 	}
 
-	public function testBindingsCanBeOverridden() {
+	public function testBindingsCanBeOverridden(): void {
 		$container       = new Container();
 		$container['foo'] = 'bar';
 		$container['foo'] = 'baz';
 		$this->assertSame( 'baz', $container['foo'] );
 	}
 
-	public function testBindingAnInstanceReturnsTheInstance() {
+	public function testBindingAnInstanceReturnsTheInstance(): void {
 		$container = new Container();
 
 		$bound    = new stdClass();
@@ -215,7 +231,7 @@ class ContainerTest extends TestCase {
 		$this->assertSame( $bound, $resolved );
 	}
 
-	public function testBindingAnInstanceAsShared() {
+	public function testBindingAnInstanceAsShared(): void {
 		$container = new Container();
 		$bound    = new stdClass();
 		$container->instance( 'foo', $bound );
@@ -223,14 +239,14 @@ class ContainerTest extends TestCase {
 		$this->assertSame( $bound, $object );
 	}
 
-	public function testResolutionOfDefaultParameters() {
+	public function testResolutionOfDefaultParameters(): void {
 		$container = new Container();
 		$instance = $container->make( ContainerDefaultValueStub::class );
 		$this->assertInstanceOf( ContainerConcreteStub::class, $instance->stub );
 		$this->assertSame( 'taylor', $instance->default );
 	}
 
-	public function testUnsetRemoveBoundInstances() {
+	public function testUnsetRemoveBoundInstances(): void {
 		$container = new Container();
 		$container->instance( 'object', new stdClass() );
 		unset( $container['object'] );
@@ -238,7 +254,7 @@ class ContainerTest extends TestCase {
 		$this->assertFalse( $container->bound( 'object' ) );
 	}
 
-	public function testBoundInstanceAndAliasCheckViaArrayAccess() {
+	public function testBoundInstanceAndAliasCheckViaArrayAccess(): void {
 		$container = new Container();
 		$container->instance( 'object', new stdClass() );
 		$container->alias( 'object', 'alias' );
@@ -247,74 +263,74 @@ class ContainerTest extends TestCase {
 		$this->assertTrue( isset( $container['alias'] ) );
 	}
 
-	public function testReboundListeners() {
+	public function testReboundListeners(): void {
 		unset( $_SERVER['__test.rebind'] );
 
 		$container = new Container();
 		$container->bind(
 			'foo',
-			function () {
+			static function () {
 			}
 		);
 		$container->rebinding(
 			'foo',
-			function () {
+			static function () {
 					$_SERVER['__test.rebind'] = true;
 			}
 		);
 		$container->bind(
 			'foo',
-			function () {
+			static function () {
 			}
 		);
 
 		$this->assertTrue( $_SERVER['__test.rebind'] );
 	}
 
-	public function testReboundListenersOnInstances() {
+	public function testReboundListenersOnInstances(): void {
 		unset( $_SERVER['__test.rebind'] );
 
 		$container = new Container();
 		$container->instance(
 			'foo',
-			function () {
+			static function () {
 			}
 		);
 		$container->rebinding(
 			'foo',
-			function () {
+			static function () {
 					$_SERVER['__test.rebind'] = true;
 			}
 		);
 		$container->instance(
 			'foo',
-			function () {
+			static function () {
 			}
 		);
 
 		$this->assertTrue( $_SERVER['__test.rebind'] );
 	}
 
-	public function testReboundListenersOnInstancesOnlyFiresIfWasAlreadyBound() {
+	public function testReboundListenersOnInstancesOnlyFiresIfWasAlreadyBound(): void {
 		$_SERVER['__test.rebind'] = false;
 
 		$container = new Container();
 		$container->rebinding(
 			'foo',
-			function () {
+			static function () {
 					$_SERVER['__test.rebind'] = true;
 			}
 		);
 		$container->instance(
 			'foo',
-			function () {
+			static function () {
 			}
 		);
 
 		$this->assertFalse( $_SERVER['__test.rebind'] );
 	}
 
-	public function testInternalClassWithDefaultParameters() {
+	public function testInternalClassWithDefaultParameters(): void {
 		$this->expectException( Binding_Resolution_Exception::class );
 		$this->expectExceptionMessage( 'Unresolvable dependency resolving [Parameter #0 [ <required> $first ]] in class Mantle\Tests\Container\ContainerMixedPrimitiveStub' );
 
@@ -322,7 +338,7 @@ class ContainerTest extends TestCase {
 		$container->make( ContainerMixedPrimitiveStub::class, [] );
 	}
 
-	public function testBindingResolutionExceptionMessage() {
+	public function testBindingResolutionExceptionMessage(): void {
 		$this->expectException( Binding_Resolution_Exception::class );
 		$this->expectExceptionMessage( 'Target [Mantle\Tests\Container\IContainerContractStub] is not instantiable.' );
 
@@ -330,7 +346,7 @@ class ContainerTest extends TestCase {
 		$container->make( IContainerContractStub::class, [] );
 	}
 
-	public function testBindingResolutionExceptionMessageIncludesBuildStack() {
+	public function testBindingResolutionExceptionMessageIncludesBuildStack(): void {
 		$this->expectException( Binding_Resolution_Exception::class );
 		$this->expectExceptionMessage( 'Target [Mantle\Tests\Container\IContainerContractStub] is not instantiable while building [Mantle\Tests\Container\ContainerDependentStub].' );
 
@@ -338,15 +354,15 @@ class ContainerTest extends TestCase {
 		$container->make( ContainerDependentStub::class, [] );
 	}
 
-	public function testBindingResolutionExceptionMessageWhenClassDoesNotExist() {
+	public function testBindingResolutionExceptionMessageWhenClassDoesNotExist(): void {
 		$this->expectException( Binding_Resolution_Exception::class );
 		$this->expectExceptionMessage( 'Target class [Foo\Bar\Baz\DummyClass] does not exist.' );
 
 		$container = new Container();
-		$container->build( 'Foo\Bar\Baz\DummyClass' );
+		$container->build( 'Foo\Bar\Baz\DummyClass' ); // @phpstan-ignore argument.type (nonexistent class name passed on purpose; build() expects a resolvable class-string)
 	}
 
-	public function testforget_instanceForgetsInstance() {
+	public function testforget_instanceForgetsInstance(): void {
 		$container              = new Container();
 		$containerConcreteStub = new ContainerConcreteStub();
 		$container->instance( ContainerConcreteStub::class, $containerConcreteStub );
@@ -355,7 +371,7 @@ class ContainerTest extends TestCase {
 		$this->assertFalse( $container->is_shared( ContainerConcreteStub::class ) );
 	}
 
-	public function testforget_instancesForgetsAllInstances() {
+	public function testforget_instancesForgetsAllInstances(): void {
 		$container              = new Container();
 		$containerConcreteStub1 = new ContainerConcreteStub();
 		$containerConcreteStub2 = new ContainerConcreteStub();
@@ -372,11 +388,11 @@ class ContainerTest extends TestCase {
 		$this->assertFalse( $container->is_shared( 'Instance3' ) );
 	}
 
-	public function testContainerFlushFlushesAllBindingsAliasesAndResolvedInstances() {
+	public function testContainerFlushFlushesAllBindingsAliasesAndResolvedInstances(): void {
 			$container = new Container();
 			$container->bind(
 				'ConcreteStub',
-				function () {
+				static function () {
 						return new ContainerConcreteStub();
 				},
 				true
@@ -394,11 +410,11 @@ class ContainerTest extends TestCase {
 			$this->assertFalse( $container->is_shared( 'ConcreteStub' ) );
 	}
 
-	public function testResolvedResolvesAliasToBindingNameBeforeChecking() {
+	public function testResolvedResolvesAliasToBindingNameBeforeChecking(): void {
 		$container = new Container();
 		$container->bind(
 			'ConcreteStub',
-			function () {
+			static function () {
 					return new ContainerConcreteStub();
 			},
 			true
@@ -414,13 +430,13 @@ class ContainerTest extends TestCase {
 		$this->assertTrue( $container->resolved( 'foo' ) );
 	}
 
-	public function testGetAlias() {
+	public function testGetAlias(): void {
 		$container = new Container();
 		$container->alias( 'ConcreteStub', 'foo' );
-		$this->assertEquals( $container->get_alias( 'foo' ), 'ConcreteStub' );
+		$this->assertSame( $container->get_alias( 'foo' ), 'ConcreteStub' );
 	}
 
-	public function testItThrowsExceptionWhenAbstractIsSameAsAlias() {
+	public function testItThrowsExceptionWhenAbstractIsSameAsAlias(): void {
 		$this->expectException( 'LogicException' );
 		$this->expectExceptionMessage( '[name] is aliased to itself.' );
 
@@ -428,20 +444,20 @@ class ContainerTest extends TestCase {
 		$container->alias( 'name', 'name' );
 	}
 
-	public function testContainerGetFactory() {
+	public function testContainerGetFactory(): void {
 		$container = new Container();
 		$container->bind(
 			'name',
-			function () {
+			static function () {
 					return 'Taylor';
 			}
 		);
 
 		$factory = $container->factory( 'name' );
-		$this->assertEquals( $container->make( 'name' ), $factory() );
+		$this->assertSame( $container->make( 'name' ), $factory() );
 	}
 
-	public function testMakeWithMethodIsAnAliasForMakeMethod() {
+	public function testMakeWithMethodIsAnAliasForMakeMethod(): void {
 		$mock = $this->getMockBuilder( Container::class )
 			->onlyMethods( [ 'make' ] )
 			->getMock();
@@ -456,7 +472,7 @@ class ContainerTest extends TestCase {
 		$this->assertInstanceOf( stdClass::class, $result );
 	}
 
-	public function testResolvingWithArrayOfParameters() {
+	public function testResolvingWithArrayOfParameters(): void {
 		$container  = new Container();
 		$instance = $container->make( ContainerDefaultValueStub::class, [ 'default' => 'adam' ] );
 		$this->assertSame( 'adam', $instance->default );
@@ -466,97 +482,97 @@ class ContainerTest extends TestCase {
 
 		$container->bind(
 			'foo',
-			function ( $app, $config ) {
+			static function ( $app, $config ) {
 					return $config;
 			}
 		);
 
-		$this->assertEquals( [ 1, 2, 3 ], $container->make( 'foo', [ 1, 2, 3 ] ) );
+		$this->assertSame( [ 1, 2, 3 ], $container->make( 'foo', [ 1, 2, 3 ] ) );
 	}
 
-	public function testResolvingWithUsingAnInterface() {
+	public function testResolvingWithUsingAnInterface(): void {
 		$container = new Container();
 		$container->bind( IContainerContractStub::class, ContainerInjectVariableStubWithInterfaceImplementation::class );
 		$instance = $container->make( IContainerContractStub::class, [ 'something' => 'laurence' ] );
 		$this->assertSame( 'laurence', $instance->something );
 	}
 
-	public function testNestedParameterOverride() {
+	public function testNestedParameterOverride(): void {
 		$container = new Container();
 		$container->bind(
 			'foo',
-			function ( $app, $config ) {
+			static function ( $app, $config ) {
 					return $app->make( 'bar', [ 'name' => 'Taylor' ] );
 			}
 		);
 		$container->bind(
 			'bar',
-			function ( $app, $config ) {
+			static function ( $app, $config ) {
 					return $config;
 			}
 		);
 
-		$this->assertEquals( [ 'name' => 'Taylor' ], $container->make( 'foo', [ 'something' ] ) );
+		$this->assertSame( [ 'name' => 'Taylor' ], $container->make( 'foo', [ 'something' ] ) );
 	}
 
-	public function testNestedParametersAreResetForFreshMake() {
+	public function testNestedParametersAreResetForFreshMake(): void {
 		$container = new Container();
 
 		$container->bind(
 			'foo',
-			function ( $app, $config ) {
+			static function ( $app, $config ) {
 					return $app->make( 'bar' );
 			}
 		);
 
 		$container->bind(
 			'bar',
-			function ( $app, $config ) {
+			static function ( $app, $config ) {
 					return $config;
 			}
 		);
 
-		$this->assertEquals( [], $container->make( 'foo', [ 'something' ] ) );
+		$this->assertSame( [], $container->make( 'foo', [ 'something' ] ) );
 	}
 
-	public function testSingletonBindingsNotRespectedWithMakeParameters() {
+	public function testSingletonBindingsNotRespectedWithMakeParameters(): void {
 		$container = new Container();
 
 		$container->singleton(
 			'foo',
-			function ( $app, $config ) {
+			static function ( $app, $config ) {
 					return $config;
 			}
 		);
 
-		$this->assertEquals( [ 'name' => 'taylor' ], $container->make( 'foo', [ 'name' => 'taylor' ] ) );
-		$this->assertEquals( [ 'name' => 'abigail' ], $container->make( 'foo', [ 'name' => 'abigail' ] ) );
+		$this->assertSame( [ 'name' => 'taylor' ], $container->make( 'foo', [ 'name' => 'taylor' ] ) );
+		$this->assertSame( [ 'name' => 'abigail' ], $container->make( 'foo', [ 'name' => 'abigail' ] ) );
 	}
 
-	public function testCanBuildWithoutParameterStackWithNoConstructors() {
+	public function testCanBuildWithoutParameterStackWithNoConstructors(): void {
 		$container = new Container();
 		$this->assertInstanceOf( ContainerConcreteStub::class, $container->build( ContainerConcreteStub::class ) );
 	}
 
-	public function testCanBuildWithoutParameterStackWithConstructors() {
+	public function testCanBuildWithoutParameterStackWithConstructors(): void {
 		$container = new Container();
 		$container->bind( IContainerContractStub::class, ContainerImplementationStub::class );
 		$this->assertInstanceOf( ContainerDependentStub::class, $container->build( ContainerDependentStub::class ) );
 	}
 
-	public function testContainerKnowsEntry() {
+	public function testContainerKnowsEntry(): void {
 		$container = new Container();
 		$container->bind( IContainerContractStub::class, ContainerImplementationStub::class );
 		$this->assertTrue( $container->has( IContainerContractStub::class ) );
 	}
 
-	public function testContainerCanBindAnyWord() {
+	public function testContainerCanBindAnyWord(): void {
 		$container = new Container();
 		$container->bind( 'Taylor', stdClass::class );
 		$this->assertInstanceOf( stdClass::class, $container->get( 'Taylor' ) );
 	}
 
-	public function testContainerCanDynamicallySetService() {
+	public function testContainerCanDynamicallySetService(): void {
 		$container = new Container();
 		$this->assertFalse( isset( $container['name'] ) );
 		$container['name'] = 'Taylor';
@@ -564,14 +580,14 @@ class ContainerTest extends TestCase {
 		$this->assertSame( 'Taylor', $container['name'] );
 	}
 
-	public function testUnknownEntryThrowsException() {
+	public function testUnknownEntryThrowsException(): void {
 		$this->expectException( Entry_Not_Found_Exception::class );
 
 		$container = new Container();
 		$container->get( 'Taylor' );
 	}
 
-	public function testBoundEntriesThrowsContainerExceptionWhenNotResolvable() {
+	public function testBoundEntriesThrowsContainerExceptionWhenNotResolvable(): void {
 		$this->expectException( ContainerExceptionInterface::class );
 
 		$container = new Container();
@@ -580,7 +596,7 @@ class ContainerTest extends TestCase {
 		$container->get( 'Taylor' );
 	}
 
-	public function testContainerCanResolveClasses() {
+	public function testContainerCanResolveClasses(): void {
 		$container = new Container();
 		$class   = $container->get( ContainerConcreteStub::class );
 
@@ -607,7 +623,7 @@ class ContainerImplementationStubTwo implements IContainerContractStub {
 
 class ContainerDependentStub {
 
-	public $impl;
+	public IContainerContractStub $impl;
 
 	public function __construct( IContainerContractStub $impl ) {
 		$this->impl = $impl;
@@ -616,7 +632,7 @@ class ContainerDependentStub {
 
 class ContainerNestedDependentStub {
 
-	public $inner;
+	public ContainerDependentStub $inner;
 
 	public function __construct( ContainerDependentStub $inner ) {
 		$this->inner = $inner;
@@ -625,10 +641,10 @@ class ContainerNestedDependentStub {
 
 class ContainerDefaultValueStub {
 
-	public $stub;
-	public $default;
+	public ContainerConcreteStub $stub;
+	public mixed $default;
 
-	public function __construct( ContainerConcreteStub $stub, $default = 'taylor' ) {
+	public function __construct( ContainerConcreteStub $stub, mixed $default = 'taylor' ) {
 		$this->stub    = $stub;
 		$this->default = $default;
 	}
@@ -636,10 +652,14 @@ class ContainerDefaultValueStub {
 
 class ContainerMixedPrimitiveStub {
 
-	public $first;
-	public $last;
-	public $stub;
+	public mixed $first;
+	public mixed $last;
+	public ContainerConcreteStub $stub;
 
+	/**
+	 * @param mixed $first Unresolvable parameter.
+	 * @param mixed $last  Unresolvable parameter.
+	 */
 	public function __construct( $first, ContainerConcreteStub $stub, $last ) {
 		$this->stub  = $stub;
 		$this->last  = $last;
@@ -649,18 +669,40 @@ class ContainerMixedPrimitiveStub {
 
 class ContainerInjectVariableStub {
 
-	public $something;
+	public mixed $something;
 
-	public function __construct( ContainerConcreteStub $concrete, $something ) {
+	public function __construct( public ContainerConcreteStub $concrete, mixed $something ) {
 		$this->something = $something;
 	}
 }
 
 class ContainerInjectVariableStubWithInterfaceImplementation implements IContainerContractStub {
 
-	public $something;
+	public mixed $something;
 
-	public function __construct( ContainerConcreteStub $concrete, $something ) {
+	public function __construct( public ContainerConcreteStub $concrete, mixed $something ) {
 		$this->something = $something;
+	}
+}
+
+class ContainerVariadicPrimitiveStub {
+	/**
+	 * @var array<int|string, string>
+	 */
+	public array $names;
+
+	public function __construct( string ...$names ) {
+		$this->names = $names;
+	}
+}
+
+class ContainerVariadicClassStub {
+	/**
+	 * @var array<int|string, ContainerConcreteStub>
+	 */
+	public array $stubs;
+
+	public function __construct( ContainerConcreteStub ...$stubs ) {
+		$this->stubs = $stubs;
 	}
 }

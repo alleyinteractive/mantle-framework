@@ -21,6 +21,13 @@ use Mantle\Support\Str;
  * class will be called to setup attributes such as middleware, prefix, etc.
  * that should be shared across multiple routes that are registered in a group.
  *
+ * @method Route get(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route post(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route put(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route patch(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route delete(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route options(string $uri, \Closure|array<mixed>|string|null $action = null)
+ * @method Route any(string $uri, \Closure|array<mixed>|string|null $action = null)
  * @method \Mantle\Http\Routing\Route_Registrar as(string $value)
  * @method \Mantle\Http\Routing\Route_Registrar domain(string $value)
  * @method \Mantle\Http\Routing\Route_Registrar middleware(array<string>|string|null $middleware)
@@ -92,8 +99,8 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Set the value for a given attribute.
 	 *
-	 * @param  string $key
-	 * @param  mixed  $value
+	 * @param string $key
+	 * @param mixed  $value
 	 *
 	 * @throws InvalidArgumentException Thrown on unknown attribute.
 	 */
@@ -110,7 +117,7 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Create a route group with shared attributes.
 	 *
-	 * @param  \Closure|string $callback
+	 * @param \Closure|string $callback
 	 */
 	public function group( callable|string $callback ): static {
 		assert( $this->router instanceof Router, 'Router instance is required to create route groups.' );
@@ -123,9 +130,9 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Register a new route with the router.
 	 *
-	 * @param  string|string[]                   $method
-	 * @param  string                            $uri
-	 * @param  \Closure|array<mixed>|string|null $action
+	 * @param string|string[]                   $method
+	 * @param string                            $uri
+	 * @param \Closure|array<mixed>|string|null $action
 	 */
 	public function register_route( string|array $method, string $uri, Closure|array|string|null $action = null ): Route {
 		assert( $this->router instanceof Router, 'Router instance is required to create route groups.' );
@@ -136,7 +143,47 @@ class Route_Registrar implements Registrar_Contract {
 			default => [ strtoupper( $method ) ],
 		};
 
-		return $this->router->add_route( $method, $uri, $this->normalize_arguments( $action ?? [], $uri, $method ) );
+		return $this->register_with_attributes(
+			$this->attributes,
+			fn () => $this->router->add_route( $method, $uri, $this->normalize_arguments( $action ?? [], $uri, $method ) ),
+		);
+	}
+
+	/**
+	 * Register a single route inside a route group built from the given attributes.
+	 *
+	 * @param array<mixed>     $attributes Attributes to apply to the route.
+	 * @param Closure(): Route $callback Callback that registers the route.
+	 */
+	protected function register_with_attributes( array $attributes, Closure $callback ): Route {
+		if ( empty( $attributes ) ) {
+			return $callback();
+		}
+
+		assert( $this->router instanceof Router, 'Router instance is required to register routes.' );
+
+		$route = null;
+
+		$this->router->group(
+			$attributes,
+			static function () use ( $callback, &$route ): void {
+				$route = $callback();
+			},
+		);
+
+		assert( $route instanceof Route );
+
+		// Renaming to a taken name throws, so a shared prefix like "posts." only names the first unnamed route.
+		if (
+			isset( $attributes['as_prefix'] )
+			&& empty( $route->get_action( 'as' ) )
+			&& empty( $route->get_action( 'name' ) )
+			&& ! $this->router->get_routes()->get( (string) $route->get_action( 'as_prefix' ) )
+		) {
+			$route->name( '' );
+		}
+
+		return $route;
 	}
 
 	/**
@@ -155,8 +202,6 @@ class Route_Registrar implements Registrar_Contract {
 				'callback' => $arguments,
 			];
 		}
-
-		$arguments = array_merge( $this->attributes, $arguments );
 
 		// Translate a class@method callback into a "callable".
 		if ( isset( $arguments['callback'] ) && is_string( $arguments['callback'] ) && str_contains( $arguments['callback'], '@' ) ) {
@@ -228,8 +273,8 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * Dynamically handle calls into the route registrar.
 	 *
-	 * @param  string       $method
-	 * @param  array<mixed> $parameters
+	 * @param string       $method
+	 * @param array<mixed> $parameters
 	 *
 	 * @throws BadMethodCallException Thrown on missing method.
 	 */

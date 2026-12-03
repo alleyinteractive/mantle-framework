@@ -31,13 +31,17 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	 * @param mixed  $default Default value.
 	 */
 	public function get( string $key, mixed $default = null ): mixed {
-		$value = \wp_cache_get( $key, $this->prefix );
+		$value = \wp_cache_get( $key, $this->prefix, false, $found ); // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UndefinedVariable
+
+		if ( ! $found ) { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UndefinedVariable
+			return $default;
+		}
 
 		if ( $value instanceof SWR_Storage ) {
 			return $value->value;
 		}
 
-		return false === $value ? $default : $value;
+		return $value;
 	}
 
 	/**
@@ -48,7 +52,19 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	 * @return iterable<string, mixed>
 	 */
 	public function get_multiple( iterable $keys, mixed $default = null ): iterable {
-		return \wp_cache_get_multiple( is_array( $keys ) ? $keys : iterator_to_array( $keys ), $this->prefix );
+		$keys   = is_array( $keys ) ? $keys : iterator_to_array( $keys );
+		$values = \wp_cache_get_multiple( $keys, $this->prefix );
+
+		foreach ( $values as $key => $value ) {
+			if ( $value instanceof SWR_Storage ) {
+				$values[ $key ] = $value->value;
+			} elseif ( false === $value ) {
+				// A false result is either a miss or a stored false, so resolve it per key.
+				$values[ $key ] = $this->get( (string) $key, $default );
+			}
+		}
+
+		return $values;
 	}
 
 	/**
@@ -106,18 +122,20 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	/**
 	 * Retrieve an item from the cache and delete it.
 	 *
-	 * @param  string $key
-	 * @param  mixed  $default
+	 * @param string $key
+	 * @param mixed  $default
 	 */
 	#[\Override]
 	public function pull( string $key, mixed $default = null ): mixed {
-		$value = \wp_cache_get( $key, $this->prefix );
+		$value = \wp_cache_get( $key, $this->prefix, false, $found ); // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UndefinedVariable
 
-		if ( false !== $value ) {
-			\wp_cache_delete( $key, $this->prefix );
+		if ( ! $found ) { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UndefinedVariable
+			return $default;
 		}
 
-		return false === $value ? $default : $value;
+		\wp_cache_delete( $key, $this->prefix );
+
+		return $value instanceof SWR_Storage ? $value->value : $value;
 	}
 
 	/**
@@ -146,8 +164,8 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	/**
 	 * Increment the value of an item in the cache.
 	 *
-	 * @param  string $key Cache key.
-	 * @param  int    $value Value.
+	 * @param string $key Cache key.
+	 * @param int    $value Value.
 	 */
 	public function increment( string $key, int $value = 1 ): int|bool {
 		return \wp_cache_incr( $key, $value, $this->prefix );
@@ -156,8 +174,8 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	/**
 	 * Decrement the value of an item in the cache.
 	 *
-	 * @param  string $key Cache key.
-	 * @param  int    $value Value.
+	 * @param string $key Cache key.
+	 * @param int    $value Value.
 	 */
 	public function decrement( string $key, int $value = 1 ): int|bool {
 		return \wp_cache_decr( $key, $value, $this->prefix );
@@ -166,7 +184,7 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	/**
 	 * Remove an item from the cache.
 	 *
-	 * @param  string $key Cache key.
+	 * @param string $key Cache key.
 	 */
 	public function delete( string $key ): bool {
 		return \wp_cache_delete( $key, $this->prefix );
@@ -187,6 +205,16 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	 * Clear the cache.
 	 */
 	public function clear(): bool {
+		// A prefixed/tagged repository only owns its own cache group, never the whole cache.
+		if ( '' !== $this->prefix ) {
+			if ( function_exists( 'wp_cache_supports' ) && \wp_cache_supports( 'flush_group' ) ) {
+				return (bool) \wp_cache_flush_group( $this->prefix );
+			}
+
+			// Without group flushing, the only way to invalidate the tag is to flush everything.
+			return \wp_cache_flush();
+		}
+
 		return \wp_cache_flush();
 	}
 
@@ -198,10 +226,10 @@ class WordPress_Cache_Repository extends Repository implements Taggable_Reposito
 	public function tags( array|string $names ): static {
 		if ( is_array( $names ) ) {
 			sort( $names );
-			$names = implode( '', $names );
+			$names = implode( ':', $names );
 		}
 
-		return new static( $this->app, $this->prefix . $names );
+		return new static( $this->app, '' === $this->prefix ? $names : "{$this->prefix}:{$names}" );
 	}
 
 	/**

@@ -103,7 +103,7 @@ class Router implements Router_Contract {
 	 */
 	public function get( string $uri, mixed $action = '' ): Route {
 		return $this->with_registrar(
-			fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'get', $uri, $action ),
+			static fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'get', $uri, $action ),
 		);
 	}
 
@@ -115,7 +115,7 @@ class Router implements Router_Contract {
 	 */
 	public function post( string $uri, mixed $action = '' ): Route {
 		return $this->with_registrar(
-			fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'post', $uri, $action ),
+			static fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'post', $uri, $action ),
 		);
 	}
 
@@ -127,7 +127,7 @@ class Router implements Router_Contract {
 	 */
 	public function put( string $uri, mixed $action = '' ): Route {
 		return $this->with_registrar(
-			fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'put', $uri, $action ),
+			static fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'put', $uri, $action ),
 		);
 	}
 
@@ -139,7 +139,7 @@ class Router implements Router_Contract {
 	 */
 	public function delete( string $uri, mixed $action = '' ): Route {
 		return $this->with_registrar(
-			fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'delete', $uri, $action ),
+			static fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'delete', $uri, $action ),
 		);
 	}
 
@@ -151,7 +151,7 @@ class Router implements Router_Contract {
 	 */
 	public function patch( string $uri, mixed $action = '' ): Route {
 		return $this->with_registrar(
-			fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'patch', $uri, $action ),
+			static fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'patch', $uri, $action ),
 		);
 	}
 
@@ -163,7 +163,7 @@ class Router implements Router_Contract {
 	 */
 	public function options( string $uri, mixed $action = '' ): Route {
 		return $this->with_registrar(
-			fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'options', $uri, $action ),
+			static fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'options', $uri, $action ),
 		);
 	}
 
@@ -175,14 +175,14 @@ class Router implements Router_Contract {
 	 */
 	public function any( string $uri, mixed $action = '' ): Route {
 		return $this->with_registrar(
-			fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'any', $uri, $action ),
+			static fn ( Registrar_Contract $registrar ) => $registrar->register_route( 'any', $uri, $action ),
 		);
 	}
 
 	/**
 	 * Load the provided routes.
 	 *
-	 * @param  \Closure|string $routes
+	 * @param \Closure|string $routes
 	 * @return void
 	 */
 	protected function load_routes( \Closure|string $routes ) {
@@ -218,7 +218,7 @@ class Router implements Router_Contract {
 	public function add_rest_route( array $methods, string $uri, array $arguments ): Route {
 		$route = $this->create_route( $methods, $uri, $arguments );
 
-		$this->rest_routes->add( $route->get_name(), $route );
+		$this->rest_routes->add( "{$arguments['namespace']}.{$route->get_name()}", $route );
 
 		return $route;
 	}
@@ -235,6 +235,14 @@ class Router implements Router_Contract {
 
 		if ( $this->has_group_stack() ) {
 			$this->merge_group_attributes_into_route( $route );
+		}
+
+		if ( ! empty( $route->get_action( 'where' ) ) ) {
+			$route->addRequirements( (array) $route->get_action( 'where' ) );
+		}
+
+		if ( ! empty( $route->get_action( 'domain' ) ) ) {
+			$route->setHost( (string) $route->get_action( 'domain' ) );
 		}
 
 		$route->set_router( $this );
@@ -383,8 +391,8 @@ class Router implements Router_Contract {
 	/**
 	 * Register a short-hand name for a middleware.
 	 *
-	 * @param  string       $name
-	 * @param  class-string $class
+	 * @param string       $name
+	 * @param class-string $class
 	 */
 	public function alias_middleware( string $name, string $class ): static {
 		$this->middleware[ $name ] = $class;
@@ -404,8 +412,8 @@ class Router implements Router_Contract {
 	/**
 	 * Register a group of middleware.
 	 *
-	 * @param  string              $name
-	 * @param  array<class-string> $middleware
+	 * @param string              $name
+	 * @param array<class-string> $middleware
 	 */
 	public function middleware_group( string $name, array $middleware ): static {
 		$this->middleware_groups[ $name ] = $middleware;
@@ -418,8 +426,8 @@ class Router implements Router_Contract {
 	 *
 	 * If the middleware is already in the group, it will not be added again.
 	 *
-	 * @param  string       $group
-	 * @param  class-string $middleware
+	 * @param string       $group
+	 * @param class-string $middleware
 	 */
 	public function prepend_middleware_to_group( string $group, string $middleware ): static {
 		if ( isset( $this->middleware_groups[ $group ] ) && ! in_array( $middleware, $this->middleware_groups[ $group ], true ) ) {
@@ -434,8 +442,8 @@ class Router implements Router_Contract {
 	 *
 	 * If the middleware is already in the group, it will not be added again.
 	 *
-	 * @param  string       $group
-	 * @param  class-string $middleware
+	 * @param string       $group
+	 * @param class-string $middleware
 	 */
 	public function push_middleware_to_group( string $group, string $middleware ): static {
 		if ( ! array_key_exists( $group, $this->middleware_groups ) ) {
@@ -477,7 +485,7 @@ class Router implements Router_Contract {
 			)
 			->flatten()
 			->reject(
-				function ( $name ) use ( $excluded ) {
+				static function ( $name ) use ( $excluded ) {
 					if ( empty( $excluded ) ) {
 						return false;
 					}
@@ -493,7 +501,7 @@ class Router implements Router_Contract {
 					$reflection = new ReflectionClass( $name );
 
 					return collect( $excluded )->contains(
-						fn ( $exclude ) => class_exists( $exclude ) && $reflection->isSubclassOf( $exclude )
+						static fn ( $exclude ) => class_exists( $exclude ) && $reflection->isSubclassOf( $exclude )
 					);
 				}
 			)
@@ -543,9 +551,9 @@ class Router implements Router_Contract {
 	/**
 	 * Call the binding callback for the given key.
 	 *
-	 * @param  string  $key Route key.
-	 * @param  string  $value Value.
-	 * @param  Request $request Request object.
+	 * @param string  $key Route key.
+	 * @param string  $value Value.
+	 * @param Request $request Request object.
 	 */
 	protected function perform_binding( string $key, $value, Request $request ): mixed {
 		return call_user_func( $this->binders[ $key ], $value, $request );
@@ -594,7 +602,7 @@ class Router implements Router_Contract {
 		}
 
 		if ( ! is_array( $args ) ) {
-			$args = [ 'uses' => $args ];
+			$args = [ 'callback' => $args ];
 		}
 
 		$args['methods'] = isset( $args['methods'] )
@@ -633,7 +641,8 @@ class Router implements Router_Contract {
 			return $this->macro_call( $method, $parameters );
 		}
 
-		$registrar = $this->registrar ?: new Route_Registrar( $this );
+		// Clone the active registrar so fluent attributes stay scoped to one route chain.
+		$registrar = $this->registrar instanceof \Mantle\Contracts\Http\Routing\Route_Registrar ? clone $this->registrar : new Route_Registrar( $this );
 
 		return $registrar->{$method}( ...$parameters );
 	}

@@ -8,11 +8,14 @@
 namespace Mantle\Queue\Jobs;
 
 use Mantle\Application\Application;
+use Mantle\Container\Container;
+use Mantle\Contracts\Exceptions\Handler as ExceptionHandler;
 use Mantle\Contracts\Queue\Job as JobContract;
-use Mantle\Contracts\Queue\Queue_Manager;
 use Mantle\Queue\Closure_Job;
+use Mantle\Queue\Database_Queue_Provider;
 use Mantle\Queue\Events\Job_Queued;
 use Mantle\Queue\Database_Event;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -29,6 +32,16 @@ class Database_Job extends Job {
 	public bool $failed = false;
 
 	/**
+	 * The unserialized job, resolved on first use.
+	 */
+	protected mixed $job = null;
+
+	/**
+	 * Flag if the job has been unserialized.
+	 */
+	protected bool $job_resolved = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Database_Job_Record $model The queue record.
@@ -37,6 +50,8 @@ class Database_Job extends Job {
 
 	/**
 	 * Fire the job.
+	 *
+	 * @throws RuntimeException If the stored job cannot be run.
 	 */
 	public function fire(): void {
 		$this->model->log_event( Database_Event::STARTING );
@@ -48,6 +63,8 @@ class Database_Job extends Job {
 			$job->handle();
 		} elseif ( is_callable( $job ) ) {
 			$job();
+		} else {
+			throw new RuntimeException( sprintf( 'Unable to run queued job of type [%s]. Its class may no longer exist.', $this->model->type ) );
 		}
 
 		$this->model->log_event( Database_Event::FINISHED );
@@ -60,10 +77,16 @@ class Database_Job extends Job {
 	 * lock expire and been picked up by another worker.
 	 */
 	public function reserve(): bool {
-		$job     = $this->get_job();
-		$timeout = is_object( $job ) && isset( $job->timeout ) ? max( 1, (int) $job->timeout ) : 600;
+		return $this->model->start_attempt( now( 'UTC' )->addSeconds( $this->get_timeout() ) );
+	}
 
-		return $this->model->start_attempt( now( 'UTC' )->addSeconds( $timeout ) );
+	/**
+	 * Retrieve how long the job is locked for while it runs, in seconds.
+	 */
+	public function get_timeout(): int {
+		$job = $this->get_job();
+
+		return is_object( $job ) && isset( $job->timeout ) ? max( 1, (int) $job->timeout ) : 600;
 	}
 
 	/**
@@ -75,6 +98,7 @@ class Database_Job extends Job {
 		return (string) match ( true ) {
 			$job instanceof Closure_Job => $job->get_id(),
 			is_object( $job ) => $job::class,
+			null === $job => $this->model->type,
 			default => $this->model->id,
 		};
 	}
@@ -89,11 +113,9 @@ class Database_Job extends Job {
 
 		$job = $this->get_job();
 
-		$max_attempts = $job->tries ?? 1;
-
 		// Attempts are counted when the job is claimed. If the job has exceeded the maximum number of attempts, set the status to
 		// failed. Otherwise, it will be retried.
-		if ( $this->model->attempts >= $max_attempts ) {
+		if ( $this->model->attempts >= $this->get_max_attempts() ) {
 			$this->model->status = Status::FAILED->value;
 		}
 
@@ -105,10 +127,33 @@ class Database_Job extends Job {
 			'trace'     => explode( "\n", $e->getTraceAsString() ),
 		] );
 
-		$job = $this->get_job();
+		if ( ! is_object( $job ) || ! method_exists( $job, 'failed' ) ) {
+			return;
+		}
 
-		if ( is_object( $job ) && method_exists( $job, 'failed' ) ) {
+		// A throwing handler would abort the rest of the worker's batch and strand the jobs it claimed.
+		try {
 			$job->failed( $e );
+		} catch ( Throwable $handler_exception ) {
+			$this->model->log_event( Database_Event::FAILED, [
+				'exception' => $handler_exception::class,
+				'message'   => "The job's failed() handler threw: " . $handler_exception->getMessage(),
+			] );
+
+			static::report( $handler_exception );
+		}
+	}
+
+	/**
+	 * Report an exception to the application's exception handler, if one is registered.
+	 *
+	 * @param Throwable $e Exception to report.
+	 */
+	public static function report( Throwable $e ): void {
+		$app = Container::get_instance();
+
+		if ( $app->bound( ExceptionHandler::class ) ) {
+			$app->make( ExceptionHandler::class )->report( $e );
 		}
 	}
 
@@ -138,9 +183,16 @@ class Database_Job extends Job {
 	 * Check if the job can be retried.
 	 */
 	public function can_retry(): bool {
-		$max_attempts = $this->get_job()->tries ?? 1;
+		return $this->has_failed() && $this->model->attempts < $this->get_max_attempts();
+	}
 
-		return $this->has_failed() && $max_attempts && $this->model->attempts < $max_attempts;
+	/**
+	 * Retrieve the maximum number of times the job may be attempted.
+	 */
+	public function get_max_attempts(): int {
+		$job = $this->get_job();
+
+		return max( 1, (int) ( is_object( $job ) ? $job->tries ?? 1 : 1 ) );
 	}
 
 	/**
@@ -161,8 +213,9 @@ class Database_Job extends Job {
 		// Dispatch the job queued event.
 		$app['events']->dispatch(
 			new Job_Queued(
-				$app->make( Queue_Manager::class )->get_provider(),
+				$app->make( Database_Queue_Provider::class ),
 				$this->get_job(),
+				$this->model->queue,
 			),
 		);
 	}
@@ -171,6 +224,14 @@ class Database_Job extends Job {
 	 * Retrieve the stored job.
 	 */
 	public function get_job(): mixed {
-		return maybe_unserialize( $this->model->action );
+		if ( ! $this->job_resolved ) {
+			$job = maybe_unserialize( $this->model->action );
+
+			// A job whose class no longer exists unserializes to an object that errors on any method call or property read.
+			$this->job          = $job instanceof \__PHP_Incomplete_Class ? null : $job;
+			$this->job_resolved = true;
+		}
+
+		return $this->job;
 	}
 }

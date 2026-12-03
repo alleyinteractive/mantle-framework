@@ -5,10 +5,7 @@ use Faker\Factory;
 use Mantle\Faker\Faker_Provider;
 
 class FakerTest extends \PHPUnit\Framework\TestCase {
-	/**
-	 * @var Factory&Faker_Provider
-	 */
-	protected $faker;
+	protected \Faker\Generator $faker;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -17,29 +14,29 @@ class FakerTest extends \PHPUnit\Framework\TestCase {
 		$this->faker->addProvider( new Faker_Provider( $this->faker ) );
 	}
 
-	public function test_block() {
-		$this->assertEquals(
+	public function test_block(): void {
+		$this->assertSame(
 			'<!-- wp:namespace/block /-->',
 			$this->faker->block( 'namespace/block' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			'<!-- wp:namespace/block {"exampleAttr":true,"another":false} /-->',
 			$this->faker->block( 'namespace/block', null, [ 'exampleAttr' => true, 'another' => false ] )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			sprintf( '<!-- wp:namespace/block {"exampleAttr":true,"another":false} -->%1$sThe Content%1$s<!-- /wp:namespace/block -->', PHP_EOL ),
 			$this->faker->block( 'namespace/block', 'The Content', [ 'exampleAttr' => true, 'another' => false ] )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			sprintf( '<!-- wp:namespace/block -->%1$sThe Content%1$s<!-- /wp:namespace/block -->', PHP_EOL ),
 			$this->faker->block( 'namespace/block', 'The Content', [] )
 		);
 	}
 
-	public function test_paragraph() {
+	public function test_paragraph(): void {
 		$block = $this->faker->paragraph_block();
 
 		$this->assertStringContainsString( '<!-- wp:paragraph -->' . PHP_EOL . '<p>', $block );

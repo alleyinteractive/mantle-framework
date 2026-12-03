@@ -12,6 +12,7 @@ namespace Mantle\Filesystem;
 use DateTimeInterface;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemAdapter;
+use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\PathPrefixer;
 use League\Flysystem\StorageAttributes;
@@ -89,7 +90,7 @@ class Filesystem_Adapter implements Filesystem {
 	/**
 	 * Assert that the given file does not exist.
 	 *
-	 * @param  string[]|string $path File path.
+	 * @param string[]|string $path File path.
 	 */
 	public function assertMissing( $path ): static {
 		$paths = Arr::wrap( $path );
@@ -107,7 +108,7 @@ class Filesystem_Adapter implements Filesystem {
 	/**
 	 * Get all (recursive) of the directories within a given directory.
 	 *
-	 * @param  string $directory Directory name.
+	 * @param string $directory Directory name.
 	 * @return string[]
 	 */
 	public function all_directories( ?string $directory = null ): array {
@@ -124,10 +125,10 @@ class Filesystem_Adapter implements Filesystem {
 	public function directories( ?string $directory = null, bool $recursive = false ): array {
 		return $this->driver->listContents( $directory ?? '', $recursive )
 			->filter(
-				fn ( StorageAttributes $attributes ) => $attributes->isDir()
+				static fn ( StorageAttributes $attributes ) => $attributes->isDir()
 			)
 			->map(
-				fn ( StorageAttributes $attributes ) => $attributes->path()
+				static fn ( StorageAttributes $attributes ) => $attributes->path()
 			)
 			->toArray();
 	}
@@ -186,11 +187,11 @@ class Filesystem_Adapter implements Filesystem {
 	public function files( ?string $directory = null, bool $recursive = false ): array {
 		return $this->driver->listContents( $directory ?? '', $recursive )
 			->filter(
-				fn ( StorageAttributes $attributes ) => $attributes->isFile()
+				static fn ( StorageAttributes $attributes ) => $attributes->isFile()
 			)
 			->sortByPath()
 			->map(
-				fn ( StorageAttributes $attributes ) => $attributes->path()
+				static fn ( StorageAttributes $attributes ) => $attributes->path()
 			)
 			->toArray();
 	}
@@ -383,6 +384,8 @@ class Filesystem_Adapter implements Filesystem {
 	 * @param string                                             $path File path.
 	 * @param string|File|Uploaded_File|StreamInterface|resource $contents File contents.
 	 * @param array<mixed>|string                                $options  Options for the files or a string visibility.
+	 *
+	 * @throws FilesystemException Thrown on write failure when the disk is configured to throw.
 	 */
 	public function put( string $path, $contents, $options = [] ): bool {
 		$options = is_string( $options )
@@ -396,15 +399,21 @@ class Filesystem_Adapter implements Filesystem {
 			return (bool) $this->put_file( $path, $contents, $options );
 		}
 
-		if ( $contents instanceof StreamInterface ) {
-			$this->driver->writeStream( $path, $contents->detach(), $options );
+		try {
+			if ( $contents instanceof StreamInterface ) {
+				$this->driver->writeStream( $path, $contents->detach(), $options );
+			} elseif ( is_resource( $contents ) ) {
+				$this->driver->writeStream( $path, $contents, $options );
+			} else {
+				$this->driver->write( $path, (string) $contents, $options );
+			}
+		} catch ( FilesystemException $e ) {
+			if ( $this->throws_exceptions() ) {
+				throw $e;
+			}
 
-			return true;
+			return false;
 		}
-
-		is_resource( $contents )
-			? $this->driver->writeStream( $path, $contents, $options )
-			: $this->driver->write( $path, (string) $contents, $options );
 
 		return true;
 	}
@@ -426,10 +435,10 @@ class Filesystem_Adapter implements Filesystem {
 	/**
 	 * Store the uploaded file on the disk with a given name.
 	 *
-	 * @param  string                                 $path File path.
-	 * @param  File|\Mantle\Http\Uploaded_File|string $file File object.
-	 * @param  string                                 $name File name.
-	 * @param  mixed                                  $options Options.
+	 * @param string                                 $path File path.
+	 * @param File|\Mantle\Http\Uploaded_File|string $file File object.
+	 * @param string                                 $name File name.
+	 * @param mixed                                  $options Options.
 	 * @return string|false
 	 */
 	public function put_file_as( string $path, $file, string $name, $options = [] ): string|bool {
@@ -620,9 +629,9 @@ class Filesystem_Adapter implements Filesystem {
 	/**
 	 * Get a temporary URL for the file at the given path.
 	 *
-	 * @param  string             $path File path.
-	 * @param  \DateTimeInterface $expiration File expiration.
-	 * @param  array              $options Options for the URL.
+	 * @param string             $path File path.
+	 * @param \DateTimeInterface $expiration File expiration.
+	 * @param array              $options Options for the URL.
 	 *
 	 * @throws RuntimeException Thrown on missing temporary URL.
 	 */
@@ -637,8 +646,8 @@ class Filesystem_Adapter implements Filesystem {
 	/**
 	 * Concatenate a path to a URL.
 	 *
-	 * @param  string $url
-	 * @param  string $path
+	 * @param string $url
+	 * @param string $path
 	 */
 	protected function concat_path_to_url( string $url, string $path ): string {
 		return rtrim( $url, '/' ) . '/' . ltrim( $path, '/' );
@@ -647,8 +656,8 @@ class Filesystem_Adapter implements Filesystem {
 	/**
 	 * Replace the scheme, host and port of the given UriInterface with values from the given URL.
 	 *
-	 * @param  \Psr\Http\Message\UriInterface $uri
-	 * @param  string                         $url
+	 * @param \Psr\Http\Message\UriInterface $uri
+	 * @param string                         $url
 	 */
 	protected function replace_base_url( UriInterface $uri, string $url ): UriInterface {
 		$parsed = wp_parse_url( $url );

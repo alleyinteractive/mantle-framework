@@ -143,13 +143,12 @@ class Kernel implements \Mantle\Contracts\Console\Kernel {
 	 * @param Command|class-string<Command> $command Command instance or class name.
 	 */
 	public function register( Command|string $command ): void {
-		if ( ! class_exists( $command ) || ! is_subclass_of( $command, Command::class ) ) { // @phpstan-ignore-line function.alreadyNarrowedType
-			$command = $command instanceof Command ? $command::class : $command;
+		if ( is_string( $command ) && ( ! class_exists( $command ) || ! is_subclass_of( $command, Command::class ) ) ) {
 			throw new \InvalidArgumentException( "Command [{$command}] is not a valid command." );
 		}
 
 		Console_Application::starting(
-			fn ( Console_Application $app ) => $app->resolve( $command )
+			static fn ( Console_Application $app ) => $app->resolve( $command )
 		);
 	}
 
@@ -163,7 +162,7 @@ class Kernel implements \Mantle\Contracts\Console\Kernel {
 		$command = new Closure_Command( $signature, $callback );
 
 		Console_Application::starting(
-			fn ( Console_Application $app ) => $app->resolve( $command )
+			static fn ( Console_Application $app ) => $app->resolve( $command )
 		);
 
 		return $command;
@@ -181,7 +180,7 @@ class Kernel implements \Mantle\Contracts\Console\Kernel {
 		if ( $this->app->is_running_in_console_isolation() ) {
 			$this->app->singleton(
 				'events',
-				fn ( $app ) => new Lightweight_Event_Dispatcher( $app ),
+				static fn ( $app ) => new Lightweight_Event_Dispatcher( $app ),
 			);
 		}
 
@@ -231,13 +230,13 @@ class Kernel implements \Mantle\Contracts\Console\Kernel {
 	protected function load( ...$paths ): void {
 		$namespace = $this->app->get_namespace();
 
-		$this->commands = collect( $paths ) // @phpstan-ignore-line argument.type
+		$this->commands = collect( $paths )
 			->unique()
-			->filter( fn ( string $path ) => is_dir( $path ) )
+			->filter( static fn ( string $path ) => is_dir( $path ) )
 			->map( fn ( string $path ) => $this->classes_from_path( $path, $namespace . '\Console' ) )
 			->flatten()
 			->filter(
-				fn ( string $class ) => class_exists( $class )
+				static fn ( string $class ) => class_exists( $class )
 					&& is_subclass_of( $class, Command::class )
 					&& ( new ReflectionClass( $class ) )->isInstantiable()
 			)
@@ -335,8 +334,8 @@ class Kernel implements \Mantle\Contracts\Console\Kernel {
 	/**
 	 * Terminate the kernel.
 	 *
-	 * @param  \Symfony\Component\Console\Input\InputInterface $input
-	 * @param  int                                             $status
+	 * @param \Symfony\Component\Console\Input\InputInterface $input
+	 * @param int                                             $status
 	 */
 	public function terminate( $input, $status ): void {
 		$this->app->terminate();

@@ -30,7 +30,7 @@ class Database_Service_Provider extends Base_Service_Provider {
 	 * Register the service provider.
 	 */
 	public function register(): void {
-		$this->app->singleton( Database_Scheduler::class, fn ( $app ) => new Database_Scheduler(
+		$this->app->singleton( Database_Scheduler::class, static fn ( $app ) => new Database_Scheduler(
 			$app->make( 'queue' ),
 			$app->make( 'queue.worker' ),
 			$app->make( 'config' ),
@@ -50,7 +50,7 @@ class Database_Service_Provider extends Base_Service_Provider {
 
 		$this->app->resolving(
 			'scheduler',
-			fn ( Schedule $scheduler ) => $scheduler->command( Cleanup_Jobs_Command::class )->cron(
+			static fn ( Schedule $scheduler ) => $scheduler->command( Cleanup_Jobs_Command::class )->cron(
 				/**
 				 * Filter the schedule for the queue cleanup job.
 				 *
@@ -117,7 +117,21 @@ class Database_Service_Provider extends Base_Service_Provider {
 	#[Action( Events\Job_Queued::class )]
 	public function handle_job_queued_event( Events\Job_Queued $event ): Events\Job_Queued {
 		if ( $event->provider instanceof Database_Queue_Provider ) {
-			$this->scheduler->handle_job_queued( is_object( $event->job ) ? $event->job->queue ?? 'default' : 'default' );
+			$this->scheduler->handle_job_queued( $event->queue ?? ( is_object( $event->job ) ? $event->job->queue ?? 'default' : 'default' ) );
+		}
+
+		return $event;
+	}
+
+	/**
+	 * Handle the Run Start event to schedule recovery of the claimed jobs.
+	 *
+	 * @param Events\Run_Start $event Run start event.
+	 */
+	#[Action( Events\Run_Start::class )]
+	public function handle_run_start( Events\Run_Start $event ): Events\Run_Start {
+		if ( $event->provider instanceof Database_Queue_Provider ) {
+			$this->scheduler->schedule_lock_recovery( $event->queue ?? 'default' );
 		}
 
 		return $event;

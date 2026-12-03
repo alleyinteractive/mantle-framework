@@ -7,14 +7,14 @@ use function Mantle\Support\Helpers\data_set;
 use function Mantle\Support\Helpers\value;
 
 class HelpersArrayTest extends TestCase {
-	public function testValue() {
+	public function testValue(): void {
 		$this->assertSame( 'foo', value( 'foo' ) );
-		$this->assertSame( 'foo', value( function () {
+		$this->assertSame( 'foo', value( static function () {
 			return 'foo';
 		} ) );
 	}
 
-	public function testDataGet() {
+	public function testDataGet(): void {
 		$object      = (object) [ 'users' => [ 'name' => [ 'Taylor', 'Otwell' ] ] ];
 		$array       = [ (object) [ 'users' => [ (object) [ 'name' => 'Taylor' ] ] ] ];
 		$dottedArray = [
@@ -33,7 +33,7 @@ class HelpersArrayTest extends TestCase {
 		$this->assertSame( 'Taylor', data_get( $array, '0.users.0.name' ) );
 		$this->assertNull( data_get( $array, '0.users.3' ) );
 		$this->assertSame( 'Not found', data_get( $array, '0.users.3', 'Not found' ) );
-		$this->assertSame( 'Not found', data_get( $array, '0.users.3', function () {
+		$this->assertSame( 'Not found', data_get( $array, '0.users.3', static function () {
 			return 'Not found';
 		} ) );
 		$this->assertSame( 'Taylor', data_get( $dottedArray, [
@@ -45,7 +45,7 @@ class HelpersArrayTest extends TestCase {
 			'users',
 			'last.name',
 		], 'Not found' ) );
-		$this->assertEquals( 56, data_get( $arrayAccess, 'price' ) );
+		$this->assertSame( 56, data_get( $arrayAccess, 'price' ) );
 		$this->assertSame( 'John', data_get( $arrayAccess, 'user.name' ) );
 		$this->assertSame( 'void', data_get( $arrayAccess, 'foo', 'void' ) );
 		$this->assertSame( 'void', data_get( $arrayAccess, 'user.foo', 'void' ) );
@@ -54,18 +54,18 @@ class HelpersArrayTest extends TestCase {
 		$this->assertNull( data_get( $arrayAccess, 'email', 'Not found' ) );
 	}
 
-	public function testDataGetWithNestedArrays() {
+	public function testDataGetWithNestedArrays(): void {
 		$array = [
 			[ 'name' => 'taylor', 'email' => 'taylorotwell@gmail.com' ],
 			[ 'name' => 'abigail' ],
 			[ 'name' => 'dayle' ],
 		];
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'taylor', 'abigail', 'dayle' ],
 			data_get( $array, '*.name' )
 		);
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'taylorotwell@gmail.com', null, null ],
 			data_get( $array, '*.email', 'irrelevant' )
 		);
@@ -83,12 +83,12 @@ class HelpersArrayTest extends TestCase {
 			'posts' => null,
 		];
 
-		$this->assertEquals( [
+		$this->assertSame( [
 			'taylor',
 			'abigail',
 			'dayle',
 		], data_get( $array, 'users.*.first' ) );
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'taylorotwell@gmail.com', null, null ],
 			data_get( $array, 'users.*.email', 'irrelevant' )
 		);
@@ -96,7 +96,7 @@ class HelpersArrayTest extends TestCase {
 		$this->assertNull( data_get( $array, 'posts.*.date' ) );
 	}
 
-	public function testDataGetWithDoubleNestedArraysCollapsesResult() {
+	public function testDataGetWithDoubleNestedArraysCollapsesResult(): void {
 		$array = [
 			'posts' => [
 				[
@@ -120,53 +120,53 @@ class HelpersArrayTest extends TestCase {
 			],
 		];
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'taylor', 'abigail', 'abigail', 'dayle', 'dayle', 'taylor' ],
 			data_get( $array, 'posts.*.comments.*.author' )
 		);
-		$this->assertEquals(
+		$this->assertSame(
 			[ 4, 3, 2, null, null, 1 ],
 			data_get( $array, 'posts.*.comments.*.likes' )
 		);
-		$this->assertEquals( [], data_get( $array, 'posts.*.users.*.name', 'irrelevant' ) );
-		$this->assertEquals( [], data_get( $array, 'posts.*.users.*.name' ) );
+		$this->assertSame( [], data_get( $array, 'posts.*.users.*.name', 'irrelevant' ) );
+		$this->assertSame( [], data_get( $array, 'posts.*.users.*.name' ) );
 	}
 
-	public function testDataFill() {
+	public function testDataFill(): void {
 		$data = [ 'foo' => 'bar' ];
 
-		$this->assertEquals( [
+		$this->assertSame( [
 			'foo' => 'bar',
 			'baz' => 'boom',
 		], data_fill( $data, 'baz', 'boom' ) );
-		$this->assertEquals( [
+		$this->assertSame( [
 			'foo' => 'bar',
 			'baz' => 'boom',
 		], data_fill( $data, 'baz', 'noop' ) );
-		$this->assertEquals( [
+		$this->assertSame( [
 			'foo' => [],
 			'baz' => 'boom',
 		], data_fill( $data, 'foo.*', 'noop' ) );
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [ 'bar' => 'kaboom' ], 'baz' => 'boom' ],
 			data_fill( $data, 'foo.bar', 'kaboom' )
 		);
 	}
 
-	public function testDataFillWithStar() {
+	public function testDataFillWithStar(): void {
 		$data = [ 'foo' => 'bar' ];
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [] ],
 			data_fill( $data, 'foo.*.bar', 'noop' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [], 'bar' => [ [ 'baz' => 'original' ], [] ] ],
 			data_fill( $data, 'bar', [ [ 'baz' => 'original' ], [] ] )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'foo' => [],
 				'bar' => [ [ 'baz' => 'original' ], [ 'baz' => 'boom' ] ],
@@ -174,7 +174,7 @@ class HelpersArrayTest extends TestCase {
 			data_fill( $data, 'bar.*.baz', 'boom' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'foo' => [],
 				'bar' => [ [ 'baz' => 'original' ], [ 'baz' => 'boom' ] ],
@@ -183,7 +183,7 @@ class HelpersArrayTest extends TestCase {
 		);
 	}
 
-	public function testDataFillWithDoubleStar() {
+	public function testDataFillWithDoubleStar(): void {
 		$data = [
 			'posts' => [
 				(object) [
@@ -221,35 +221,35 @@ class HelpersArrayTest extends TestCase {
 		], $data );
 	}
 
-	public function testDataSet() {
+	public function testDataSet(): void {
 		$data = [ 'foo' => 'bar' ];
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => 'bar', 'baz' => 'boom' ],
 			data_set( $data, 'baz', 'boom' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => 'bar', 'baz' => 'kaboom' ],
 			data_set( $data, 'baz', 'kaboom' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [], 'baz' => 'kaboom' ],
 			data_set( $data, 'foo.*', 'noop' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [ 'bar' => 'boom' ], 'baz' => 'kaboom' ],
 			data_set( $data, 'foo.bar', 'boom' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [ 'bar' => 'boom' ], 'baz' => [ 'bar' => 'boom' ] ],
 			data_set( $data, 'baz.bar', 'boom' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'foo' => [ 'bar' => 'boom' ],
 				'baz' => [ 'bar' => [ 'boom' => [ 'kaboom' => 'boom' ] ] ],
@@ -258,31 +258,31 @@ class HelpersArrayTest extends TestCase {
 		);
 	}
 
-	public function testDataSetWithStar() {
+	public function testDataSetWithStar(): void {
 		$data = [ 'foo' => 'bar' ];
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [] ],
 			data_set( $data, 'foo.*.bar', 'noop' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [], 'bar' => [ [ 'baz' => 'original' ], [] ] ],
 			data_set( $data, 'bar', [ [ 'baz' => 'original' ], [] ] )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [], 'bar' => [ [ 'baz' => 'boom' ], [ 'baz' => 'boom' ] ] ],
 			data_set( $data, 'bar.*.baz', 'boom' )
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[ 'foo' => [], 'bar' => [ 'overwritten', 'overwritten' ] ],
 			data_set( $data, 'bar.*', 'overwritten' )
 		);
 	}
 
-	public function testDataSetWithDoubleStar() {
+	public function testDataSetWithDoubleStar(): void {
 		$data = [
 			'posts' => [
 				(object) [
@@ -323,8 +323,14 @@ class HelpersArrayTest extends TestCase {
 
 class SupportTestArrayAccess implements ArrayAccess
 {
+	/**
+	 * @var array<mixed>
+	 */
 	protected array $attributes = [];
 
+	/**
+	 * @param array<mixed> $attributes Attributes.
+	 */
 	public function __construct(array $attributes = [])
 	{
 		$this->attributes = $attributes;

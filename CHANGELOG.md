@@ -9,36 +9,175 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, and an optional `should_queue()` method can skip queueing per event.
+- Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, and an optional `should_queue()` method can skip queueing per event ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
+
+### Fixed
+
+- `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 
 ### Changed
 
-- **The queue system now stores jobs in a dedicated database table instead of the
-  `wp_posts` table (#660).** Jobs are backed by a new `{prefix}mantle_queue` table for
-  better performance and isolation. The post-based WordPress provider
-  (`Mantle\Queue\Providers\WordPress\Provider` and its `Meta_Key`, `Queue_Record`,
-  `Post_Status`, `Scheduler`, and `Queue_Worker_Job` companions) has been removed and
-  replaced by `Mantle\Queue\Database_Queue_Provider`, `Database_Scheduler`, and the
-  `Mantle\Queue\Jobs\*` classes (`Job`, `Database_Job`, `Database_Job_Record`,
-  `Status`). This is a backwards-incompatible change for code that referenced those
-  classes directly. Use `wp mantle queue:cleanup --legacy` to remove jobs left in the
-  old post type.
-- The `Mantle\Contracts\Queue\Provider` contract's `push()` method now accepts an
-  optional `?string $queue` argument, and `pending_count()` was renamed to
-  `pending_size()` with a new `size()` method added.
-- The `assertInCronQueue()` / `assertNotInCronQueue()` assertions now default to not
-  checking arguments unless `$args` is passed, and gained `assertCronScheduled()` /
-  `assertCronNotScheduled()` aliases. When `$args` is passed, only an event with exactly
-  those arguments is matched: `assertInCronQueue( 'hook' )` now passes for an event
-  scheduled with any arguments, and `assertNotInCronQueue( 'hook', $args )` no longer
-  also fails for an event scheduled with no arguments.
-- `Interacts_With_Cron::dispatch_cron()` now returns the number of events dispatched, and
-  `run_cron_event()` throws a `RuntimeException` if an event cannot be unscheduled.
-- Queue job attempts are now counted when a worker starts the job, so a job that
-  crashes its worker is marked failed once it runs out of tries instead of being
-  retried indefinitely. Retrying a failed job from the admin resets its attempts.
-- `Database_Query_Builder::where()` with an array value now queries with `IN`, and a
-  where clause that cannot be prepared throws instead of being dropped from the query.
+- **The minimum supported PHPUnit version is now 11.5.50.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^11.5.50 || ^12.5.8 || ^13.1`. PHPUnit 10 is no longer supported.
+- `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.0`; the older majors only supported PHPUnit 9 and 10.
+- The Mantle test suite now uses PHPUnit attributes exclusively. PHPUnit 11 deprecates docblock annotations such as `@test`, `@dataProvider`, and `@group`, and PHPUnit 12 removes them, so convert your own tests to attributes (Rector's `PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES` set does this automatically).
+- The `Makes_Http_Requests_With_Feeds`, `Makes_Http_Requests_With_Sitemaps`, and `Makes_Http_Requests_With_Templates` set-up methods now run through a `#[Before]` attribute after `setUp()` finishes, rather than from inside `TestCase::setUp()`.
+- A trait's `{trait}_set_up()` method that has a `#[Before]` attribute is no longer also called by `TestCase::setUp()`, so it runs once per test instead of twice.
+- **The queue system now stores jobs in a dedicated database table instead of the `wp_posts` table (#660).** Jobs are backed by a new `{prefix}mantle_queue` table for better performance and isolation. The post-based WordPress provider (`Mantle\Queue\Providers\WordPress\Provider` and its `Meta_Key`, `Queue_Record`, `Post_Status`, `Scheduler`, and `Queue_Worker_Job` companions) has been removed and replaced by `Mantle\Queue\Database_Queue_Provider`, `Database_Scheduler`, and the `Mantle\Queue\Jobs\*` classes (`Job`, `Database_Job`, `Database_Job_Record`, `Status`). This is a backwards-incompatible change for code that referenced those classes directly. Use `wp mantle queue:cleanup --legacy` to remove jobs left in the old post type ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- The `Mantle\Contracts\Queue\Provider` contract's `push()` method now accepts an optional `?string $queue` argument, and `pending_count()` was renamed to `pending_size()` with a new `size()` method added ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- Testing: The `assertInCronQueue()` / `assertNotInCronQueue()` assertions now default to not checking arguments unless `$args` is passed, and gained `assertCronScheduled()` / `assertCronNotScheduled()` aliases. When `$args` is passed, only an event with exactly those arguments is matched: `assertInCronQueue( 'hook' )` now passes for an event scheduled with any arguments, and `assertNotInCronQueue( 'hook', $args )` no longer also fails for an event scheduled with no arguments ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- Testing: `Interacts_With_Cron::dispatch_cron()` now returns the number of events dispatched, and `run_cron_event()` throws a `RuntimeException` if an event cannot be unscheduled ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- Queue job attempts are now counted when a worker starts the job, so a job that crashes its worker is marked failed once it runs out of tries instead of being retried indefinitely. Retrying a failed job from the admin resets its attempts ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- `queue:cleanup` ages completed and failed jobs from their last attempt rather than their scheduled date, so a job that waited in a backed-up queue is not deleted as soon as it finishes ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- A queued job whose class no longer exists is marked failed instead of completed without running ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- On multisite, a job dispatched inside `switch_to_blog()` is stored in and scheduled on that site, creating its queue table if the site has not booted since the table was added ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- A job's `failed()` handler that throws is logged on the job and reported instead of aborting the rest of the worker's batch ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- `Database_Query_Builder::where()` with an array value now queries with `IN`, and a where clause that cannot be prepared throws instead of being dropped from the query ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+
+### Removed
+
+- Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
+
+## v1.24.0
+
+### Security
+
+- `where_raw()` / `whereRaw()` now pass array values (used with `IN` / `NOT IN`) through `$wpdb->prepare()`. Before, each value was only run through `esc_sql()` and left unquoted, which allowed SQL injection ([#1039](https://github.com/alleyinteractive/mantle-framework/pull/1039)).
+
+### PHP 8.6
+
+Completes PHP 8.6 support, which started in 1.23.0 with the move off `spl_object_hash()` ([#1014](https://github.com/alleyinteractive/mantle-framework/pull/1014)). Tracked in [#1012](https://github.com/alleyinteractive/mantle-framework/issues/1012).
+
+- Mantle now installs on PHP 8.6 without `--ignore-platform-req`. Its Laminas Validator dependencies (through `alleyinteractive/wp-type-extensions` 5.1 and `alleyinteractive/wp-match-blocks` 5.0) now support PHP 8.6.
+- Testing: `mantle-framework/testing-dependencies` now requires `alleyinteractive/wp-match-blocks`, which the block assertions (`assertStringHasBlock()`, `assertPostHasBlock()`, and others) call but no package declared. It allows `^4.0 || ^5.0`: PHP 8.3 resolves 4.x, and PHP 8.4+ resolves 5.0 ([#1036](https://github.com/alleyinteractive/mantle-framework/pull/1036)).
+
+### Fixed
+
+- `Collection::where()` accepts a non-string operator, as in Laravel, instead of throwing a `TypeError` ([#1018](https://github.com/alleyinteractive/mantle-framework/pull/1018)).
+- Remove redundant return tags and document that `preg_replace_array()` can return `null` on a regex error. Native signatures are unchanged ([#1033](https://github.com/alleyinteractive/mantle-framework/pull/1033)).
+
+### Added
+
+- Testing: `test-image.webp` in the test kit's `data/images` folder, copied from WordPress core's test data, for tests that need a WebP file (`DIR_TESTDATA . '/images/test-image.webp'`) ([#561](https://github.com/alleyinteractive/mantle-framework/issues/561)).
+- Testing: `#[Acting_As_Super_Admin]` signs in a super admin for multisite tests and cleans up after the test ([#1028](https://github.com/alleyinteractive/mantle-framework/issues/1028)).
+- Testing: Public skip helpers accept custom messages without changing their default messages or skip conditions ([#1027](https://github.com/alleyinteractive/mantle-framework/issues/1027)).
+- Testing: `assertHookCallbackCount()` asserts how many callbacks on a hook call a method on an object of a class, at one priority or at any. It does not need the object that added them ([#1025](https://github.com/alleyinteractive/mantle-framework/pull/1025)).
+- `Option::save()` accepts an optional `$autoload` argument to set whether the option is autoloaded. The default (`null`) keeps the current behavior. The value is only applied when the option value changes ([#1021](https://github.com/alleyinteractive/mantle-framework/pull/1021)).
+
+### Changed
+
+- Normalize spacing after `@param` in PHPDoc across the repository ([#1029](https://github.com/alleyinteractive/mantle-framework/issues/1029)).
+
+## v1.23.0
+
+### Added
+
+- PHP 8.6 support. `spl_object_hash()`, deprecated in PHP 8.6, is replaced with `spl_object_id()` in the query builders, global scopes, view cache keys, and the testing preload. Closure global scope keys now carry a `closure:` prefix and stay string keys for `with_global_scope()` ([#1014](https://github.com/alleyinteractive/mantle-framework/pull/1014)).
+- Chainable HTML assertions `assertHasClass()`, `assertNotHasClass()`, `assertHasAnyClass()`, and `assertNotHasAnyClass()`. They replace `has_class()` mid-chain, which silently returned `false` instead of failing ([#883](https://github.com/alleyinteractive/mantle-framework/pull/883)).
+- Factory `with_meta()` (post, term, user, Co-Authors Plus, and Byline Manager factories) accepts
+  several meta arrays in one call. A key repeated across the arrays is stored once per array,
+  which creates multiple meta entries for the same key ([#925](https://github.com/alleyinteractive/mantle-framework/pull/925)).
+
+### Fixed
+
+- `WordPress_Cache_Repository::get_multiple()` (and `getMultiple()`) unwraps values stored by `flexible()`, matching `get()` ([#971](https://github.com/alleyinteractive/mantle-framework/pull/971)).
+- Child views (`view( '_child' )`) resolve when a directory in the parent view's path contains a dot ([#1014](https://github.com/alleyinteractive/mantle-framework/pull/1014)).
+
+#### Database
+
+- Term queries honor the current page: `chunk()`, `each()`, `map()`, `paginate()`, and `for_page()` no longer return the first page forever.
+- `Comment::save()` no longer overwrites the comment ID with `1` after an update and no longer throws when nothing changed.
+- Multiple `orderBy()` calls produce a valid `orderby` map for post queries; term queries throw a `Query_Exception` instead of fataling.
+- Relationship results are no longer silently capped at 100 items for lazy or eager loading.
+- `Length_Aware_Paginator`: the last page no longer reports more results, `elements()` includes the last page, and `has_previous()` is correct.
+- `Paginator::has_more()` for simple pagination no longer always returns true; one extra row is fetched to detect the next page.
+- Factory definitions ran N times on the Nth `create()` because the middleware stack was mutated on every call; `create_many()` is now linear.
+- `where( 'post_title', ... )`, including `first_or_create()` and `update_or_create()`, queries the title instead of silently matching the newest post.
+- `Post::schedule()` and date-only saves sync `post_date_gmt`, so a scheduled post is no longer flipped back to published by WordPress.
+- `count()` and `exists()` no longer mutate the query builder they are called on.
+- `isset( $model->meta['key'] )` and `$model->meta->key` report missing meta as absent/null instead of `''`.
+- Reading `$term->parent` on an unsaved term no longer recurses infinitely; `Term::save()` hydrates the slug and `term_taxonomy_id` and marks the model as existing.
+- `Database_Table_Model::save()` no longer throws on a no-op update, and the table query builder honors `orderBy()`.
+- Models insert raw attribute values so accessors and casts are not baked into the stored row on create.
+- `Post::find()` and `Comment::find()` return null for an empty value instead of the global post or comment.
+
+#### HTTP
+
+- Route model binding no longer resolves draft, pending, private, future, or trashed posts for users who cannot read them ([#165](https://github.com/alleyinteractive/mantle-framework/pull/165)).
+- `Request::file()`, `all_files()`, and `has_file()` no longer throw a `TypeError` on a real upload.
+- Fluent route attributes such as `middleware()` and `name()` no longer leak to sibling routes registered inside a `rest_api()` closure.
+- REST routes sharing a path across different namespaces no longer overwrite each other.
+- `Route::rest_api( $namespace, $uri, 'Controller@method' )` is accepted.
+- A request with an unsupported method on a Mantle route returns a 405 with an `Allow` header instead of a 500.
+- Routes returning `[]`, `''`, `'0'`, `0`, or `false` send that value instead of an empty `text/html` body.
+- Interface-typed route and controller parameters are resolved from the container.
+- Nested named route groups combine their name prefixes instead of naming the route "Arrayindex".
+- `prefix()`, `name()`, `where()`, and `domain()` apply to a route registered directly (e.g. `Route::prefix( 'api' )->get( ... )`) instead of being silently ignored outside of `group()`. `where()` and `domain()` now apply to grouped routes as well. REST routes pick up `prefix()` and `name()` but not `where()` or `domain()`, since WordPress matches them by their path pattern.
+- HTTP client: `json()` no longer fatals on scalar JSON bodies, `with_user_agent()` is sent, a repeated header replaces the previous value instead of sending "Array", `send()` keeps a URL set before it when a base URL is configured, and base URLs join paths with exactly one slash.
+- HTTP client: the URL, method, query, and body passed to `get()`, `post()`, `send()`, and the other verb methods apply only to that request instead of leaking into later requests made with the same client; options set with the fluent builder still persist.
+
+#### Core
+
+- Event listeners that return nothing, or declare `void`, no longer replace the payload passed to later listeners, and an object event is never replaced by a listener's return value.
+- `Dispatcher::forget( $event, $listener )` removes the given listener instead of being a no-op.
+- Listeners with a `mixed` parameter no longer throw a `ValueError` when the event is dispatched.
+- `Collection::sole()` throws `Multiple_Items_Found_Exception` instead of a `TypeError`, `duplicates_strict()` compares strictly, `nth()` honors an offset larger than the step, and `where()`/`contains()` treat `!=` and `<>` loosely as Laravel does.
+- The console signature parser no longer treats `--` inside an argument description as an option.
+- `Console\Kernel::register()` accepts a command instance.
+- `Alias_Loader::alias()` registers the alias in the right direction.
+- The container builds classes with variadic scalar constructors and spreads variadic class dependencies.
+- `Stringable::to_date()` no longer requires WordPress to be loaded.
+
+#### Cache, queue, scheduling, filesystem, views, and blocks
+
+- Scheduled commands registered with `Schedule::command()`, including the framework's nightly `queue:cleanup`, run instead of failing on an uninitialized command container.
+- `queue:run` processes `queue.batch_size` jobs by default and accepts `--count=N`.
+- The `can:ability_a,ability_b` middleware checks every ability instead of only the first.
+- `Cache::tags()->clear()` flushes only the tagged group instead of the entire object cache when the object cache supports group flushing (WordPress 6.1+ core, or a drop-in that declares `flush_group`); otherwise it still flushes everything. Tag names are joined with `:` to avoid collisions.
+- A cached `false` is a hit for `get()`, `has()`, `add()`, `remember()`, and `pull()`, and `get_multiple()` honors its default.
+- The queue admin "Run" action locks the job for the timeout from now instead of a timestamp in 1970.
+- The WordPress queue provider keeps backslashes in a job's string properties (such as namespaced class names) instead of stripping them when the job is stored, and no longer strips them from the in-memory job.
+- Blocks without an explicit editor script no longer fatal on an undefined `mix()`, the editor script version is read from `.asset.php` or `.asset.json`, and a missing asset file no longer breaks registration.
+- View data named `post`, `posts`, `id`, `comment`, or `wp` is no longer silently dropped in PHP and Blade views.
+- Local disk sub-directories are created with public (0755) visibility by default.
+- `Filesystem_Adapter::put()` returns false on a write failure unless the disk is configured to throw.
+- `Log::log()` accepts integer Monolog levels.
+- `@alias/view` hints resolve only against the aliased path, and the `@framework-views` alias used by `Wrap_Template` is registered.
+- `loop()` and `iterate()` accept collections and other iterables.
+- `Filesystem::link()` creates a symlink on macOS and Linux.
+- `Uploaded_File::store_as_attachment()` with a sub-path no longer doubles the path in `_wp_attached_file` and attachment URLs.
+- The asset loader reads `assets.path` (it read `asset.path`), and `#[Admin]` can be applied to classes.
+
+#### Testing
+
+- A throwing trait teardown (an unexpected incorrect usage, deprecation, or hook expectation) no longer skips the database rollback, hook restore, and current user reset for that test.
+- `$_SERVER` and `current_screen` are reset after every test.
+- A test skipped by a `#[Before]` hook (such as `Multisite_Test` and `Single_Site_Test`) is no longer reported as an error on PHPUnit 12.5.40 and later, which does not run `setUp()` for it but still runs `tearDown()`.
+- REST requests made with the test client are served once instead of once per request made so far in the test.
+- `wp_scripts` and `wp_styles` are deep-copied so localized and inline data on core handles no longer leaks between tests.
+- User roles and capabilities are restored between tests ([#828](https://github.com/alleyinteractive/mantle-framework/pull/828)).
+- A checkout whose path contains the content directory but has no WordPress installation above it is rsynced instead of silently skipping `maybe_rsync()`, `with_sqlite()`, and related calls ([#906](https://github.com/alleyinteractive/mantle-framework/pull/906)).
+- `assertDatabaseHas()` and `assertHookApplied()` honor an explicit count of 0.
+- A failed `chdir()` fallback during rsync no longer exits silently, and the composer executable detection works.
+- The user factory generates unique logins and emails.
+
+### Changed
+
+- Relationship queries default to no limit; chain `take()` on the relationship to limit results.
+- Added `offset()` and `skip()` to the query builder.
+- `Collection::duplicates()` compares loosely (`==`) like Laravel; `duplicates_strict()` compares strictly. Previously the two were inverted.
+- `Authorize::handle()` accepts a variadic list of abilities (`string ...$abilities`). A subclass overriding `handle()` with the old `string $ability = ''` signature must update it.
+- The `Authorize` middleware's insufficient-permissions message is filtered via `mantle_auth_insufficient_permissions_error`; it reused the not-logged-in filter name before.
+- The WordPress queue scheduler reads its configuration from `queue.wordpress.*` (lowercase, matching the shipped `config/queue.php`). A project that keyed the array as `queue.WordPress` to match the old lookup must rename it.
+- The test case resets `$_SERVER` (`HTTP_HOST`, `REQUEST_URI`, `REQUEST_METHOD`, `HTTPS`, ...) and `current_screen` after every test. Values set once in a bootstrap file no longer survive past the first test; set them in `setUp()` or via `with_https()`/`with_header()` on the request instead.
+- Web routes enforce `where()` patterns and `domain()` hosts. A request that fails a pattern or comes from another host now gets a 404 where it used to match the route.
+- After a verb call such as `get()` or `post()`, the HTTP client's `url()` and `method()` no longer return that request's values, and `purge()` with no URL throws instead of purging the previous request. Pass the URL to `purge()`.
+- HTTP client middleware receives a per-request copy of the pending request, so changes it makes (such as a refreshed auth header) no longer carry over to later requests made with the same client.
+- The `guzzlehttp/guzzle` requirement allows `^7.7 || ^8.0` ([#910](https://github.com/alleyinteractive/mantle-framework/pull/910)).
+
+### Deprecated
+
+- `assertNodeHasClass()` and `assertNodeHasAnyClass()` on the HTML assertions. Use `assertHasClass()` and `assertHasAnyClass()` ([#883](https://github.com/alleyinteractive/mantle-framework/pull/883)).
+- Rector config (`rector.php`) drops skips and rules that Rector 2.8 deprecated, so `composer rector` prints no warnings.
 
 ### Fixed
 
@@ -48,7 +187,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Updated the `alleyinteractive/wp-asset-manager` requirement to allow `^1.4.0 || ^2.0` (#919).
+- Updated the `alleyinteractive/wp-asset-manager` requirement to allow `^1.4.0 || ^2.0` ([#919](https://github.com/alleyinteractive/mantle-framework/pull/919)).
   Projects that require the plugin only through Mantle will upgrade to 2.x on `composer update`.
   Review the [wp-asset-manager 2.0 changes](https://github.com/alleyinteractive/wp-asset-manager/releases/tag/v2.0.0)
   first: for example, a stylesheet with the `defer` load method now loads as `async` and raises
@@ -86,7 +225,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Rector target version were updated to match. This is a backwards-incompatible change
   for projects still running PHP 8.2.
 
-- **The framework is now fully PSR-4 compliant (#812).** Class, trait, interface, and
+- **The framework is now fully PSR-4 compliant ([#812](https://github.com/alleyinteractive/mantle-framework/pull/812)).** Class, trait, interface, and
   enum names — and the published package names (which remain lowercase-hyphenated, e.g.
   `mantle-framework/http-client`) — are unchanged, so this is not a breaking change.
 

@@ -7,12 +7,13 @@ use Carbon\Carbon;
 use InvalidArgumentException;
 use Mantle\Support\Arr;
 use Mantle\Support\Collection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 class ArrTest extends TestCase {
 
-	public function testAccessible() {
+	public function testAccessible(): void {
 		$this->assertTrue( Arr::accessible( [] ) );
 		$this->assertTrue( Arr::accessible( [ 1, 2 ] ) );
 		$this->assertTrue(
@@ -38,9 +39,9 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testAdd() {
+	public function testAdd(): void {
 		$array = Arr::add( [ 'name' => 'Desk' ], 'price', 100 );
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'name'  => 'Desk',
 				'price' => 100,
@@ -48,19 +49,19 @@ class ArrTest extends TestCase {
 			$array
 		);
 
-		$this->assertEquals( [ 'surname' => 'Mövsümov' ], Arr::add( [], 'surname', 'Mövsümov' ) );
-		$this->assertEquals( [ 'developer' => [ 'name' => 'Ferid' ] ], Arr::add( [], 'developer.name', 'Ferid' ) );
+		$this->assertSame( [ 'surname' => 'Mövsümov' ], Arr::add( [], 'surname', 'Mövsümov' ) );
+		$this->assertSame( [ 'developer' => [ 'name' => 'Ferid' ] ], Arr::add( [], 'developer.name', 'Ferid' ) );
 	}
 
-	public function testCollapse() {
+	public function testCollapse(): void {
 		$data = [ [ 'foo', 'bar' ], [ 'baz' ] ];
-		$this->assertEquals( [ 'foo', 'bar', 'baz' ], Arr::collapse( $data ) );
+		$this->assertSame( [ 'foo', 'bar', 'baz' ], Arr::collapse( $data ) );
 
-		// $array = [ [ 1 ], [ 2 ], [ 3 ], [ 'foo', 'bar' ], collect( [ 'baz', 'boom' ] ) ];
-		// $this->assertEquals( [ 1, 2, 3, 'foo', 'bar', 'baz', 'boom' ], Arr::collapse( $array ) );
+		$array = [ [ 1 ], [ 2 ], [ 3 ], [ 'foo', 'bar' ], new Collection( [ 'baz', 'boom' ] ) ];
+		$this->assertSame( [ 1, 2, 3, 'foo', 'bar', 'baz', 'boom' ], Arr::collapse( $array ) );
 	}
 
-	public function testCrossJoin() {
+	public function testCrossJoin(): void {
 		// Single dimension
 		$this->assertSame(
 			[ [ 1, 'a' ], [ 1, 'b' ], [ 1, 'c' ] ],
@@ -112,24 +113,24 @@ class ArrTest extends TestCase {
 		$this->assertSame( [ [] ], Arr::cross_join() );
 	}
 
-	public function testDivide() {
+	public function testDivide(): void {
 		[ $keys, $values ] = Arr::divide( [ 'name' => 'Desk' ] );
-		$this->assertEquals( [ 'name' ], $keys );
-		$this->assertEquals( [ 'Desk' ], $values );
+		$this->assertSame( [ 'name' ], $keys );
+		$this->assertSame( [ 'Desk' ], $values );
 	}
 
-	public function testDot() {
+	public function testDot(): void {
 		$array = Arr::dot( [ 'foo' => [ 'bar' => 'baz' ] ] );
-		$this->assertEquals( [ 'foo.bar' => 'baz' ], $array );
+		$this->assertSame( [ 'foo.bar' => 'baz' ], $array );
 
 		$array = Arr::dot( [] );
-		$this->assertEquals( [], $array );
+		$this->assertSame( [], $array );
 
 		$array = Arr::dot( [ 'foo' => [] ] );
-		$this->assertEquals( [ 'foo' => [] ], $array );
+		$this->assertSame( [ 'foo' => [] ], $array );
 
 		$array = Arr::dot( [ 'foo' => [ 'bar' => [] ] ] );
-		$this->assertEquals( [ 'foo.bar' => [] ], $array );
+		$this->assertSame( [ 'foo.bar' => [] ], $array );
 
 		$array = Arr::dot(
 			[
@@ -137,7 +138,7 @@ class ArrTest extends TestCase {
 				'languages' => [ 'php' => true ],
 			]
 		);
-		$this->assertEquals(
+		$this->assertSame(
 			$array,
 			[
 				'name'          => 'taylor',
@@ -146,13 +147,13 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testExcept() {
+	public function testExcept(): void {
 		$array = [
 			'name' => 'taylor',
 			'age'  => 26,
 		];
-		$this->assertEquals( [ 'age' => 26 ], Arr::except( $array, [ 'name' ] ) );
-		$this->assertEquals( [ 'age' => 26 ], Arr::except( $array, 'name' ) );
+		$this->assertSame( [ 'age' => 26 ], Arr::except( $array, [ 'name' ] ) );
+		$this->assertSame( [ 'age' => 26 ], Arr::except( $array, 'name' ) );
 
 		$array = [
 			'name'      => 'taylor',
@@ -161,18 +162,18 @@ class ArrTest extends TestCase {
 				'name'     => 'Laravel',
 			],
 		];
-		$this->assertEquals( [ 'name' => 'taylor' ], Arr::except( $array, 'framework' ) );
-		$this->assertEquals(
+		$this->assertSame( [ 'name' => 'taylor' ], Arr::except( $array, 'framework' ) );
+		$this->assertSame(
 			[
 				'name'      => 'taylor',
 				'framework' => [ 'name' => 'Laravel' ],
 			],
 			Arr::except( $array, 'framework.language' )
 		);
-		$this->assertEquals( [ 'framework' => [ 'language' => 'PHP' ] ], Arr::except( $array, [ 'name', 'framework.name' ] ) );
+		$this->assertSame( [ 'framework' => [ 'language' => 'PHP' ] ], Arr::except( $array, [ 'name', 'framework.name' ] ) );
 	}
 
-	public function testExists() {
+	public function testExists(): void {
 		$this->assertTrue( Arr::exists( [ 1 ], 0 ) );
 		$this->assertTrue( Arr::exists( [ null ], 0 ) );
 		$this->assertTrue( Arr::exists( [ 'a' => 1 ], 'a' ) );
@@ -185,7 +186,7 @@ class ArrTest extends TestCase {
 		$this->assertFalse( Arr::exists( new Collection( [ 'a' => null ] ), 'b' ) );
 	}
 
-	public function testFirst() {
+	public function testFirst(): void {
 		$array = [ 100, 200, 300 ];
 
 		// Callback is null and array is empty
@@ -196,44 +197,44 @@ class ArrTest extends TestCase {
 			Arr::first(
 				[],
 				null,
-				function () {
+				static function () {
 					return 'bar';
 				}
 			)
 		);
 
 		// Callback is null and array is not empty
-		$this->assertEquals( 100, Arr::first( $array ) );
+		$this->assertSame( 100, Arr::first( $array ) );
 
 		// Callback is not null and array is not empty
 		$value = Arr::first(
 			$array,
-			function ( $value ) {
+			static function ( $value ) {
 				return $value >= 150;
 			}
 		);
-		$this->assertEquals( 200, $value );
+		$this->assertSame( 200, $value );
 
 		// Callback is not null, array is not empty but no satisfied item
 		$value2 = Arr::first(
 			$array,
-			function ( $value ) {
+			static function ( $value ) {
 				return $value > 300;
 			}
 		);
 		$value3 = Arr::first(
 			$array,
-			function ( $value ) {
+			static function ( $value ) {
 				return $value > 300;
 			},
 			'bar'
 		);
 		$value4 = Arr::first(
 			$array,
-			function ( $value ) {
+			static function ( $value ) {
 				return $value > 300;
 			},
-			function () {
+			static function () {
 				return 'baz';
 			}
 		);
@@ -242,86 +243,86 @@ class ArrTest extends TestCase {
 		$this->assertSame( 'baz', $value4 );
 	}
 
-	public function testLast() {
+	public function testLast(): void {
 		$array = [ 100, 200, 300 ];
 
 		$last = Arr::last(
 			$array,
-			function ( $value ) {
+			static function ( $value ) {
 				return $value < 250;
 			}
 		);
-		$this->assertEquals( 200, $last );
+		$this->assertSame( 200, $last );
 
 		$last = Arr::last(
 			$array,
-			function ( $value, $key ) {
+			static function ( $value, $key ) {
 				return $key < 2;
 			}
 		);
-		$this->assertEquals( 200, $last );
+		$this->assertSame( 200, $last );
 
-		$this->assertEquals( 300, Arr::last( $array ) );
+		$this->assertSame( 300, Arr::last( $array ) );
 	}
 
-	public function testFlatten() {
+	public function testFlatten(): void {
 		// Flat arrays are unaffected
 		$array = [ '#foo', '#bar', '#baz' ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
 
 		// Nested arrays are flattened with existing flat items
 		$array = [ [ '#foo', '#bar' ], '#baz' ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
 
 		// Flattened array includes "null" items
 		$array = [ [ '#foo', null ], '#baz', null ];
-		$this->assertEquals( [ '#foo', null, '#baz', null ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', null, '#baz', null ], Arr::flatten( $array ) );
 
 		// Sets of nested arrays are flattened
 		$array = [ [ '#foo', '#bar' ], [ '#baz' ] ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
 
 		// Deeply nested arrays are flattened
 		$array = [ [ '#foo', [ '#bar' ] ], [ '#baz' ] ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
 
 		// Nested arrays are flattened alongside arrays
 		$array = [ new Collection( [ '#foo', '#bar' ] ), [ '#baz' ] ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
 
 		// Nested arrays containing plain arrays are flattened
 		$array = [ new Collection( [ '#foo', [ '#bar' ] ] ), [ '#baz' ] ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
 
 		// Nested arrays containing arrays are flattened
 		$array = [ [ '#foo', new Collection( [ '#bar' ] ) ], [ '#baz' ] ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz' ], Arr::flatten( $array ) );
 
 		// Nested arrays containing arrays containing arrays are flattened
 		$array = [ [ '#foo', new Collection( [ '#bar', [ '#zap' ] ] ) ], [ '#baz' ] ];
-		$this->assertEquals( [ '#foo', '#bar', '#zap', '#baz' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#zap', '#baz' ], Arr::flatten( $array ) );
 	}
 
-	public function testFlattenWithDepth() {
+	public function testFlattenWithDepth(): void {
 		// No depth flattens recursively
 		$array = [ [ '#foo', [ '#bar', [ '#baz' ] ] ], '#zap' ];
-		$this->assertEquals( [ '#foo', '#bar', '#baz', '#zap' ], Arr::flatten( $array ) );
+		$this->assertSame( [ '#foo', '#bar', '#baz', '#zap' ], Arr::flatten( $array ) );
 
 		// Specifying a depth only flattens to that depth
 		$array = [ [ '#foo', [ '#bar', [ '#baz' ] ] ], '#zap' ];
-		$this->assertEquals( [ '#foo', [ '#bar', [ '#baz' ] ], '#zap' ], Arr::flatten( $array, 1 ) );
+		$this->assertSame( [ '#foo', [ '#bar', [ '#baz' ] ], '#zap' ], Arr::flatten( $array, 1 ) );
 
 		$array = [ [ '#foo', [ '#bar', [ '#baz' ] ] ], '#zap' ];
-		$this->assertEquals( [ '#foo', '#bar', [ '#baz' ], '#zap' ], Arr::flatten( $array, 2 ) );
+		$this->assertSame( [ '#foo', '#bar', [ '#baz' ], '#zap' ], Arr::flatten( $array, 2 ) );
 	}
 
-	public function testGet() {
+	public function testGet(): void {
 		$array = [ 'products.desk' => [ 'price' => 100 ] ];
-		$this->assertEquals( [ 'price' => 100 ], Arr::get( $array, 'products.desk' ) );
+		$this->assertSame( [ 'price' => 100 ], Arr::get( $array, 'products.desk' ) );
 
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		$value = Arr::get( $array, 'products.desk' );
-		$this->assertEquals( [ 'price' => 100 ], $value );
+		$this->assertSame( [ 'price' => 100 ], $value );
 
 		// Test null array values
 		$array = [
@@ -335,20 +336,20 @@ class ArrTest extends TestCase {
 		$array             = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		$arrayAccessObject = new ArrayObject( $array );
 		$value             = Arr::get( $arrayAccessObject, 'products.desk' );
-		$this->assertEquals( [ 'price' => 100 ], $value );
+		$this->assertSame( [ 'price' => 100 ], $value );
 
 		// Test array containing ArrayAccess object
 		$arrayAccessChild = new ArrayObject( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ] );
 		$array            = [ 'child' => $arrayAccessChild ];
 		$value            = Arr::get( $array, 'child.products.desk' );
-		$this->assertEquals( [ 'price' => 100 ], $value );
+		$this->assertSame( [ 'price' => 100 ], $value );
 
 		// Test array containing multiple nested ArrayAccess objects
 		$arrayAccessChild  = new ArrayObject( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ] );
 		$arrayAccessParent = new ArrayObject( [ 'child' => $arrayAccessChild ] );
 		$array             = [ 'parent' => $arrayAccessParent ];
 		$value             = Arr::get( $array, 'parent.child.products.desk' );
-		$this->assertEquals( [ 'price' => 100 ], $value );
+		$this->assertSame( [ 'price' => 100 ], $value );
 
 		// Test missing ArrayAccess object field
 		$arrayAccessChild  = new ArrayObject( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ] );
@@ -375,14 +376,11 @@ class ArrTest extends TestCase {
 
 		// Test null key returns the whole array
 		$array = [ 'foo', 'bar' ];
-		$this->assertEquals( $array, Arr::get( $array, null ) );
+		$this->assertSame( $array, Arr::get( $array, null ) );
 
 		// Test $array not an array
-		$this->assertSame( 'default', Arr::get( null, 'foo', 'default' ) );
-		$this->assertSame( 'default', Arr::get( false, 'foo', 'default' ) );
 
 		// Test $array not an array and key is null
-		$this->assertSame( 'default', Arr::get( null, null, 'default' ) );
 
 		// Test $array is empty and key is null
 		$this->assertEmpty( Arr::get( [], null ) );
@@ -406,14 +404,14 @@ class ArrTest extends TestCase {
 			Arr::get(
 				$array,
 				'names.otherDeveloper',
-				function () {
+				static function () {
 					return 'dayle';
 				}
 			)
 		);
 	}
 
-	public function testHas() {
+	public function testHas(): void {
 		$array = [ 'products.desk' => [ 'price' => 100 ] ];
 		$this->assertTrue( Arr::has( $array, 'products.desk' ) );
 
@@ -453,15 +451,6 @@ class ArrTest extends TestCase {
 		$this->assertTrue( Arr::has( $array, 'foo' ) );
 		$this->assertTrue( Arr::has( $array, 'bar.baz' ) );
 
-		$array = [ 'foo', 'bar' ];
-		$this->assertFalse( Arr::has( $array, null ) );
-
-		$this->assertFalse( Arr::has( null, 'foo' ) );
-		$this->assertFalse( Arr::has( false, 'foo' ) );
-
-		$this->assertFalse( Arr::has( null, null ) );
-		$this->assertFalse( Arr::has( [], null ) );
-
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		$this->assertTrue( Arr::has( $array, [ 'products.desk' ] ) );
 		$this->assertTrue( Arr::has( $array, [ 'products.desk', 'products.desk.price' ] ) );
@@ -478,8 +467,6 @@ class ArrTest extends TestCase {
 		$this->assertTrue( Arr::has( $array, 'products.0.name' ) );
 		$this->assertFalse( Arr::has( $array, 'products.0.price' ) );
 
-		$this->assertFalse( Arr::has( [], [ null ] ) );
-		$this->assertFalse( Arr::has( null, [ null ] ) );
 
 		$this->assertTrue( Arr::has( [ '' => 'some' ], '' ) );
 		$this->assertTrue( Arr::has( [ '' => 'some' ], [ '' ] ) );
@@ -488,7 +475,7 @@ class ArrTest extends TestCase {
 		$this->assertFalse( Arr::has( [], [ '' ] ) );
 	}
 
-	public function testHasAnyMethod() {
+	public function testHasAnyMethod(): void {
 		$array = [
 			'name' => 'Taylor',
 			'age'  => '',
@@ -498,15 +485,13 @@ class ArrTest extends TestCase {
 		$this->assertTrue( Arr::has_any( $array, 'age' ) );
 		$this->assertTrue( Arr::has_any( $array, 'city' ) );
 		$this->assertFalse( Arr::has_any( $array, 'foo' ) );
-		$this->assertTrue( Arr::has_any( $array, 'name', 'email' ) );
 		$this->assertTrue( Arr::has_any( $array, [ 'name', 'email' ] ) );
 
 		$array = [
 			'name'  => 'Taylor',
 			'email' => 'foo',
 		];
-		$this->assertTrue( Arr::has_any( $array, 'name', 'email' ) );
-		$this->assertFalse( Arr::has_any( $array, 'surname', 'password' ) );
+		$this->assertTrue( Arr::has_any( $array, [ 'name', 'email' ] ) );
 		$this->assertFalse( Arr::has_any( $array, [ 'surname', 'password' ] ) );
 
 		$array = [
@@ -521,7 +506,7 @@ class ArrTest extends TestCase {
 		$this->assertTrue( Arr::has_any( $array, [ 'foo.bax', 'foo.baz' ] ) );
 	}
 
-	public function testIsAssoc() {
+	public function testIsAssoc(): void {
 		$this->assertTrue(
 			Arr::is_assoc(
 				[
@@ -557,14 +542,14 @@ class ArrTest extends TestCase {
 		$this->assertFalse( Arr::is_assoc( [ 'a', 'b' ] ) );
 	}
 
-	public function testOnly() {
+	public function testOnly(): void {
 		$array = [
 			'name'   => 'Desk',
 			'price'  => 100,
 			'orders' => 10,
 		];
 		$array = Arr::only( $array, [ 'name', 'price' ] );
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'name'  => 'Desk',
 				'price' => 100,
@@ -574,7 +559,7 @@ class ArrTest extends TestCase {
 		$this->assertEmpty( Arr::only( $array, [ 'nonExistingKey' ] ) );
 	}
 
-	public function testPluck() {
+	public function testPluck(): void {
 		$data = [
 			'post-1' => [
 				'comments' => [
@@ -593,7 +578,7 @@ class ArrTest extends TestCase {
 			],
 		];
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				0 => [
 					'tags' => [
@@ -610,9 +595,9 @@ class ArrTest extends TestCase {
 			Arr::pluck( $data, 'comments' )
 		);
 
-		$this->assertEquals( [ [ '#foo', '#bar' ], [ '#baz' ] ], Arr::pluck( $data, 'comments.tags' ) );
-		$this->assertEquals( [ null, null ], Arr::pluck( $data, 'foo' ) );
-		$this->assertEquals( [ null, null ], Arr::pluck( $data, 'foo.bar' ) );
+		$this->assertSame( [ [ '#foo', '#bar' ], [ '#baz' ] ], Arr::pluck( $data, 'comments.tags' ) );
+		$this->assertSame( [ null, null ], Arr::pluck( $data, 'foo' ) );
+		$this->assertSame( [ null, null ], Arr::pluck( $data, 'foo.bar' ) );
 
 		$array = [
 			[ 'developer' => [ 'name' => 'Taylor' ] ],
@@ -621,19 +606,19 @@ class ArrTest extends TestCase {
 
 		$array = Arr::pluck( $array, 'developer.name' );
 
-		$this->assertEquals( [ 'Taylor', 'Abigail' ], $array );
+		$this->assertSame( [ 'Taylor', 'Abigail' ], $array );
 	}
 
-	public function testPluckWithArrayValue() {
+	public function testPluckWithArrayValue(): void {
 		$array = [
 			[ 'developer' => [ 'name' => 'Taylor' ] ],
 			[ 'developer' => [ 'name' => 'Abigail' ] ],
 		];
 		$array = Arr::pluck( $array, [ 'developer', 'name' ] );
-		$this->assertEquals( [ 'Taylor', 'Abigail' ], $array );
+		$this->assertSame( [ 'Taylor', 'Abigail' ], $array );
 	}
 
-	public function testPluckWithKeys() {
+	public function testPluckWithKeys(): void {
 		$array = [
 			[
 				'name' => 'Taylor',
@@ -648,7 +633,7 @@ class ArrTest extends TestCase {
 		$test1 = Arr::pluck( $array, 'role', 'name' );
 		$test2 = Arr::pluck( $array, null, 'name' );
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'Taylor'  => 'developer',
 				'Abigail' => 'developer',
@@ -656,7 +641,7 @@ class ArrTest extends TestCase {
 			$test1
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'Taylor'  => [
 					'name' => 'Taylor',
@@ -671,7 +656,7 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testPluckWithCarbonKeys() {
+	public function testPluckWithCarbonKeys(): void {
 		$array = [
 			[
 				'start' => new Carbon( '2017-07-25 00:00:00' ),
@@ -682,7 +667,7 @@ class ArrTest extends TestCase {
 		$this->assertEquals( [ '2017-07-25 00:00:00' => '2017-07-30 00:00:00' ], $array );
 	}
 
-	public function testArrayPluckWithArrayAndObjectValues() {
+	public function testArrayPluckWithArrayAndObjectValues(): void {
 		$array = [
 			(object) [
 				'name'  => 'taylor',
@@ -693,8 +678,8 @@ class ArrTest extends TestCase {
 				'email' => 'bar',
 			],
 		];
-		$this->assertEquals( [ 'taylor', 'dayle' ], Arr::pluck( $array, 'name' ) );
-		$this->assertEquals(
+		$this->assertSame( [ 'taylor', 'dayle' ], Arr::pluck( $array, 'name' ) );
+		$this->assertSame(
 			[
 				'taylor' => 'foo',
 				'dayle'  => 'bar',
@@ -703,18 +688,18 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testArrayPluckWithNestedKeys() {
+	public function testArrayPluckWithNestedKeys(): void {
 		$array = [ [ 'user' => [ 'taylor', 'otwell' ] ], [ 'user' => [ 'dayle', 'rees' ] ] ];
-		$this->assertEquals( [ 'taylor', 'dayle' ], Arr::pluck( $array, 'user.0' ) );
-		$this->assertEquals( [ 'taylor', 'dayle' ], Arr::pluck( $array, [ 'user', 0 ] ) );
-		$this->assertEquals(
+		$this->assertSame( [ 'taylor', 'dayle' ], Arr::pluck( $array, 'user.0' ) );
+		$this->assertSame( [ 'taylor', 'dayle' ], Arr::pluck( $array, [ 'user', 0 ] ) );
+		$this->assertSame(
 			[
 				'taylor' => 'otwell',
 				'dayle'  => 'rees',
 			],
 			Arr::pluck( $array, 'user.1', 'user.0' )
 		);
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'taylor' => 'otwell',
 				'dayle'  => 'rees',
@@ -723,7 +708,7 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testArrayPluckWithNestedArrays() {
+	public function testArrayPluckWithNestedArrays(): void {
 		$array = [
 			[
 				'account' => 'a',
@@ -750,8 +735,8 @@ class ArrTest extends TestCase {
 			],
 		];
 
-		$this->assertEquals( [ [ 'taylor' ], [ 'abigail', 'dayle' ] ], Arr::pluck( $array, 'users.*.first' ) );
-		$this->assertEquals(
+		$this->assertSame( [ [ 'taylor' ], [ 'abigail', 'dayle' ] ], Arr::pluck( $array, 'users.*.first' ) );
+		$this->assertSame(
 			[
 				'a' => [ 'taylor' ],
 				'b' => [
@@ -761,12 +746,12 @@ class ArrTest extends TestCase {
 			],
 			Arr::pluck( $array, 'users.*.first', 'account' )
 		);
-		$this->assertEquals( [ [ 'taylorotwell@gmail.com' ], [ null, null ] ], Arr::pluck( $array, 'users.*.email' ) );
+		$this->assertSame( [ [ 'taylorotwell@gmail.com' ], [ null, null ] ], Arr::pluck( $array, 'users.*.email' ) );
 	}
 
-	public function testPrepend() {
+	public function testPrepend(): void {
 		$array = Arr::prepend( [ 'one', 'two', 'three', 'four' ], 'zero' );
-		$this->assertEquals( [ 'zero', 'one', 'two', 'three', 'four' ], $array );
+		$this->assertSame( [ 'zero', 'one', 'two', 'three', 'four' ], $array );
 
 		$array = Arr::prepend(
 			[
@@ -776,7 +761,7 @@ class ArrTest extends TestCase {
 			0,
 			'zero'
 		);
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'zero' => 0,
 				'one'  => 1,
@@ -786,14 +771,14 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testPull() {
+	public function testPull(): void {
 		$array = [
 			'name'  => 'Desk',
 			'price' => 100,
 		];
 		$name  = Arr::pull( $array, 'name' );
 		$this->assertSame( 'Desk', $name );
-		$this->assertEquals( [ 'price' => 100 ], $array );
+		$this->assertSame( [ 'price' => 100 ], $array );
 
 		// Only works on first level keys
 		$array = [
@@ -802,7 +787,7 @@ class ArrTest extends TestCase {
 		];
 		$name  = Arr::pull( $array, 'joe@example.com' );
 		$this->assertSame( 'Joe', $name );
-		$this->assertEquals( [ 'jane@localhost' => 'Jane' ], $array );
+		$this->assertSame( [ 'jane@localhost' => 'Jane' ], $array );
 
 		// Does not work for nested keys
 		$array = [
@@ -813,7 +798,7 @@ class ArrTest extends TestCase {
 		];
 		$name  = Arr::pull( $array, 'emails.joe@example.com' );
 		$this->assertNull( $name );
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'emails' => [
 					'joe@example.com' => 'Joe',
@@ -824,7 +809,7 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testQuery() {
+	public function testQuery(): void {
 		$this->assertSame( '', Arr::query( [] ) );
 		$this->assertSame( 'foo=bar', Arr::query( [ 'foo' => 'bar' ] ) );
 		$this->assertSame(
@@ -865,7 +850,7 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testRandom() {
+	public function testRandom(): void {
 		$random = Arr::random( [ 'foo', 'bar', 'baz' ] );
 		$this->assertContains( $random, [ 'foo', 'bar', 'baz' ] );
 
@@ -883,34 +868,41 @@ class ArrTest extends TestCase {
 		$this->assertCount( 2, $random );
 		$this->assertContains( $random[0], [ 'foo', 'bar', 'baz' ] );
 		$this->assertContains( $random[1], [ 'foo', 'bar', 'baz' ] );
-
-		$random = Arr::random( [ 'foo', 'bar', 'baz' ], '0' );
-		$this->assertIsArray( $random );
-		$this->assertCount( 0, $random );
-
-		$random = Arr::random( [ 'foo', 'bar', 'baz' ], '1' );
-		$this->assertIsArray( $random );
-		$this->assertCount( 1, $random );
-		$this->assertContains( $random[0], [ 'foo', 'bar', 'baz' ] );
-
-		$random = Arr::random( [ 'foo', 'bar', 'baz' ], '2' );
-		$this->assertIsArray( $random );
-		$this->assertCount( 2, $random );
-		$this->assertContains( $random[0], [ 'foo', 'bar', 'baz' ] );
-		$this->assertContains( $random[1], [ 'foo', 'bar', 'baz' ] );
 	}
 
-	public function testRandomOnEmptyArray() {
+	/**
+	 * @param array<mixed> $array Array to pick from.
+	 */
+	#[DataProvider( 'random_numeric_string_provider' )]
+	public function testRandomWithNumericStringNumber( array $array, mixed $number, int $count ): void {
+		$random = Arr::random( $array, $number );
+		$this->assertIsArray( $random );
+		$this->assertCount( $count, $random );
+
+		foreach ( $random as $value ) {
+			$this->assertContains( $value, $array );
+		}
+	}
+
+	/**
+	 * @return array<string, array{0: array<mixed>, 1: string, 2: int}>
+	 */
+	public static function random_numeric_string_provider(): array {
+		return [
+			'zero items'  => [ [ 'foo', 'bar', 'baz' ], '0', 0 ],
+			'one item'    => [ [ 'foo', 'bar', 'baz' ], '1', 1 ],
+			'two items'   => [ [ 'foo', 'bar', 'baz' ], '2', 2 ],
+			'empty array' => [ [], '0', 0 ],
+		];
+	}
+
+	public function testRandomOnEmptyArray(): void {
 		$random = Arr::random( [], 0 );
 		$this->assertIsArray( $random );
 		$this->assertCount( 0, $random );
-
-		$random = Arr::random( [], '0' );
-		$this->assertIsArray( $random );
-		$this->assertCount( 0, $random );
 	}
 
-	public function testRandomThrowsAnErrorWhenRequestingMoreItemsThanAreAvailable() {
+	public function testRandomThrowsAnErrorWhenRequestingMoreItemsThanAreAvailable(): void {
 		$exceptions = 0;
 
 		try {
@@ -934,10 +926,10 @@ class ArrTest extends TestCase {
 		$this->assertSame( 3, $exceptions );
 	}
 
-	public function testSet() {
+	public function testSet(): void {
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		Arr::set( $array, 'products.desk.price', 200 );
-		$this->assertEquals( [ 'products' => [ 'desk' => [ 'price' => 200 ] ] ], $array );
+		$this->assertSame( [ 'products' => [ 'desk' => [ 'price' => 200 ] ] ], $array );
 
 		// No key is given
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
@@ -990,7 +982,7 @@ class ArrTest extends TestCase {
 		$this->assertSame( [ 'products' => [ 'desk' => [ 'price' => 300 ] ] ], $array );
 	}
 
-	public function testSort() {
+	public function testSort(): void {
 		$unsorted = [
 			[ 'name' => 'Desk' ],
 			[ 'name' => 'Chair' ],
@@ -1002,25 +994,25 @@ class ArrTest extends TestCase {
 		];
 
 		$sorted = array_values( Arr::sort( $unsorted ) );
-		$this->assertEquals( $expected, $sorted );
+		$this->assertSame( $expected, $sorted );
 
 		// sort with closure
 		$sortedWithClosure = array_values(
 			Arr::sort(
 				$unsorted,
-				function ( $value ) {
+				static function ( $value ) {
 					return $value['name'];
 				}
 			)
 		);
-		$this->assertEquals( $expected, $sortedWithClosure );
+		$this->assertSame( $expected, $sortedWithClosure );
 
 		// sort with dot notation
 		$sortedWithDotNotation = array_values( Arr::sort( $unsorted, 'name' ) );
-		$this->assertEquals( $expected, $sortedWithDotNotation );
+		$this->assertSame( $expected, $sortedWithDotNotation );
 	}
 
-	public function testSortRecursive() {
+	public function testSortRecursive(): void {
 		$array = [
 			'users'        => [
 				[
@@ -1074,20 +1066,20 @@ class ArrTest extends TestCase {
 			],
 		];
 
-		$this->assertEquals( $expect, Arr::sort_recursive( $array ) );
+		$this->assertSame( $expect, Arr::sort_recursive( $array ) );
 	}
 
-	public function testWhere() {
+	public function testWhere(): void {
 		$array = [ 100, '200', 300, '400', 500 ];
 
 		$array = Arr::where(
 			$array,
-			function ( $value, $key ) {
+			static function ( $value, $key ) {
 				return is_string( $value );
 			}
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				1 => '200',
 				3 => '400',
@@ -1096,7 +1088,7 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testWhereKey() {
+	public function testWhereKey(): void {
 		$array = [
 			'10'  => 1,
 			'foo' => 3,
@@ -1105,12 +1097,12 @@ class ArrTest extends TestCase {
 
 		$array = Arr::where(
 			$array,
-			function ( $value, $key ) {
+			static function ( $value, $key ) {
 				return is_numeric( $key );
 			}
 		);
 
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'10' => 1,
 				20   => 2,
@@ -1119,30 +1111,30 @@ class ArrTest extends TestCase {
 		);
 	}
 
-	public function testForget() {
+	public function testForget(): void {
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		Arr::forget( $array, null );
-		$this->assertEquals( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ], $array );
+		$this->assertSame( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ], $array );
 
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		Arr::forget( $array, [] );
-		$this->assertEquals( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ], $array );
+		$this->assertSame( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ], $array );
 
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		Arr::forget( $array, 'products.desk' );
-		$this->assertEquals( [ 'products' => [] ], $array );
+		$this->assertSame( [ 'products' => [] ], $array );
 
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		Arr::forget( $array, 'products.desk.price' );
-		$this->assertEquals( [ 'products' => [ 'desk' => [] ] ], $array );
+		$this->assertSame( [ 'products' => [ 'desk' => [] ] ], $array );
 
 		$array = [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ];
 		Arr::forget( $array, 'products.final.price' );
-		$this->assertEquals( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ], $array );
+		$this->assertSame( [ 'products' => [ 'desk' => [ 'price' => 100 ] ] ], $array );
 
 		$array = [ 'shop' => [ 'cart' => [ 150 => 0 ] ] ];
 		Arr::forget( $array, 'shop.final.cart' );
-		$this->assertEquals( [ 'shop' => [ 'cart' => [ 150 => 0 ] ] ], $array );
+		$this->assertSame( [ 'shop' => [ 'cart' => [ 150 => 0 ] ] ], $array );
 
 		$array = [
 			'products' => [
@@ -1155,7 +1147,7 @@ class ArrTest extends TestCase {
 			],
 		];
 		Arr::forget( $array, 'products.desk.price.taxes' );
-		$this->assertEquals( [ 'products' => [ 'desk' => [ 'price' => [ 'original' => 50 ] ] ] ], $array );
+		$this->assertSame( [ 'products' => [ 'desk' => [ 'price' => [ 'original' => 50 ] ] ] ], $array );
 
 		$array = [
 			'products' => [
@@ -1168,7 +1160,7 @@ class ArrTest extends TestCase {
 			],
 		];
 		Arr::forget( $array, 'products.desk.final.taxes' );
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'products' => [
 					'desk' => [
@@ -1189,7 +1181,7 @@ class ArrTest extends TestCase {
 			],
 		];
 		Arr::forget( $array, [ 'products.amount.all', 'products.desk.price' ] );
-		$this->assertEquals(
+		$this->assertSame(
 			[
 				'products' => [
 					'desk' => [],
@@ -1205,7 +1197,7 @@ class ArrTest extends TestCase {
 			'jane@example.com' => 'Jane',
 		];
 		Arr::forget( $array, 'joe@example.com' );
-		$this->assertEquals( [ 'jane@example.com' => 'Jane' ], $array );
+		$this->assertSame( [ 'jane@example.com' => 'Jane' ], $array );
 
 		// Does not work for nested keys
 		$array = [
@@ -1215,30 +1207,87 @@ class ArrTest extends TestCase {
 			],
 		];
 		Arr::forget( $array, [ 'emails.joe@example.com', 'emails.jane@localhost' ] );
-		$this->assertEquals( [ 'emails' => [ 'joe@example.com' => [ 'name' => 'Joe' ] ] ], $array );
+		$this->assertSame( [ 'emails' => [ 'joe@example.com' => [ 'name' => 'Joe' ] ] ], $array );
 	}
 
-	public function testWrap() {
+	public function testWrap(): void {
 		$string        = 'a';
-		$array         = [ 'a' ];
 		$object        = new stdClass();
 		$object->value = 'a';
-		$this->assertEquals( [ 'a' ], Arr::wrap( $string ) );
-		$this->assertEquals( $array, Arr::wrap( $array ) );
-		$this->assertEquals( [ $object ], Arr::wrap( $object ) );
-		$this->assertEquals( [], Arr::wrap( null ) );
-		$this->assertEquals( [ null ], Arr::wrap( [ null ] ) );
-		$this->assertEquals( [ null, null ], Arr::wrap( [ null, null ] ) );
-		$this->assertEquals( [ '' ], Arr::wrap( '' ) );
-		$this->assertEquals( [ '' ], Arr::wrap( [ '' ] ) );
-		$this->assertEquals( [ false ], Arr::wrap( false ) );
-		$this->assertEquals( [ false ], Arr::wrap( [ false ] ) );
-		$this->assertEquals( [ 0 ], Arr::wrap( 0 ) );
+		$this->assertSame( [ 'a' ], Arr::wrap( $string ) );
+		$this->assertSame( [ $object ], Arr::wrap( $object ) );
+		$this->assertSame( [], Arr::wrap( null ) );
+		$this->assertSame( [ '' ], Arr::wrap( '' ) );
+		$this->assertSame( [ false ], Arr::wrap( false ) );
+		$this->assertSame( [ 0 ], Arr::wrap( 0 ) );
 
 		$obj        = new stdClass();
 		$obj->value = 'a';
 		$obj        = unserialize( serialize( $obj ) );
-		$this->assertEquals( [ $obj ], Arr::wrap( $obj ) );
+		$this->assertSame( [ $obj ], Arr::wrap( $obj ) );
 		$this->assertSame( $obj, Arr::wrap( $obj )[0] );
+	}
+
+	/**
+	 * @param array<mixed> $value Array to wrap.
+	 */
+	#[DataProvider( 'wrap_array_provider' )]
+	public function testWrapReturnsArraysUnchanged( array $value ): void {
+		$this->assertSame( $value, Arr::wrap( $value ) );
+	}
+
+	/**
+	 * @return array<string, array<int, array<mixed>>>
+	 */
+	public static function wrap_array_provider(): array {
+		return [
+			'string'     => [ [ 'a' ] ],
+			'null'       => [ [ null ] ],
+			'two nulls'  => [ [ null, null ] ],
+			'empty text' => [ [ '' ] ],
+			'false'      => [ [ false ] ],
+		];
+	}
+
+	/**
+	 * @param array<int, mixed> $arguments Arguments to pass.
+	 */
+	#[DataProvider( 'get_loose_arguments_provider' )]
+	public function testGetLooseArguments( mixed $expected, array $arguments ): void {
+		$this->assertSame( $expected, Arr::get( ...$arguments ) );
+	}
+
+	/**
+	 * @return array<int, array{0: mixed, 1: array<int, mixed>}>
+	 */
+	public static function get_loose_arguments_provider(): array {
+		return [
+			[ 'default', [ null, 'foo', 'default' ] ],
+			[ 'default', [ false, 'foo', 'default' ] ],
+			[ 'default', [ null, null, 'default' ] ],
+		];
+	}
+
+	/**
+	 * @param array<int, mixed> $arguments Arguments to pass.
+	 */
+	#[DataProvider( 'has_loose_arguments_provider' )]
+	public function testHasLooseArguments( bool $expected, array $arguments ): void {
+		$this->assertSame( $expected, Arr::has( ...$arguments ) );
+	}
+
+	/**
+	 * @return array<int, array{0: bool, 1: array<int, mixed>}>
+	 */
+	public static function has_loose_arguments_provider(): array {
+		return [
+			[ false, [ [ 'foo', 'bar' ], null ] ],
+			[ false, [ null, 'foo' ] ],
+			[ false, [ false, 'foo' ] ],
+			[ false, [ null, null ] ],
+			[ false, [ [], null ] ],
+			[ false, [ [], [ null ] ] ],
+			[ false, [ null, [ null ] ] ],
+		];
 	}
 }

@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Support\InteractsWithDataTest;
 
+use Closure;
 use Mantle\Support\Object_Metadata;
 use Mantle\Testing\FrameworkTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -20,37 +21,35 @@ class ObjectMetadataTest extends FrameworkTestCase {
 
 		$metadata = Object_Metadata::of( $object_type, $object_id, 'test_meta' );
 
-		$this->assertEquals( 'test', $metadata->string() );
-		$this->assertEquals( [ 'test' ], $metadata->array() );
+		$this->assertSame( 'test', $metadata->string() );
+		$this->assertSame( [ 'test' ], $metadata->array() );
 
 		$metadata = Object_Metadata::of( $object_type, $object_id, 'another_test_meta' );
 
-		$this->assertEquals( '1234', $metadata->string() );
-		$this->assertEquals( 1234, $metadata->int() );
-		$this->assertEquals( [ '1234' ], $metadata->array() );
-		$this->assertEquals( 1234.0, $metadata->float() );
+		$this->assertSame( '1234', $metadata->string() );
+		$this->assertSame( 1234, $metadata->int() );
+		$this->assertSame( [ '1234' ], $metadata->array() );
+		$this->assertSame( 1234.0, $metadata->float() );
 	}
 
-	#[DataProvider('objectTypeProvider')]
-	public function test_get_data_helper( string $object_type ): void {
+	#[DataProvider('objectMetaHelperProvider')]
+	public function test_get_data_helper( string $object_type, Closure $method ): void {
 		$object_id = static::factory()->{$object_type}->create();
 
 		update_metadata( $object_type, $object_id, 'test_meta', 'test' );
 		update_metadata( $object_type, $object_id, 'another_test_meta', 1234 );
 
-		$method = "Mantle\\Support\\Helpers\\{$object_type}_meta";
-
 		$metadata = $method( $object_id, 'test_meta' );
 
-		$this->assertEquals( 'test', $metadata->string() );
-		$this->assertEquals( [ 'test' ], $metadata->array() );
+		$this->assertSame( 'test', $metadata->string() );
+		$this->assertSame( [ 'test' ], $metadata->array() );
 
 		$metadata = $method( $object_id, 'another_test_meta' );
 
-		$this->assertEquals( '1234', $metadata->string() );
-		$this->assertEquals( 1234, $metadata->int() );
-		$this->assertEquals( [ '1234' ], $metadata->array() );
-		$this->assertEquals( 1234.0, $metadata->float() );
+		$this->assertSame( '1234', $metadata->string() );
+		$this->assertSame( 1234, $metadata->int() );
+		$this->assertSame( [ '1234' ], $metadata->array() );
+		$this->assertSame( 1234.0, $metadata->float() );
 	}
 
 	#[DataProvider('objectTypeProvider')]
@@ -68,7 +67,7 @@ class ObjectMetadataTest extends FrameworkTestCase {
 
 		// Test all meta values from the same key are retrieved.
 		$this->assertCount( 2, $all_values );
-		$this->assertEquals( [ 'new-test', 'new-test-2' ], $metadata->all()->array() );
+		$this->assertSame( [ 'new-test', 'new-test-2' ], $metadata->all()->array() );
 		$this->assertSame( get_metadata( $object_type, $object_id, 'test_meta' ),$all_values );
 	}
 
@@ -81,10 +80,10 @@ class ObjectMetadataTest extends FrameworkTestCase {
 		$metadata->set( 'new-test' );
 		$metadata->save();
 
-		$this->assertEquals( 'new-test', $metadata->value() );
-		$this->assertEquals( 'new-test', $metadata->string() );
+		$this->assertSame( 'new-test', $metadata->value() );
+		$this->assertSame( 'new-test', $metadata->string() );
 
-		$this->assertEquals( 'new-test', get_metadata( $object_type, $object_id, 'test_meta', true ) );
+		$this->assertSame( 'new-test', get_metadata( $object_type, $object_id, 'test_meta', true ) );
 	}
 
 	#[DataProvider('objectTypeProvider')]
@@ -128,34 +127,47 @@ class ObjectMetadataTest extends FrameworkTestCase {
 
 		$metadata = Object_Metadata::of( $object_type, $object_id, 'test_meta', 'default' );
 
-		$this->assertEquals( 'default', $metadata->value() );
-		$this->assertEquals( 'default', $metadata->string() );
-		$this->assertEquals( [ 'default' ], $metadata->array() );
-		$this->assertEquals( 0, $metadata->int() );
-		$this->assertEquals( 0.0, $metadata->float() );
+		$this->assertSame( 'default', $metadata->value() );
+		$this->assertSame( 'default', $metadata->string() );
+		$this->assertSame( [ 'default' ], $metadata->array() );
+		$this->assertSame( 0, $metadata->int() );
+		$this->assertSame( 0.0, $metadata->float() );
 	}
 
-	#[DataProvider('objectTypeProvider')]
-	public function test_default_value_helper( string $object_type ): void {
+	#[DataProvider('objectMetaHelperProvider')]
+	public function test_default_value_helper( string $object_type, Closure $method ): void {
 		$object_id = static::factory()->{$object_type}->create();
-
-		$method = "Mantle\\Support\\Helpers\\{$object_type}_meta";
 
 		$metadata = $method( $object_id, 'test_meta', 'default' );
 
-		$this->assertEquals( 'default', $metadata->value() );
-		$this->assertEquals( 'default', $metadata->string() );
-		$this->assertEquals( [ 'default' ], $metadata->array() );
-		$this->assertEquals( 0, $metadata->int() );
-		$this->assertEquals( 0.0, $metadata->float() );
+		$this->assertSame( 'default', $metadata->value() );
+		$this->assertSame( 'default', $metadata->string() );
+		$this->assertSame( [ 'default' ], $metadata->array() );
+		$this->assertSame( 0, $metadata->int() );
+		$this->assertSame( 0.0, $metadata->float() );
 	}
 
+	/**
+	 * @return array<string, array{0: string}>
+	 */
 	public static function objectTypeProvider(): array {
 		return [
 			'post' => [ 'post' ],
 			'term' => [ 'term' ],
 			'user' => [ 'user' ],
 			'comment' => [ 'comment' ],
+		];
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: Closure}>
+	 */
+	public static function objectMetaHelperProvider(): array {
+		return [
+			'post'    => [ 'post', \Mantle\Support\Helpers\post_meta( ... ) ],
+			'term'    => [ 'term', \Mantle\Support\Helpers\term_meta( ... ) ],
+			'user'    => [ 'user', \Mantle\Support\Helpers\user_meta( ... ) ],
+			'comment' => [ 'comment', \Mantle\Support\Helpers\comment_meta( ... ) ],
 		];
 	}
 }

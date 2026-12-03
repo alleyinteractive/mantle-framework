@@ -14,8 +14,6 @@ use function Mantle\Support\Helpers\collect;
  *
  * Ensure that tests cannot cross contaminate each other by modifying global
  * state, unless explicitly allowed.
- *
- * @group testing
  */
 #[Group( 'testing' )]
 class PreserveGlobalsTest extends FrameworkTestCase {
@@ -39,13 +37,14 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 		flush_rewrite_rules();
 	}
 
-	/**
-	 * Run before each test.
-	 */
-	protected function setUp(): void {
-		parent::setUp();
+	public function test_roles_restored_between_tests_first_run(): void {
+		add_role( 'qa_role', 'QA', [ 'read' => true ] );
 
-		$this->skip_for_phpunit_version( '10.0.0', '<', 'Global preservation is not supported in this PHPUnit version.' );
+		$this->assertNotNull( get_role( 'qa_role' ) );
+	}
+
+	public function test_roles_restored_between_tests_second_run(): void {
+		$this->assertNull( get_role( 'qa_role' ) );
 	}
 
 	/**
@@ -58,8 +57,6 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 	 *
 	 * We also want to ensure that meta registered by the test itself is NOT
 	 * preserved. We want a clean slate at the start of each test.
-	 *
-	 * @dataProvider dataprovider_twice
 	 */
 	#[DataProvider( 'dataprovider_twice' )]
 	public function test_meta_keys_preserved_between_tests(): void {
@@ -129,8 +126,6 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 	 * unregister_post_type() would leave the features global empty for the
 	 * next test, causing post_type_supports() to return false even though
 	 * the post type itself was restored.
-	 *
-	 * @dataProvider dataprovider_twice
 	 */
 	#[DataProvider( 'dataprovider_twice' )]
 	public function test_post_type_features_preserved_between_tests(): void {
@@ -145,16 +140,22 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 
 	/**
 	 * Ensure that rewrite extra permastructs are preserved and originally stored correctly.
-	 *
-	 * @dataProvider dataprovider_twice
 	 */
 	#[DataProvider( 'dataprovider_twice' )]
 	public function test_rewrite_extra_permastructs_are_preserved(): void {
 		global $wp_rewrite;
 
 		$this->assertNotEmpty( $wp_rewrite->extra_permastructs, 'Expected current globals to have extra_permastructs.' );
-		$this->assertNotEmpty( self::$current_class_globals['wp_rewrite']->extra_permastructs, 'Expected current class globals to have extra_permastructs.' );
-		$this->assertNotEmpty( self::$original_globals['wp_rewrite']->extra_permastructs, 'Expected original globals to have extra_permastructs.' );
+		$current_class_globals = self::$current_class_globals;
+		$original_globals      = self::$original_globals;
+
+		$this->assertIsArray( $current_class_globals );
+		$this->assertArrayHasKey( 'wp_rewrite', $current_class_globals );
+		$this->assertIsArray( $original_globals );
+		$this->assertArrayHasKey( 'wp_rewrite', $original_globals );
+
+		$this->assertNotEmpty( $current_class_globals['wp_rewrite']->extra_permastructs, 'Expected current class globals to have extra_permastructs.' );
+		$this->assertNotEmpty( $original_globals['wp_rewrite']->extra_permastructs, 'Expected original globals to have extra_permastructs.' );
 	}
 
 	/**
@@ -185,7 +186,8 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 	#[DataProvider( 'dataprovider_twice' )]
 	public function test_rewrite_tags_are_isolated_between_tests(): void {
 		// Test against the raw backed up globals to ensure that the test is valid early on.
-		$this->assertArrayHasKey( 'wp_rewrite', static::$current_class_globals ?: [] );
+		$this->assertIsArray( static::$current_class_globals );
+		$this->assertArrayHasKey( 'wp_rewrite', static::$current_class_globals );
 		$this->assertNotContains( 'temporary-tag=', static::$current_class_globals['wp_rewrite']->queryreplace );
 
 		global $wp_rewrite, $wp;
@@ -216,8 +218,6 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 	/**
 	 * Ensure that sitemap providers registered in one test are NOT preserved in
 	 * another.
-	 *
-	 * @dataProvider dataprovider_twice
 	 */
 	#[DataProvider( 'dataprovider_twice' )]
 	public function test_sitemap_providers_preserved_between_tests(): void {
@@ -240,8 +240,6 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 	/**
 	 * Test that a single template_redirect hook is registered for sitemaps. Previously, this was hooked more than
 	 * once when testing.
-	 *
-	 * @dataProvider dataprovider_twice
 	 */
 	#[DataProvider( 'dataprovider_twice' )]
 	public function test_sitemap_hooked_once_to_template_redirect(): void {
@@ -260,7 +258,7 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 		}
 
 		$sitemap_provider_hooks = collect( $hooked )
-			->filter( fn ( $hook ) => is_array( $hook['function'] ) && isset( $hook['function'][0] ) && \WP_Sitemaps::class === $hook['function'][0]::class )
+			->filter( static fn ( $hook ) => is_array( $hook['function'] ) && isset( $hook['function'][0] ) && \WP_Sitemaps::class === $hook['function'][0]::class )
 			->all();
 
 		$this->assertCount(
@@ -279,6 +277,9 @@ class PreserveGlobalsTest extends FrameworkTestCase {
 	/**
 	 * Data provider that can be used to test that a data provider can be called
 	 * multiple times without issue.
+	 */
+	/**
+	 * @return array<string, array<mixed>>
 	 */
 	public static function dataprovider_twice(): array {
 		return [

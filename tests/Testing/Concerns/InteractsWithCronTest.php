@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
  */
 #[Group( 'testing' )]
 class InteractsWithCronTest extends FrameworkTestCase {
-	public function test_cron_event_count_assertions() {
+	public function test_cron_event_count_assertions(): void {
 		for ( $i = 0; $i < 5; $i++ ) {
 			wp_schedule_single_event( time() + $i, 'example_hook', [ $i ] );
 		}
@@ -20,7 +20,12 @@ class InteractsWithCronTest extends FrameworkTestCase {
 	public function test_dispatch_cron(): void {
 		$_SERVER['__test_dispatch_cron'] = 0;
 
-		add_action( 'example_cron', fn () => $_SERVER['__test_dispatch_cron']++ );
+		add_action(
+			'example_cron',
+			static function (): void {
+				$_SERVER['__test_dispatch_cron']++;
+			},
+		);
 
 		for ( $i = 1; $i < 4; $i++ ) {
 			$this->assertTrue(
@@ -44,12 +49,12 @@ class InteractsWithCronTest extends FrameworkTestCase {
 		$this->assertCronCount( 'example_cron', 1 );
 
 		// Ensure the callback was applied.
-		$this->assertEquals( 3, $_SERVER['__test_dispatch_cron'] );
+		$this->assertSame( 3, $_SERVER['__test_dispatch_cron'] );
 
 		$this->dispatch_cron( 'example_cron', future: true );
 
 		// Ensure the future job was executed.
-		$this->assertEquals( 4, $_SERVER['__test_dispatch_cron'] );
+		$this->assertSame( 4, $_SERVER['__test_dispatch_cron'] );
 		$this->assertCronNotScheduled( 'example_cron' );
 	}
 }
