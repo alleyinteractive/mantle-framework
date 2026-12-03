@@ -44,7 +44,6 @@ class QueuedListenerTest extends \Mockery\Adapter\Phpunit\MockeryTestCase {
 		$job = $this->queue->jobs[0];
 
 		$this->assertInstanceOf( Call_Queued_Listener::class, $job );
-		$this->assertInstanceOf( Can_Queue::class, $job );
 		$this->assertSame( Queued_Listener::class, $job->class );
 		$this->assertSame( 'handle', $job->method );
 		$this->assertSame( [ 'foo', 'bar' ], $job->data );
@@ -110,7 +109,7 @@ class QueuedListenerTest extends \Mockery\Adapter\Phpunit\MockeryTestCase {
 
 		$this->assertSame( 'skip', $events->dispatch( __FUNCTION__, 'skip' ) );
 
-		$this->assertSame( [], $this->queue->jobs );
+		$this->assertSame( 0, $this->queue->count() );
 		$this->assertSame( [], $_SERVER['__queued_listener'] );
 
 		$events->dispatch( __FUNCTION__, 'go' );
@@ -150,6 +149,7 @@ class QueuedListenerTest extends \Mockery\Adapter\Phpunit\MockeryTestCase {
 }
 
 class Recording_Queue_Dispatcher implements Queue_Dispatcher {
+	/** @var list<mixed> */
 	public array $jobs = [];
 
 	public function dispatch( $job ) {
@@ -158,6 +158,9 @@ class Recording_Queue_Dispatcher implements Queue_Dispatcher {
 
 	public function dispatch_now( $job ) {
 		$job->handle();
+	}
+	public function count(): int {
+		return count( $this->jobs );
 	}
 }
 

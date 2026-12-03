@@ -31,18 +31,18 @@ class QueuedListenerQueueTest extends FrameworkTestCase {
 	public function test_queued_listener_runs_from_the_database_queue_with_a_model_payload(): void {
 		$post = static::factory()->post->as_models()->create_and_get( [ 'post_title' => 'Queued Listener' ] );
 
-		$this->app['events']->listen( __FUNCTION__, Queued_Model_Listener::class );
+		app( 'events' )->listen( __FUNCTION__, Queued_Model_Listener::class );
 
-		$this->assertSame( $post, $this->app['events']->dispatch( __FUNCTION__, $post, 'extra' ) );
+		$this->assertSame( $post, app( 'events' )->dispatch( __FUNCTION__, $post, 'extra' ) );
 
 		$this->assertSame( [], $_SERVER['__queued_model_listener'] );
-		$this->assertSame( 1, $this->app['queue']->get_provider()->pending_size( 'listeners' ) );
+		$this->assertSame( 1, app( 'queue' )->get_provider()->pending_size( 'listeners' ) );
 		$expected        = new Call_Queued_Listener( Queued_Model_Listener::class, 'handle', [ $post, 'extra' ] );
 		$expected->queue = 'listeners';
 
 		$this->assertJobQueued( $expected, queue: 'listeners' );
 
-		$this->app->make( Database_Scheduler::class )->schedule_on_shutdown();
+		app( Database_Scheduler::class )->schedule_on_shutdown();
 
 		$this->assertGreaterThan( 0, Database_Scheduler::get_scheduled_count( 'listeners' ) );
 
@@ -55,7 +55,7 @@ class QueuedListenerQueueTest extends FrameworkTestCase {
 		$this->dispatch_queue( queue: 'listeners' );
 
 		$this->assertSame( [ [ $post->id(), 'Queued Listener', 'extra' ] ], $_SERVER['__queued_model_listener'] );
-		$this->assertSame( 0, $this->app['queue']->get_provider()->pending_size( 'listeners' ) );
+		$this->assertSame( 0, app( 'queue' )->get_provider()->pending_size( 'listeners' ) );
 		$this->assertDatabaseHas( 'mantle_queue', [ 'queue' => 'listeners', 'status' => Status::COMPLETED->value ], 1 );
 	}
 }
