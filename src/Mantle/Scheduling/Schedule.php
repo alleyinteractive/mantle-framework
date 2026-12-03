@@ -7,15 +7,23 @@
  * @phpcs:disable WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase
  */
 
+declare(strict_types=1);
+
 namespace Mantle\Scheduling;
 
+use Cron\CronExpression;
 use DateTimeZone;
+use InvalidArgumentException;
 use Mantle\Console\Command;
 use Mantle\Contracts\Application;
 use Mantle\Contracts\Container;
 use Mantle\Contracts\Exceptions\Handler;
 use Mantle\Contracts\Queue\Job;
+use Mantle\Scheduling\Attributes\Schedule as Schedule_Attribute;
 use Mantle\Support\Collection;
+use Mantle\Support\Reflector;
+use Mantle\Support\Traits\Loads_Classes;
+use ReflectionClass;
 use RuntimeException;
 
 use function Mantle\Support\Helpers\collect;
@@ -24,6 +32,8 @@ use function Mantle\Support\Helpers\collect;
  * Event Scheduler
  */
 class Schedule {
+	use Loads_Classes;
+
 	/**
 	 * WordPress cron hook for the scheduler.
 	 *
@@ -42,6 +52,20 @@ class Schedule {
 	 * @var Event[]
 	 */
 	protected $events = [];
+
+	/**
+	 * Directories to discover #[Schedule] classes in, keyed by path to namespace.
+	 *
+	 * @var array<string, string>
+	 */
+	protected array $discovery_paths = [];
+
+	/**
+	 * Discovery paths that have already been scanned.
+	 *
+	 * @var array<string, true>
+	 */
+	protected array $discovered_paths = [];
 
 	/**
 	 * Constructor.
@@ -161,6 +185,95 @@ class Schedule {
 	}
 
 	/**
+	 * Add an event for each #[Schedule] attribute on a command or job class.
+	 *
+	 * @param class-string $class Command or job class.
+	 * @return list<Event>
+	 *
+	 * @throws InvalidArgumentException Thrown on an unknown frequency.
+	 */
+	public function from_attributes( string $class ): array {
+		$events = [];
+
+		foreach ( Reflector::class_attributes( $class, Schedule_Attribute::class ) as $attribute ) {
+			[ $type, $frequency ] = $this->parse_frequency( $attribute, $class );
+
+			$event = is_subclass_of( $class, Command::class )
+				? $this->command( $class )
+				: $this->job( $class );
+
+			$events[] = 'cron' === $type
+				? $event->cron( $frequency )
+				: $event->{$frequency}( ...$attribute->with );
+		}
+
+		return $events;
+	}
+
+	/**
+	 * Discover #[Schedule] classes in a directory when the events are first read.
+	 *
+	 * @param string $path      Directory to scan.
+	 * @param string $namespace Namespace of the classes in the directory.
+	 */
+	public function discover( string $path, string $namespace ): static {
+		$this->discovery_paths[ $path ] = $namespace;
+
+		return $this;
+	}
+
+	/**
+	 * Get the directories to discover #[Schedule] classes in.
+	 *
+	 * @return array<string, string> Namespaces keyed by path.
+	 */
+	public function discovery_paths(): array {
+		return $this->discovery_paths;
+	}
+
+	/**
+	 * Add the events for the classes in the discovery paths.
+	 */
+	protected function discover_events(): void {
+		foreach ( array_diff_key( $this->discovery_paths, $this->discovered_paths ) as $path => $namespace ) {
+			$this->discovered_paths[ $path ] = true;
+
+			if ( ! is_dir( $path ) ) {
+				continue;
+			}
+
+			foreach ( static::classes_from_path( $path, $namespace ) as $class ) {
+				if ( ( new ReflectionClass( $class ) )->isInstantiable() ) {
+					$this->from_attributes( $class );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Get the frequency method or cron expression of a #[Schedule] attribute.
+	 *
+	 * @param Schedule_Attribute $attribute Schedule attribute.
+	 * @param class-string       $class     Class the attribute is on.
+	 * @return array{0: 'method'|'cron', 1: string}
+	 *
+	 * @throws InvalidArgumentException Thrown on an unknown frequency.
+	 */
+	protected function parse_frequency( Schedule_Attribute $attribute, string $class ): array {
+		$frequency = $attribute->frequency instanceof Every ? $attribute->frequency->value : $attribute->frequency;
+
+		if ( in_array( $frequency, get_class_methods( Manages_Frequencies::class ), true ) ) {
+			return [ 'method', $frequency ];
+		}
+
+		if ( CronExpression::isValidExpression( $frequency ) ) {
+			return [ 'cron', $frequency ];
+		}
+
+		throw new InvalidArgumentException( "Unknown schedule frequency [{$frequency}] on [{$class}]." );
+	}
+
+	/**
 	 * Get all of the events on the schedule that are due.
 	 *
 	 * @param Application $app Application instance.
@@ -178,6 +291,8 @@ class Schedule {
 	 * @return Event[]
 	 */
 	public function events(): array {
+		$this->discover_events();
+
 		return $this->events;
 	}
 }

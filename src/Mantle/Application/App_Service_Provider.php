@@ -34,7 +34,9 @@ class App_Service_Provider extends Service_Provider {
 	 */
 	public function register(): void {
 		$this->app->singleton( 'scheduler', function ( Application $app ): Schedule {
-			$schedule = new Schedule( $app );
+			$schedule = ( new Schedule( $app ) )
+				->discover( $app->get_app_path( 'console' ), $app->get_namespace() . '\\Console' )
+				->discover( $app->get_app_path( 'jobs' ), $app->get_namespace() . '\\Jobs' );
 
 			$this->schedule( $schedule );
 
@@ -50,10 +52,7 @@ class App_Service_Provider extends Service_Provider {
 	}
 
 	/**
-	 * Define the application's command schedule.
-	 *
-	 * Used for legacy command schedule registration. The preferred new way is to
-	 * the use Schedule facade.
+	 * Add events to the schedule.
 	 *
 	 * @param Schedule $schedule Schedule instance.
 	 */
