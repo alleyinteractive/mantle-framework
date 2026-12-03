@@ -10,6 +10,9 @@ namespace Mantle\Database\Model;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Mantle\Contracts;
+use Mantle\Database\Attributes\Alias;
+use Mantle\Database\Attributes\Guarded;
+use Mantle\Database\Attributes\Hidden;
 use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Model\Relations\Belongs_To;
 use Mantle\Database\Query\Builder;
@@ -93,6 +96,19 @@ use function Mantle\Support\Helpers\stringable;
  * @method static \Mantle\Database\Query\Post_Query_Builder<static> newer_than_or_equal_to( DateTimeInterface|int $date, string $column = 'post_date' )
  */
 #[QueryBuilder( Post_Query_Builder::class )]
+#[Guarded( [ 'ID' ] )]
+#[Hidden( [ 'post_password' ] )]
+#[Alias( 'content', 'post_content' )]
+#[Alias( 'date', 'post_date' )]
+#[Alias( 'date_gmt', 'post_date_gmt' )]
+#[Alias( 'modified', 'post_modified' )]
+#[Alias( 'modified_gmt', 'post_modified_gmt' )]
+#[Alias( 'description', 'post_excerpt' )]
+#[Alias( 'id', 'ID' )]
+#[Alias( 'title', 'post_title' )]
+#[Alias( 'name', 'post_title' )]
+#[Alias( 'slug', 'post_name' )]
+#[Alias( 'status', 'post_status' )]
 class Post extends Model implements Contracts\Database\Core_Object, Contracts\Database\Model_Meta, Contracts\Database\Updatable {
 	/** @use Concerns\Has_Relationships<static> */
 	use Concerns\Has_Relationships;
@@ -101,43 +117,6 @@ class Post extends Model implements Contracts\Database\Core_Object, Contracts\Da
 	use Meta\Model_Meta;
 	use Meta\Post_Meta;
 	use Term\Model_Term;
-
-	/**
-	 * Attributes for the model from the object
-	 *
-	 * @var array<string, string>
-	 */
-	protected static $aliases = [
-		'content'      => 'post_content',
-		'date'         => 'post_date',
-		'date_gmt'     => 'post_date_gmt',
-		'modified'     => 'post_modified',
-		'modified_gmt' => 'post_modified_gmt',
-		'description'  => 'post_excerpt',
-		'id'           => 'ID',
-		'title'        => 'post_title',
-		'name'         => 'post_title',
-		'slug'         => 'post_name',
-		'status'       => 'post_status',
-	];
-
-	/**
-	 * Attributes that are guarded.
-	 *
-	 * @var array<string>
-	 */
-	protected $guarded_attributes = [
-		'ID',
-	];
-
-	/**
-	 * The attributes that should be hidden for serialization.
-	 *
-	 * @var string[]
-	 */
-	protected $hidden = [
-		'post_password',
-	];
 
 	/**
 	 * Constructor.

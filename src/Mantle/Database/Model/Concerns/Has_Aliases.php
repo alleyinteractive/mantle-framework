@@ -7,6 +7,8 @@
 
 namespace Mantle\Database\Model\Concerns;
 
+use Mantle\Database\Attributes\Alias;
+
 /**
  * Model Aliases
  */
@@ -24,15 +26,21 @@ trait Has_Aliases {
 	 * @param string $attribute Attribute to check.
 	 */
 	public static function has_attribute_alias( string $attribute ): bool {
-		return ! empty( static::$aliases[ $attribute ] ); // phpcs:ignore WordPressVIPMinimum.Variables.VariableAnalysis.StaticOutsideClass
+		return '' !== static::get_attribute_alias( $attribute );
 	}
 
 	/**
-	 * Get an alias for an attribute.
+	 * Get an alias for an attribute from the model's Alias attributes.
 	 *
 	 * @param string $attribute Attribute to get alias for.
 	 */
 	public static function get_attribute_alias( string $attribute ): string {
+		foreach ( static::configuration_attributes( Alias::class, 'aliases' ) as $alias ) {
+			if ( $alias->alias === $attribute ) {
+				return $alias->attribute;
+			}
+		}
+
 		return static::$aliases[ $attribute ] ?? ''; // phpcs:ignore WordPressVIPMinimum.Variables.VariableAnalysis.StaticOutsideClass
 	}
 }
