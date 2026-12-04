@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Strict collections: `Mantle\Support\Strict_Collection` and its `String_Collection`, `Int_Collection`, `Float_Collection`, and `Bool_Collection` subclasses check every item's type at runtime and throw an `InvalidArgumentException` when a wrong-typed item is added. A subclass can require a class or interface instead. Methods that can change the item type, such as `map()` or `keys()`, return a plain `Collection` when the result no longer matches ([#820](https://github.com/alleyinteractive/mantle-framework/issues/820)).
+- `Collection::ensure()` throws an `UnexpectedValueException` unless every item is one of the given types or classes ([#820](https://github.com/alleyinteractive/mantle-framework/issues/820)).
+
 ### Fixed
 
 - Testing: tests run through the rsync installation no longer end with "Premature end of PHP process while the bootstrap script was loaded" and exit code 2 on PHPUnit 13.5+ ([#1058](https://github.com/alleyinteractive/mantle-framework/pull/1058)).
+- `only_children()` and `map_to_integers()` no longer throw a `TypeError` on a query results collection; they return a plain `Collection` like `map()` does ([#820](https://github.com/alleyinteractive/mantle-framework/issues/820)).
 - `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 
 ## v1.24.0
