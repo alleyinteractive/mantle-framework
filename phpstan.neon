@@ -51,7 +51,6 @@ parameters:
 		- "#interface ArrayAccess but does not specify#"
 		- "#ReflectionClass does not specify its types#"
 		- "#ReflectionAttribute does not specify its types#"
-		- "#@return is not subtype of template type TKey#"
 		- "#query of method wpdb::prepare#"
 		-
 			identifier: method.childReturnType

@@ -919,7 +919,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
 	 *
 	 * @param int $size
 	 * @param int $step
-	 * @return static<int, static>
+	 * @return Enumerable<int, static>
 	 */
 	public function sliding( int $size = 2, int $step = 1 );
 
@@ -1001,7 +1001,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
 	 * Chunk the collection into chunks with a callback.
 	 *
 	 * @param callable(TValue, TKey, static<int, TValue>): bool  $callback
-	 * @return static<int, static<int, TValue>>
+	 * @return Enumerable<int, static>
 	 */
 	public function chunk_while( callable $callback );
 
