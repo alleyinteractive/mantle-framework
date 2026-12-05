@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Closure;
 use DateTimeInterface;
 use Faker\Generator;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Model\Attachment;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Term;
@@ -32,17 +33,11 @@ use function Mantle\Support\Helpers\tap;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
+#[FactoryFor( Post::class )]
 class Post_Factory extends Factory {
 	use Concerns\With_Byline_Manager_Profiles;
 	use Concerns\With_Guest_Authors;
 	use Concerns\With_Meta;
-
-	/**
-	 * Model to use when creating objects.
-	 *
-	 * @var class-string<TModel>
-	 */
-	protected string $model = Post::class;
 
 	/**
 	 * Flag to create terms by default.

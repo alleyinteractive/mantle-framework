@@ -8,6 +8,7 @@
 namespace Mantle\Database\Factory\Plugins;
 
 use Byline_Manager\Models\Profile;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Factory\Concerns\With_Meta;
 use Mantle\Database\Factory\Factory;
 use Mantle\Database\Model\Model_Exception;
@@ -26,6 +27,7 @@ use const Byline_Manager\PROFILE_POST_TYPE;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
+#[FactoryFor( Post::class )]
 class Byline_Manager_Factory extends Factory {
 	use With_Meta;
 
@@ -33,13 +35,6 @@ class Byline_Manager_Factory extends Factory {
 	 * Post type to use.
 	 */
 	public const POST_TYPE = 'profile';
-
-	/**
-	 * Model to use when creating objects.
-	 *
-	 * @var class-string<TModel>
-	 */
-	protected string $model = Post::class;
 
 	/**
 	 * Get the Byline Manager profile by user ID.
