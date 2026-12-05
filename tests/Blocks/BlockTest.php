@@ -2,7 +2,7 @@
 namespace Mantle\Tests\Blocks;
 
 use Mantle\Blocks\Attributes\Block;
-use Mantle\Blocks\Attributes\Block_Assets;
+use Mantle\Blocks\Attributes\BlockAssets;
 use Mantle\Blocks\Block as Base_Block;
 use Mantle\Support\Reflector;
 use Mantle\Testing\FrameworkTestCase;
@@ -82,7 +82,7 @@ class BlockTest extends FrameworkTestCase {
 }
 
 #[Block( name: 'hero', namespace: 'acme', dynamic: false, post_types: [ 'post', 'page' ], entry_filename: 'main', attributes: [ 'title' => [ 'type' => 'string' ] ] )]
-#[Block_Assets(
+#[BlockAssets(
 	editor_script: 'https://example.org/editor.js',
 	editor_script_handle: 'hero-editor',
 	editor_script_dependencies: [ 'wp-blocks' ],

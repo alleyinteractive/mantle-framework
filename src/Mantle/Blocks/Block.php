@@ -12,7 +12,7 @@ namespace Mantle\Blocks;
 use InvalidArgumentException;
 use LogicException;
 use Mantle\Blocks\Attributes\Block as Block_Attribute;
-use Mantle\Blocks\Attributes\Block_Assets;
+use Mantle\Blocks\Attributes\BlockAssets;
 use Mantle\Contracts\Block as Block_Contract;
 use Mantle\Facade\View_Loader;
 use Mantle\Http\View\View;
@@ -24,7 +24,7 @@ use Throwable;
 /**
  * Abstract class that handles the majority of Gutenberg Block
  * registration. Configure a block with the {@see Block_Attribute} and
- * {@see Block_Assets} attributes.
+ * {@see BlockAssets} attributes.
  */
 abstract class Block implements Block_Contract {
 
@@ -41,8 +41,8 @@ abstract class Block implements Block_Contract {
 	/**
 	 * Get the block's asset overrides, if any.
 	 */
-	final protected function get_assets_config(): ?Block_Assets {
-		return Reflector::class_attribute( $this, Block_Assets::class );
+	final protected function get_assets_config(): ?BlockAssets {
+		return Reflector::class_attribute( $this, BlockAssets::class );
 	}
 
 	/**

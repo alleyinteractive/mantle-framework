@@ -1,6 +1,6 @@
 <?php
 /**
- * Block_Assets class file
+ * BlockAssets class file
  *
  * @package Mantle
  */
@@ -17,7 +17,7 @@ use Attribute;
  * Any value left null falls back to the block's built assets and generated handles.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Block_Assets {
+final readonly class BlockAssets {
 	/**
 	 * Constructor.
 	 *
