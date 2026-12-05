@@ -8,6 +8,8 @@
 namespace Mantle\Database\Model\Concerns;
 
 use Closure;
+use Mantle\Database\Attributes\Hidden;
+use Mantle\Database\Attributes\Visible;
 use function Mantle\Support\Helpers\value;
 
 /**
@@ -28,6 +30,23 @@ trait Hides_Attributes {
 	 * @var string[]
 	 */
 	protected $visible = [];
+
+	/**
+	 * Apply the model's Hidden and Visible attributes.
+	 */
+	public function initialize_hides_attributes(): void {
+		$hidden = static::configuration_attributes( Hidden::class, 'hidden' )[0] ?? null;
+
+		if ( $hidden ) {
+			$this->hidden = $hidden->attributes;
+		}
+
+		$visible = static::configuration_attributes( Visible::class, 'visible' )[0] ?? null;
+
+		if ( $visible ) {
+			$this->visible = $visible->attributes;
+		}
+	}
 
 	/**
 	 * Get the hidden attributes for the model.

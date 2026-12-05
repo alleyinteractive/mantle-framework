@@ -8,6 +8,8 @@
 namespace Mantle\Database\Model;
 
 use Mantle\Contracts;
+use Mantle\Database\Attributes\Alias;
+use Mantle\Database\Attributes\Guarded;
 use Mantle\Support\Helpers;
 
 /**
@@ -17,27 +19,11 @@ use Mantle\Support\Helpers;
  *
  * @method static \Mantle\Database\Factory\Blog_Factory<static, \WP_Site, static> factory( array<mixed>|callable|null $state = null )
  */
+#[Guarded( [ 'site_ID' ] )]
+#[Alias( 'id', 'blog_id' )]
+#[Alias( 'name', 'title' )]
+#[Alias( 'slug', 'path' )]
 class Site extends Model implements Contracts\Database\Core_Object, Contracts\Database\Updatable {
-	/**
-	 * Attributes for the model from the object
-	 *
-	 * @var array<string, string>
-	 */
-	protected static $aliases = [
-		'id'   => 'blog_id',
-		'name' => 'title',
-		'slug' => 'path',
-	];
-
-	/**
-	 * Attributes that are guarded.
-	 *
-	 * @var array<string>
-	 */
-	protected $guarded_attributes = [
-		'site_ID',
-	];
-
 	/**
 	 * Constructor.
 	 *

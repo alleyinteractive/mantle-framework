@@ -8,6 +8,8 @@
 namespace Mantle\Database\Model;
 
 use Mantle\Contracts;
+use Mantle\Database\Attributes\Alias;
+use Mantle\Database\Attributes\Guarded;
 use Mantle\Database\Attributes\ObjectName;
 use Mantle\Support\Helpers;
 
@@ -19,32 +21,16 @@ use Mantle\Support\Helpers;
  * @method static \Mantle\Database\Factory\User_Factory<static, \WP_User, static> factory( array<mixed>|callable|null $state = null )
  */
 #[ObjectName( 'user' )]
+#[Guarded( [ 'ID' ] )]
+#[Alias( 'email', 'user_email' )]
+#[Alias( 'id', 'ID' )]
+#[Alias( 'name', 'display_name' )]
+#[Alias( 'password', 'user_pass' )]
+#[Alias( 'slug', 'user_login' )]
+#[Alias( 'title', 'display_name' )]
 class User extends Model implements Contracts\Database\Core_Object, Contracts\Database\Model_Meta, Contracts\Database\Updatable {
 	use Meta\Model_Meta;
 	use Meta\User_Meta;
-
-	/**
-	 * Attributes for the model from the object
-	 *
-	 * @var array<string, string>
-	 */
-	protected static $aliases = [
-		'email'    => 'user_email',
-		'id'       => 'ID',
-		'name'     => 'display_name',
-		'password' => 'user_pass',
-		'slug'     => 'user_login',
-		'title'    => 'display_name',
-	];
-
-	/**
-	 * Attributes that are guarded.
-	 *
-	 * @var array<string>
-	 */
-	protected $guarded_attributes = [
-		'ID',
-	];
 
 	/**
 	 * Find a model by Object ID.
