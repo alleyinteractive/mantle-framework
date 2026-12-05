@@ -63,8 +63,6 @@ trait Makes_Http_Requests_With_Feeds {
 
 	/**
 	 * Set up the trait.
-	 *
-	 * @todo Convert to Before attribute when PHPUnit 12 is minimum.
 	 */
 	public function makes_http_requests_with_feeds_set_up(): void {
 		$hooks = array_merge( $this->core_feed_hooks, $this->custom_feed_hooks );

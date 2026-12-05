@@ -7,8 +7,6 @@ use Mockery as m;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * TODO: get_listeners
- *
  * @group events
  */
 #[Group( 'events' )]

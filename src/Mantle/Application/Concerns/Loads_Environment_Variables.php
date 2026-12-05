@@ -21,8 +21,6 @@ use Mantle\Support\Environment;
 trait Loads_Environment_Variables {
 	/**
 	 * Load the configuration for the application.
-	 *
-	 * @todo Add cached config usage.
 	 */
 	public function load_environment_variables(): void {
 		try {

@@ -18,8 +18,6 @@ use InvalidArgumentException;
  *
  * @link https://developer.wordpress.org/reference/classes/wp_query/#date-parameters
  *
- * @todo Add support for more complex date queries (mixing AND/OR, etc.).
- *
  * @template TModel of \Mantle\Database\Model\Model
  * @mixin \Mantle\Database\Query\Post_Query_Builder<TModel>
  */
@@ -252,7 +250,6 @@ trait Queries_Dates {
 					];
 					break;
 
-				// TODO: Review if a query for a specific date can be improved.
 				case '=':
 					$date_query[] = [
 						'relation' => 'and',

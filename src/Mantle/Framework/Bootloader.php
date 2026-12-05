@@ -31,8 +31,6 @@ use function Mantle\Support\Helpers\value;
  * context. Removes the need for boilerplate code to be included in projects
  * (ala laravel/laravel) but still allows for the flexibility to do so if they
  * so choose.
- *
- * @todo Add support for console commands.
  */
 class Bootloader implements Contract {
 	use Conditionable;
@@ -202,8 +200,6 @@ class Bootloader implements Contract {
 
 	/**
 	 * Merge additional service providers to the list of providers.
-	 *
-	 * @todo Make this method only support class strings with spread with Mantle 2.0.
 	 *
 	 * @param array<class-string<\Mantle\Support\Service_Provider>>|class-string<\Mantle\Support\Service_Provider> ...$providers List of service providers.
 	 */

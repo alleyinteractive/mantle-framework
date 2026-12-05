@@ -22,8 +22,6 @@ trait Confirmable {
 	 * Confirm before proceeding with the action.
 	 * This method only asks for confirmation in production.
 	 *
-	 * @todo Add CLI flag to allow for bypass.
-	 *
 	 * @param string $warning Warning to the user.
 	 * @return bool True to proceed, false otherwise.
 	 */

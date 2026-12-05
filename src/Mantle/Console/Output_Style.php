@@ -44,7 +44,6 @@ class Output_Style extends SymfonyStyle {
 			->map( static fn ( $row ) => array_combine( $headers, $row ) )
 			->to_array();
 
-		// todo: update to write to output.
 		$fp = fopen( 'php://output', 'wb' );
 
 		if ( ! $fp ) {

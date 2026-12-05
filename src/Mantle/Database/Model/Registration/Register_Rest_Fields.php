@@ -64,8 +64,6 @@ trait Register_Rest_Fields {
 	 * @param ?callable         $get_callback Callback for the field if $field isn't a field.
 	 *
 	 * @throws Model_Exception Thrown on missing REST Registrar.
-	 *
-	 * @todo Allow for creation of a a REST Field from a SML REST Field.
 	 */
 	public static function register_field( $attribute, ?callable $get_callback = null ): REST_Field {
 		if ( ! isset( static::$rest_registrar ) ) {
