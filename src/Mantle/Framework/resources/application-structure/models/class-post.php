@@ -7,20 +7,15 @@
 
 namespace App\Models;
 
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Post as Base_Post;
 use Mantle\Database\Model\Relations\Has_Many;
 
 /**
  * Post Model.
  */
+#[ObjectName( 'post' )]
 class Post extends Base_Post {
-	/**
-	 * Post Type
-	 *
-	 * @var string
-	 */
-	public static $object_name = 'post';
-
 	/**
 	 * Retrieve categories on the post.
 	 */
