@@ -171,7 +171,8 @@ jobs:
       - name: Run PHP Tests
         uses: alleyinteractive/action-test-php@develop
         with:
-          install-command: 'composer require --dev --no-update brianium/paratest && composer update --prefer-dist --no-interaction --no-progress'
+          # ParaTest 7.30 crashes on PHPUnit 13.5 (ReorderPipeline::fromConfiguration() signature change); lift once ParaTest supports it.
+          install-command: 'composer require --dev --no-update brianium/paratest && composer update --prefer-dist --no-interaction --no-progress --with "phpunit/phpunit:<13.5"'
           php-version: '${{ matrix.php }}'
           skip-wordpress-install: 'true'
           test-command: 'WP_PHPUNIT_PATH=vendor/bin/paratest ./vendor/bin/paratest'
