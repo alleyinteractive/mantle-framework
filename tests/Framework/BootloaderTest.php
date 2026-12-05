@@ -146,6 +146,41 @@ class BootloaderTest extends TestCase {
 		$this->assertSame( 'Hello Closure', $response->getContent() );
 	}
 
+	public function test_it_can_setup_routing_with_discovery(): void {
+		add_filter( 'wp_using_themes', static fn () => true, 99 );
+
+		bootloader()
+			->with_routing(
+				callback: static function (): void {
+					Route::get( '/example-shared', static fn () => 'from file' )->name( 'file.shared' )->without_middleware( '*' );
+				},
+				discover: [ __DIR__ . '/Fixtures/Discovered_Routes' ],
+			)
+			->boot();
+
+		$app = app();
+
+		$this->assertTrue( $app->bound( \Mantle\Http\Routing\Route_Discovery::class ) );
+		$this->assertStringEndsWith( '/example-discovered', $app['url']->route( 'discovered' ) );
+
+		$kernel = $app->make( \Mantle\Contracts\Http\Kernel::class );
+
+		$request = Request::create( '/example-discovered' );
+		$app->instance( 'request', $request );
+		$this->assertSame( 'Hello Discovered', $kernel->send_request_through_router( $request )->getContent() );
+
+		// Routes from files are registered before discovered routes and match first.
+		$request = Request::create( '/example-shared' );
+		$app->instance( 'request', $request );
+		$this->assertSame( 'from file', $kernel->send_request_through_router( $request )->getContent() );
+	}
+
+	public function test_it_does_not_discover_routes_by_default(): void {
+		bootloader()->with_routing()->boot();
+
+		$this->assertFalse( app()->bound( \Mantle\Http\Routing\Route_Discovery::class ) );
+	}
+
 	public function test_it_can_setup_providers(): void {
 		$_SERVER['__test_service_provider_register__'] = false;
 		$_SERVER['__test_service_provider_boot__']    = false;
