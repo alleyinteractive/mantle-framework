@@ -1,6 +1,6 @@
 <?php
 /**
- * String_Collection class file
+ * FloatCollection class file
  *
  * @package Mantle
  */
@@ -10,17 +10,17 @@ declare(strict_types=1);
 namespace Mantle\Support;
 
 /**
- * A collection that only holds string items.
+ * A collection that only holds float items.
  *
  * @template TKey of array-key = array-key
  *
- * @extends Strict_Collection<TKey, string>
+ * @extends StrictCollection<TKey, float>
  */
-class String_Collection extends Strict_Collection {
+class FloatCollection extends StrictCollection {
 	/**
 	 * The type every item must be.
 	 */
 	protected function type(): string {
-		return 'string';
+		return 'float';
 	}
 }

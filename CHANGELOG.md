@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Strict collections: `Mantle\Support\Strict_Collection` and its `String_Collection`, `Int_Collection`, `Float_Collection`, and `Bool_Collection` subclasses check every item's type at runtime and throw an `InvalidArgumentException` when a wrong-typed item is added. A subclass can require a class or interface instead. Methods that can change the item type, such as `map()` or `keys()`, return a plain `Collection` when the result no longer matches ([#1057](https://github.com/alleyinteractive/mantle-framework/pull/1057)).
+- Strict collections: `Mantle\Support\StrictCollection` and its `StringCollection`, `IntCollection`, `FloatCollection`, and `BoolCollection` subclasses check every item's type at runtime and throw an `InvalidArgumentException` when a wrong-typed item is added. A subclass can require a class or interface instead. Methods that can change the item type, such as `map()` or `keys()`, return a plain `Collection` when the result no longer matches ([#1057](https://github.com/alleyinteractive/mantle-framework/pull/1057)).
 - `Collection::ensure()` throws an `UnexpectedValueException` unless every item is one of the given types or classes ([#1057](https://github.com/alleyinteractive/mantle-framework/pull/1057)).
 
 ### Fixed

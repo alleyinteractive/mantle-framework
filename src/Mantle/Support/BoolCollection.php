@@ -1,6 +1,6 @@
 <?php
 /**
- * Int_Collection class file
+ * BoolCollection class file
  *
  * @package Mantle
  */
@@ -10,17 +10,17 @@ declare(strict_types=1);
 namespace Mantle\Support;
 
 /**
- * A collection that only holds int items.
+ * A collection that only holds bool items.
  *
  * @template TKey of array-key = array-key
  *
- * @extends Strict_Collection<TKey, int>
+ * @extends StrictCollection<TKey, bool>
  */
-class Int_Collection extends Strict_Collection {
+class BoolCollection extends StrictCollection {
 	/**
 	 * The type every item must be.
 	 */
 	protected function type(): string {
-		return 'int';
+		return 'bool';
 	}
 }

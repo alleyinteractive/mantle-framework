@@ -1,6 +1,6 @@
 <?php
 /**
- * Strict_Collection class file
+ * StrictCollection class file
  *
  * phpcs:disable Squiz.Commenting.FunctionComment.MissingParamComment, Squiz.Commenting.FunctionComment.MissingParamTag
  *
@@ -26,7 +26,7 @@ use function Mantle\Support\Helpers\class_basename;
  *
  * @extends Collection<TKey, TValue>
  */
-abstract class Strict_Collection extends Collection {
+abstract class StrictCollection extends Collection {
 	/**
 	 * The type every item must be: `string`, `int`, `float`, `bool`, `array`,
 	 * or a class or interface name.
