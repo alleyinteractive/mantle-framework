@@ -13,9 +13,9 @@ use Mantle\Contracts\Database\Updatable;
 use Mantle\Contracts\Http\Routing\Url_Routable;
 use Mantle\Contracts\Support\Arrayable;
 use Mantle\Contracts\Support\Jsonable;
-use Mantle\Database\Attributes\Object_Name;
-use Mantle\Database\Attributes\Primary_Key;
-use Mantle\Database\Attributes\Query_Builder;
+use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\PrimaryKey;
+use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Query\Builder;
 use Mantle\Support\Collection;
 use Mantle\Support\Forward_Calls;
@@ -132,12 +132,12 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	}
 
 	/**
-	 * Query builder class to use, from the model's Query_Builder attribute.
+	 * Query builder class to use, from the model's QueryBuilder attribute.
 	 *
 	 * @return class-string<\Mantle\Database\Query\Builder>|null
 	 */
 	public static function get_query_builder_class(): ?string {
-		return Reflector::class_attribute( static::class, Query_Builder::class )?->builder;
+		return Reflector::class_attribute( static::class, QueryBuilder::class )?->builder;
 	}
 
 	/**
@@ -333,10 +333,10 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	protected static function boot() { }
 
 	/**
-	 * Get the object type for the model from its Object_Name attribute, or infer it from the class name.
+	 * Get the object type for the model from its ObjectName attribute, or infer it from the class name.
 	 */
 	public static function get_object_name(): ?string {
-		$attribute = static::configuration_attributes( Object_Name::class, 'object_name' )[0] ?? null;
+		$attribute = static::configuration_attributes( ObjectName::class, 'object_name' )[0] ?? null;
 
 		if ( $attribute ) {
 			return $attribute->name;
@@ -501,10 +501,10 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	}
 
 	/**
-	 * Get the primary key column from the model's Primary_Key attribute, defaulting to `id`.
+	 * Get the primary key column from the model's PrimaryKey attribute, defaulting to `id`.
 	 */
 	public static function get_primary_key(): string {
-		return static::configuration_attributes( Primary_Key::class, 'primary_key' )[0]->name ?? static::$primary_key;
+		return static::configuration_attributes( PrimaryKey::class, 'primary_key' )[0]->name ?? static::$primary_key;
 	}
 
 	/**

@@ -7,14 +7,14 @@
 
 namespace App\Models;
 
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Relations\Has_Many;
 use Mantle\Database\Model\Term;
 
 /**
  * Category Model.
  */
-#[Object_Name( 'category' )]
+#[ObjectName( 'category' )]
 class Category extends Term {
 	/**
 	 * Retrieve the category's posts.

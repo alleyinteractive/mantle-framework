@@ -1,7 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Builder\Post_Query_Relationships;
 
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Relations\Has_One;
 use Mantle\Database\Model\Relations\Has_Many;
@@ -92,7 +92,7 @@ class PostQueryRelationshipsTest extends FrameworkTestCase {
 	}
 }
 
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
@@ -112,7 +112,7 @@ class Testable_Post extends Post {
 	}
 }
 
-#[Object_Name( 'sponsor' )]
+#[ObjectName( 'sponsor' )]
 class Testable_Sponsor extends Post {
 	/** @use Relationships<static> */
 	use Relationships;
@@ -132,7 +132,7 @@ class Testable_Sponsor extends Post {
 	}
 }
 
-#[Object_Name( 'post_tag' )]
+#[ObjectName( 'post_tag' )]
 class Testable_Tag_Relationships extends Term {
 	/** @use Relationships<static> */
 	use Relationships;

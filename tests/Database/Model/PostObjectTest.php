@@ -3,7 +3,7 @@ namespace Mantle\Tests\Database\Model;
 
 use Carbon\Carbon;
 use Mantle\Contracts\Database\Registrable;
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Attachment;
 use Mantle\Database\Model\Dates\Model_Date_Proxy;
 use Mantle\Database\Model\Model_Exception;
@@ -575,7 +575,7 @@ class PostObjectTest extends FrameworkTestCase {
 	}
 }
 
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post extends Post {
 	/**
 	 * Allow testing the 'test_key' attribute.
@@ -585,7 +585,7 @@ class Testable_Post extends Post {
 	}
 }
 
-#[Object_Name( 'example-post-type' )]
+#[ObjectName( 'example-post-type' )]
 class Test_Post_Type extends Post implements Registrable {
 	use Register_Post_Type;
 
@@ -610,7 +610,7 @@ class Test_Post_Type extends Post implements Registrable {
 	}
 }
 
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post_With_Accessor extends Post {
 	public function get_post_title_attribute( string $value ): string {
 		return 'Prefixed ' . $value;

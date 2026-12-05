@@ -9,7 +9,7 @@ namespace Mantle\Database\Model;
 
 use InvalidArgumentException;
 use Mantle\Contracts\Database\Updatable;
-use Mantle\Database\Attributes\Query_Builder;
+use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Attributes\Table;
 use Mantle\Database\Query\Database_Query_Builder;
 use Mantle\Support\Reflector;
@@ -26,7 +26,7 @@ use function Mantle\Support\Helpers\class_basename;
  * such models, allowing you to define the table name and handle basic CRUD
  * operations.
  */
-#[Query_Builder( Database_Query_Builder::class )]
+#[QueryBuilder( Database_Query_Builder::class )]
 abstract class Database_Table_Model extends Model implements Updatable {
 	/**
 	 * The table name for the model from its Table attribute, without the site's table prefix.

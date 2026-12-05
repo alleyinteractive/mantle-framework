@@ -7,11 +7,11 @@
 
 namespace {{ namespace }};
 
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Term;
 
 /**
  * {{ class }} Model.
  */
-#[Object_Name( '{{ object_name }}' )]
+#[ObjectName( '{{ object_name }}' )]
 class {{ class }} extends Term {}

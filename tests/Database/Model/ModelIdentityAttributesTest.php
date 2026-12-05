@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Mantle\Tests\Database\Model;
 
-use Mantle\Database\Attributes\Object_Name;
-use Mantle\Database\Attributes\Primary_Key;
-use Mantle\Database\Attributes\Query_Builder;
+use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\PrimaryKey;
+use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Attributes\Table;
 use Mantle\Database\Model\Attachment;
 use Mantle\Database\Model\Database_Table_Model;
@@ -72,12 +72,12 @@ class ModelIdentityAttributesTest extends FrameworkTestCase {
 	}
 }
 
-#[Object_Name( 'identity_book' )]
+#[ObjectName( 'identity_book' )]
 class Testable_Identity_Book extends Post {}
 
 class Testable_Identity_Child_Book extends Testable_Identity_Book {}
 
-#[Object_Name( 'identity_novel' )]
+#[ObjectName( 'identity_novel' )]
 class Testable_Identity_Novel extends Testable_Identity_Book {}
 
 class Testable_Identity_Inferred extends Post {}
@@ -86,7 +86,7 @@ class Testable_Identity_Legacy_Media extends Attachment {
 	public static $object_name = 'identity_legacy_media';
 }
 
-#[Object_Name( 'identity_attribute_media' )]
+#[ObjectName( 'identity_attribute_media' )]
 class Testable_Identity_Attribute_Media extends Testable_Identity_Legacy_Media {}
 
 /**
@@ -94,12 +94,12 @@ class Testable_Identity_Attribute_Media extends Testable_Identity_Legacy_Media {
  */
 class Testable_Identity_Query_Builder extends Post_Query_Builder {}
 
-#[Object_Name( 'post' )]
-#[Query_Builder( Testable_Identity_Query_Builder::class )]
+#[ObjectName( 'post' )]
+#[QueryBuilder( Testable_Identity_Query_Builder::class )]
 class Testable_Identity_Custom_Builder extends Post {}
 
 #[Table( 'identity_records' )]
-#[Primary_Key( 'record_id' )]
+#[PrimaryKey( 'record_id' )]
 class Testable_Identity_Table_Model extends Database_Table_Model {}
 
 class TestableIdentityInferredTable extends Database_Table_Model {}

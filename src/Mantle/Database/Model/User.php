@@ -8,7 +8,7 @@
 namespace Mantle\Database\Model;
 
 use Mantle\Contracts;
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Support\Helpers;
 
 /**
@@ -18,7 +18,7 @@ use Mantle\Support\Helpers;
  *
  * @method static \Mantle\Database\Factory\User_Factory<static, \WP_User, static> factory( array<mixed>|callable|null $state = null )
  */
-#[Object_Name( 'user' )]
+#[ObjectName( 'user' )]
 class User extends Model implements Contracts\Database\Core_Object, Contracts\Database\Model_Meta, Contracts\Database\Updatable {
 	use Meta\Model_Meta;
 	use Meta\User_Meta;

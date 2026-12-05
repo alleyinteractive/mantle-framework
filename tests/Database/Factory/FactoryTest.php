@@ -2,7 +2,7 @@
 
 namespace Mantle\Tests\Database\Factory;
 
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Factory;
 use Mantle\Database\Factory\Post_Factory;
 use Mantle\Database\Model;
@@ -283,13 +283,13 @@ class FactoryTest extends FrameworkTestCase {
 	}
 }
 
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post extends Model\Post {}
 
 /**
  * @method static Testable_Post_Factory<static> factory()
  */
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post_With_Factory extends Model\Post {
 	protected static function new_factory(): Factory\Factory|string|null {
 		return app()->make( Testable_Post_Factory::class );
@@ -299,14 +299,14 @@ class Testable_Post_With_Factory extends Model\Post {
 /**
  * @method static Testable_Post_Factory<static> factory()
  */
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post_With_Factory_String extends Model\Post {
 	protected static function new_factory(): Factory\Factory|string|null {
 		return Testable_Post_Factory::class;
 	}
 }
 
-#[Object_Name( 'category' )]
+#[ObjectName( 'category' )]
 class Testable_Category extends Model\Term {}
 
 /**
@@ -330,10 +330,10 @@ class Testable_Post_Factory extends Factory\Post_Factory {
 	}
 }
 
-#[Object_Name( 'custom_post_type' )]
+#[ObjectName( 'custom_post_type' )]
 class Testable_Custom_Post_Type extends Model\Post {}
 
-#[Object_Name( 'custom_taxonomy' )]
+#[ObjectName( 'custom_taxonomy' )]
 class Testable_Custom_Taxonomy extends Model\Term {}
 
 /**

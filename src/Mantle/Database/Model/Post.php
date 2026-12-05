@@ -10,7 +10,7 @@ namespace Mantle\Database\Model;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Mantle\Contracts;
-use Mantle\Database\Attributes\Query_Builder;
+use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Model\Relations\Belongs_To;
 use Mantle\Database\Query\Builder;
 use Mantle\Database\Query\Post_Query_Builder;
@@ -92,7 +92,7 @@ use function Mantle\Support\Helpers\stringable;
  * @method static \Mantle\Database\Query\Post_Query_Builder<static> newer_than( DateTimeInterface|int $date, string $column = 'post_date' )
  * @method static \Mantle\Database\Query\Post_Query_Builder<static> newer_than_or_equal_to( DateTimeInterface|int $date, string $column = 'post_date' )
  */
-#[Query_Builder( Post_Query_Builder::class )]
+#[QueryBuilder( Post_Query_Builder::class )]
 class Post extends Model implements Contracts\Database\Core_Object, Contracts\Database\Model_Meta, Contracts\Database\Updatable {
 	/** @use Concerns\Has_Relationships<static> */
 	use Concerns\Has_Relationships;
@@ -195,7 +195,7 @@ class Post extends Model implements Contracts\Database\Core_Object, Contracts\Da
 			eval( // phpcs:ignore Squiz.PHP.Eval.Discouraged
 				<<<PHP
 namespace {$namespace} {
-	#[\\Mantle\\Database\\Attributes\\Object_Name( '{$post_type}' )]
+	#[\\Mantle\\Database\\Attributes\\ObjectName( '{$post_type}' )]
 	class {$class_name} extends Post {
 	}
 }

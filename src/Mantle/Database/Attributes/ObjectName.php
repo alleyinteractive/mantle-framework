@@ -1,6 +1,6 @@
 <?php
 /**
- * Object_Name class file
+ * ObjectName class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * The object name a model represents: its post type, taxonomy, or other object type.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Object_Name {
+final readonly class ObjectName {
 	/**
 	 * Constructor.
 	 *

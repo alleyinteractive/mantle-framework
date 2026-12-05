@@ -2,7 +2,7 @@
 namespace Mantle\Tests\Database\Model;
 
 use Mantle\Contracts\Database\Registrable;
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Registration\Register_Taxonomy;
 use Mantle\Database\Model\Term;
@@ -144,10 +144,10 @@ class TermObjectTest extends FrameworkTestCase {
 	}
 }
 
-#[Object_Name( 'category' )]
+#[ObjectName( 'category' )]
 class Testable_Category extends Term {}
 
-#[Object_Name( 'post_tag' )]
+#[ObjectName( 'post_tag' )]
 class Testable_Tag extends Term {}
 
 class Example_Taxonomy extends Term implements Registrable {

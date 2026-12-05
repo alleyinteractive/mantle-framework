@@ -1,7 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Builder;
 
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Term;
 use Mantle\Database\Query\Term_Query_Builder as Builder;
 use Mantle\Testing\FrameworkTestCase;
@@ -215,11 +215,11 @@ class TermQueryBuilderTest extends FrameworkTestCase {
 /**
  * @method static int count()
  */
-#[Object_Name( 'post_tag' )]
+#[ObjectName( 'post_tag' )]
 class Testable_Tag extends Term {}
 
-#[Object_Name( 'category' )]
+#[ObjectName( 'category' )]
 class Testable_Category extends Term {}
 
-#[Object_Name( 'post_tag' )]
+#[ObjectName( 'post_tag' )]
 class Testable_Tag_Term extends Term {}

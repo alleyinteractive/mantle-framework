@@ -1,7 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Model;
 use Mantle\Database\Model\Post;
 use Mantle\Testing\FrameworkTestCase;
@@ -196,7 +196,7 @@ class Testable_Model extends Model {
 	}
 }
 
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post_For_Appending extends Post {
 	protected $appends = [ 'included_append' ];
 

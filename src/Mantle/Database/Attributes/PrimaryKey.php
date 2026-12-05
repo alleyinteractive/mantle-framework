@@ -1,6 +1,6 @@
 <?php
 /**
- * Primary_Key class file
+ * PrimaryKey class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * The primary key column of a model.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Primary_Key {
+final readonly class PrimaryKey {
 	/**
 	 * Constructor.
 	 *

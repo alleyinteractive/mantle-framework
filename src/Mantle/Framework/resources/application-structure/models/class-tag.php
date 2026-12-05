@@ -7,14 +7,14 @@
 
 namespace App\Models;
 
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Relations\Has_Many;
 use Mantle\Database\Model\Term;
 
 /**
  * Tag Model.
  */
-#[Object_Name( 'post_tag' )]
+#[ObjectName( 'post_tag' )]
 class Tag extends Term {
 	/**
 	 * Retrieve the tag's posts.

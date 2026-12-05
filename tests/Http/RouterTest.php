@@ -3,7 +3,7 @@
 namespace Mantle\Tests\Http;
 
 use Mantle\Application\Application;
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Post;
 use Mantle\Events\Dispatcher;
 use Mantle\Http\Request;
@@ -606,7 +606,7 @@ class Routing_Test_User_Model extends Post {
 	}
 }
 
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Routing_Test_Post_Model extends Post {}
 
 class Testable_Middleware_Router {

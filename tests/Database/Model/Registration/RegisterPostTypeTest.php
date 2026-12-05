@@ -3,7 +3,7 @@ namespace Mantle\Tests\Database\Model\Registration;
 
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Contracts\Database\Registrable_Fields;
-use Mantle\Database\Attributes\Object_Name;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
@@ -131,7 +131,7 @@ class RegisterPostTypeTest extends FrameworkTestCase {
 	}
 }
 
-#[Object_Name( 'test-post-type' )]
+#[ObjectName( 'test-post-type' )]
 class Testable_Registration_Post_Type extends Post implements Registrable {
 	use Register_Post_Type;
 
@@ -140,7 +140,7 @@ class Testable_Registration_Post_Type extends Post implements Registrable {
 	}
 }
 
-#[Object_Name( 'test-post-type' )]
+#[ObjectName( 'test-post-type' )]
 class Testable_Registration_Post_Type_Fluent extends Post implements Registrable {
 	use Register_Post_Type;
 
@@ -152,7 +152,7 @@ class Testable_Registration_Post_Type_Fluent extends Post implements Registrable
 	}
 }
 
-#[Object_Name( 'post' )]
+#[ObjectName( 'post' )]
 class Testable_Post_Type_With_Fields extends Post implements Registrable_Fields {
 	use Register_Rest_Fields;
 

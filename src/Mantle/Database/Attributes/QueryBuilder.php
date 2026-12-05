@@ -1,6 +1,6 @@
 <?php
 /**
- * Query_Builder class file
+ * QueryBuilder class file
  *
  * @package Mantle
  */
@@ -16,7 +16,7 @@ use Mantle\Database\Query\Builder;
  * The query builder a model's queries are built with.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Query_Builder {
+final readonly class QueryBuilder {
 	/**
 	 * Constructor.
 	 *
