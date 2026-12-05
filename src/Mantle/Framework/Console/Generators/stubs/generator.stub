@@ -7,33 +7,14 @@
 
 namespace {{ namespace }};
 
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Framework\Console\Generators\Stub_Generator_Command;
 
 /**
  * {{ class }} Generator Command.
  */
+#[ConsoleCommand( name: 'make:{{ class }}', description: 'Generate a {{ class }}.' )]
 class {{ class }}_Make_Command extends Stub_Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:{{ class }}';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a {{ class }}.';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name}';
-
 	/**
 	 * The type of class being generated.
 	 *

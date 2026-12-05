@@ -7,6 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\ConsoleCommand;
 use LogicException;
 use Mantle\Contracts\Application;
 use Mantle\Contracts\Console\Kernel;
@@ -17,21 +18,11 @@ use Throwable;
 /**
  * Clear Config Cache Command
  */
+#[ConsoleCommand(
+	name: 'config:cache',
+	description: 'Delete the local Mantle cache for the configuration.',
+)]
 class Config_Cache_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'config:cache';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Delete the local Mantle cache for the configuration.';
-
 	/**
 	 * Filesystem instance.
 	 *

@@ -23,9 +23,7 @@ class Closure_Command extends Command {
 	 * @param Closure $callback
 	 */
 	public function __construct( string $signature, protected Closure $callback ) {
-		$this->signature = $signature;
-
-		$this->set_definition_from_signature();
+		$this->set_definition_from_signature( $signature );
 	}
 
 	/**

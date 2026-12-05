@@ -7,39 +7,22 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Argument;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Nette\PhpGenerator\PhpFile;
 
 /**
  * Event Listener Generator Command
  */
+#[ConsoleCommand( name: 'make:listener', description: 'Generate an event listener.' )]
+#[Argument( 'event' )]
 class Listener_Make_Command extends Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:listener';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate an event listener.';
-
 	/**
 	 * The type of class being generated.
 	 *
 	 * @var string
 	 */
 	protected $type = 'Listeners';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name} {event}';
 
 	/**
 	 * Build the generated file.
