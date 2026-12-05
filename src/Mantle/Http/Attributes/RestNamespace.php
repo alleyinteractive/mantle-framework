@@ -1,6 +1,6 @@
 <?php
 /**
- * Rest_Namespace class file
+ * RestNamespace class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * Register a controller's routes with the WordPress REST API under a namespace.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Rest_Namespace {
+final readonly class RestNamespace {
 	/**
 	 * Constructor.
 	 *

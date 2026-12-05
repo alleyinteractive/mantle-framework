@@ -132,7 +132,7 @@ class RouteDiscoveryTest extends FrameworkTestCase {
 		$this->assertSame( 'books.update:7', $router->dispatch( Request::create( '/books/7', 'PATCH' ) )?->getContent() );
 		$this->assertSame( 'books.both', $router->dispatch( Request::create( '/books/both', 'POST' ) )?->getContent() );
 
-		// Without_Middleware removes the class middleware.
+		// WithoutMiddleware removes the class middleware.
 		$response = $router->dispatch( Request::create( '/books', 'POST' ) );
 		$this->assertSame( 'books.store', $response?->getContent() );
 		$this->assertNull( $response->headers->get( 'X-Discovered' ) );

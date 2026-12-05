@@ -1,6 +1,6 @@
 <?php
 /**
- * Without_Middleware class file
+ * WithoutMiddleware class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * Exclude middleware from every route in a controller, or from one controller method.
  */
 #[Attribute( Attribute::TARGET_CLASS | Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE )]
-final readonly class Without_Middleware {
+final readonly class WithoutMiddleware {
 	/**
 	 * Constructor.
 	 *

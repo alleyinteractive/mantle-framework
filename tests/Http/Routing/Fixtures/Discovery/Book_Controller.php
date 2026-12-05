@@ -5,17 +5,17 @@ use Mantle\Http\Attributes\Any;
 use Mantle\Http\Attributes\Delete;
 use Mantle\Http\Attributes\Get;
 use Mantle\Http\Attributes\Middleware;
-use Mantle\Http\Attributes\Name_Prefix;
+use Mantle\Http\Attributes\NamePrefix;
 use Mantle\Http\Attributes\Patch;
 use Mantle\Http\Attributes\Post;
 use Mantle\Http\Attributes\Prefix;
 use Mantle\Http\Attributes\Put;
 use Mantle\Http\Attributes\Route;
-use Mantle\Http\Attributes\Without_Middleware;
+use Mantle\Http\Attributes\WithoutMiddleware;
 use Mantle\Http\Controller;
 
 #[Prefix( '/books' )]
-#[Name_Prefix( 'books.' )]
+#[NamePrefix( 'books.' )]
 #[Middleware( Header_Middleware::class )]
 class Book_Controller extends Controller {
 	#[Get( '/', name: 'index' )]
@@ -29,7 +29,7 @@ class Book_Controller extends Controller {
 	}
 
 	#[Post( '/' )]
-	#[Without_Middleware( Header_Middleware::class )]
+	#[WithoutMiddleware( Header_Middleware::class )]
 	public function store(): string {
 		return 'books.store';
 	}

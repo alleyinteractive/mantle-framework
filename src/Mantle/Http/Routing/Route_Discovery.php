@@ -12,11 +12,11 @@ namespace Mantle\Http\Routing;
 use LogicException;
 use Mantle\Filesystem\Filesystem;
 use Mantle\Http\Attributes\Middleware;
-use Mantle\Http\Attributes\Name_Prefix;
+use Mantle\Http\Attributes\NamePrefix;
 use Mantle\Http\Attributes\Prefix;
-use Mantle\Http\Attributes\Rest_Namespace;
+use Mantle\Http\Attributes\RestNamespace;
 use Mantle\Http\Attributes\Route as Route_Attribute;
-use Mantle\Http\Attributes\Without_Middleware;
+use Mantle\Http\Attributes\WithoutMiddleware;
 use Mantle\Support\Arr;
 use Mantle\Support\Reflector;
 use PhpToken;
@@ -119,12 +119,12 @@ class Route_Discovery {
 		}
 
 		$prefix         = Reflector::class_attribute( $controller, Prefix::class )->prefix ?? '';
-		$name_prefix    = Reflector::class_attribute( $controller, Name_Prefix::class )->prefix ?? '';
-		$rest_namespace = Reflector::class_attribute( $controller, Rest_Namespace::class )?->namespace;
+		$name_prefix    = Reflector::class_attribute( $controller, NamePrefix::class )->prefix ?? '';
+		$rest_namespace = Reflector::class_attribute( $controller, RestNamespace::class )?->namespace;
 
 		// Parent class attributes come first so their middleware runs first.
 		$class_middleware = static::middleware_from( array_reverse( Reflector::class_attributes( $controller, Middleware::class ) ) );
-		$class_without    = static::middleware_from( array_reverse( Reflector::class_attributes( $controller, Without_Middleware::class ) ) );
+		$class_without    = static::middleware_from( array_reverse( Reflector::class_attributes( $controller, WithoutMiddleware::class ) ) );
 
 		$routes = [];
 
@@ -136,7 +136,7 @@ class Route_Discovery {
 			}
 
 			$method_middleware = static::middleware_from( Reflector::method_attributes( $controller, $method->name, Middleware::class ) );
-			$method_without    = static::middleware_from( Reflector::method_attributes( $controller, $method->name, Without_Middleware::class ) );
+			$method_without    = static::middleware_from( Reflector::method_attributes( $controller, $method->name, WithoutMiddleware::class ) );
 
 			foreach ( $attributes as $attribute ) {
 				$routes[] = [
@@ -255,7 +255,7 @@ class Route_Discovery {
 	/**
 	 * Flatten middleware attributes into a list of middleware.
 	 *
-	 * @param array<Middleware|Without_Middleware> $attributes Middleware attributes.
+	 * @param array<Middleware|WithoutMiddleware> $attributes Middleware attributes.
 	 * @return list<string>
 	 */
 	protected static function middleware_from( array $attributes ): array {

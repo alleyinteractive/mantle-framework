@@ -3,10 +3,10 @@ namespace Mantle\Tests\Http\Routing\Fixtures\Discovery;
 
 use Mantle\Http\Attributes\Get;
 use Mantle\Http\Attributes\Post;
-use Mantle\Http\Attributes\Rest_Namespace;
+use Mantle\Http\Attributes\RestNamespace;
 use Mantle\Http\Controller;
 
-#[Rest_Namespace( 'discovery/v1' )]
+#[RestNamespace( 'discovery/v1' )]
 class Rest_Book_Controller extends Controller {
 	/**
 	 * @return array<string, bool>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Name_Prefix class file
+ * NamePrefix class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * Prefix the name of every named route in a controller.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Name_Prefix {
+final readonly class NamePrefix {
 	/**
 	 * Constructor.
 	 *
