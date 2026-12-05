@@ -4,12 +4,12 @@ namespace Mantle\Tests\Support;
 use ArrayObject;
 use Countable;
 use InvalidArgumentException;
-use Mantle\Support\Bool_Collection;
+use Mantle\Support\BoolCollection;
 use Mantle\Support\Collection;
-use Mantle\Support\Float_Collection;
-use Mantle\Support\Int_Collection;
-use Mantle\Support\Strict_Collection;
-use Mantle\Support\String_Collection;
+use Mantle\Support\FloatCollection;
+use Mantle\Support\IntCollection;
+use Mantle\Support\StrictCollection;
+use Mantle\Support\StringCollection;
 use Mantle\Support\Stringable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -18,29 +18,29 @@ use UnexpectedValueException;
 
 class StrictCollectionTest extends TestCase {
 	public function test_it_accepts_matching_items(): void {
-		$this->assertSame( [ 'a', 'b' ], ( new String_Collection( [ 'a', 'b' ] ) )->all() );
-		$this->assertSame( [ 1, 2 ], Int_Collection::make( [ 1, 2 ] )->all() );
-		$this->assertSame( [ 1.5 ], Float_Collection::make( [ 1.5 ] )->all() );
-		$this->assertSame( [ true, false ], Bool_Collection::make( [ true, false ] )->all() );
-		$this->assertSame( [], String_Collection::empty()->all() );
+		$this->assertSame( [ 'a', 'b' ], ( new StringCollection( [ 'a', 'b' ] ) )->all() );
+		$this->assertSame( [ 1, 2 ], IntCollection::make( [ 1, 2 ] )->all() );
+		$this->assertSame( [ 1.5 ], FloatCollection::make( [ 1.5 ] )->all() );
+		$this->assertSame( [ true, false ], BoolCollection::make( [ true, false ] )->all() );
+		$this->assertSame( [], StringCollection::empty()->all() );
 	}
 
 	/**
-	 * @return array<string, array{class-string<Strict_Collection>, array<mixed>}>
+	 * @return array<string, array{class-string<StrictCollection>, array<mixed>}>
 	 */
 	public static function invalid_items(): array {
 		return [
-			'int in string'    => [ String_Collection::class, [ 'a', 1 ] ],
-			'numeric string'   => [ Int_Collection::class, [ '1' ] ],
-			'int in float'     => [ Float_Collection::class, [ 1 ] ],
-			'int in bool'      => [ Bool_Collection::class, [ 1 ] ],
-			'null'             => [ String_Collection::class, [ null ] ],
-			'object in string' => [ String_Collection::class, [ new stdClass() ] ],
+			'int in string'    => [ StringCollection::class, [ 'a', 1 ] ],
+			'numeric string'   => [ IntCollection::class, [ '1' ] ],
+			'int in float'     => [ FloatCollection::class, [ 1 ] ],
+			'int in bool'      => [ BoolCollection::class, [ 1 ] ],
+			'null'             => [ StringCollection::class, [ null ] ],
+			'object in string' => [ StringCollection::class, [ new stdClass() ] ],
 		];
 	}
 
 	/**
-	 * @param class-string<Strict_Collection> $class
+	 * @param class-string<StrictCollection> $class
 	 * @param array<mixed>                    $items
 	 */
 	#[DataProvider( 'invalid_items' )]
@@ -52,13 +52,13 @@ class StrictCollectionTest extends TestCase {
 
 	public function test_exception_message_names_types_and_key(): void {
 		$this->expectException( InvalidArgumentException::class );
-		$this->expectExceptionMessage( 'String_Collection only accepts [string] items, but [int] was found at key [foo].' );
+		$this->expectExceptionMessage( 'StringCollection only accepts [string] items, but [int] was found at key [foo].' );
 
-		new String_Collection( [ 'foo' => 1 ] ); // @phpstan-ignore argument.type (an int item is the point of the test)
+		new StringCollection( [ 'foo' => 1 ] ); // @phpstan-ignore argument.type (an int item is the point of the test)
 	}
 
 	public function test_it_supports_class_types(): void {
-		$collection = new class( [ new ArrayObject() ] ) extends Strict_Collection {
+		$collection = new class( [ new ArrayObject() ] ) extends StrictCollection {
 			protected function type(): string {
 				return Countable::class;
 			}
@@ -98,7 +98,7 @@ class StrictCollectionTest extends TestCase {
 
 	#[DataProvider( 'mutations' )]
 	public function test_it_rejects_invalid_items_on_mutation( callable $mutation ): void {
-		$collection = new String_Collection( [ 'a', 'b' ] );
+		$collection = new StringCollection( [ 'a', 'b' ] );
 
 		try {
 			$mutation( $collection );
@@ -110,7 +110,7 @@ class StrictCollectionTest extends TestCase {
 	}
 
 	public function test_valid_mutations_are_applied(): void {
-		$collection = new String_Collection( [ 'a' ] );
+		$collection = new StringCollection( [ 'a' ] );
 
 		$collection->push( 'b' )->add( 'c' )->put( 'key', 'd' )->prepend( 'z' );
 		$collection[] = 'e';
@@ -120,28 +120,28 @@ class StrictCollectionTest extends TestCase {
 	}
 
 	public function test_type_preserving_methods_keep_the_strict_class(): void {
-		$collection = new Int_Collection( [ 3, 1, 2, 2 ] );
+		$collection = new IntCollection( [ 3, 1, 2, 2 ] );
 
-		$this->assertSame( Int_Collection::class, ( $collection->filter( fn ( $i ) => $i > 1 ) )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->sort() )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->unique() )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->values() )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->reverse() )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->slice( 1 ) )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->merge( [ 4 ] ) )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->duplicates() )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->key_by( fn ( $i ) => "k{$i}" ) )::class );
+		$this->assertSame( IntCollection::class, ( $collection->filter( fn ( $i ) => $i > 1 ) )::class );
+		$this->assertSame( IntCollection::class, ( $collection->sort() )::class );
+		$this->assertSame( IntCollection::class, ( $collection->unique() )::class );
+		$this->assertSame( IntCollection::class, ( $collection->values() )::class );
+		$this->assertSame( IntCollection::class, ( $collection->reverse() )::class );
+		$this->assertSame( IntCollection::class, ( $collection->slice( 1 ) )::class );
+		$this->assertSame( IntCollection::class, ( $collection->merge( [ 4 ] ) )::class );
+		$this->assertSame( IntCollection::class, ( $collection->duplicates() )::class );
+		$this->assertSame( IntCollection::class, ( $collection->key_by( fn ( $i ) => "k{$i}" ) )::class );
 	}
 
 	public function test_map_keeps_the_strict_class_when_results_match(): void {
-		$result = String_Collection::make( [ 'a', 'b' ] )->map( fn ( $v ) => strtoupper( $v ) );
+		$result = StringCollection::make( [ 'a', 'b' ] )->map( fn ( $v ) => strtoupper( $v ) );
 
-		$this->assertInstanceOf( String_Collection::class, $result );
+		$this->assertInstanceOf( StringCollection::class, $result );
 		$this->assertSame( [ 'A', 'B' ], $result->all() );
 	}
 
 	public function test_map_falls_back_to_a_base_collection(): void {
-		$result = String_Collection::make( [ 'a', 'bb' ] )->map( fn ( $v ) => strlen( $v ) );
+		$result = StringCollection::make( [ 'a', 'bb' ] )->map( fn ( $v ) => strlen( $v ) );
 
 		$this->assertSame( Collection::class, $result::class );
 		$this->assertSame( [ 1, 2 ], $result->all() );
@@ -175,14 +175,14 @@ class StrictCollectionTest extends TestCase {
 	 */
 	#[DataProvider( 'type_changing_methods' )]
 	public function test_type_changing_methods_fall_back_to_a_base_collection( callable $method, array $expected ): void {
-		$result = $method( new String_Collection( [ 'a', 'bb' ] ) );
+		$result = $method( new StringCollection( [ 'a', 'bb' ] ) );
 
 		$this->assertInstanceOf( Collection::class, $result );
 		$this->assertEquals( $expected, $result->all() );
 	}
 
 	public function test_type_changing_methods_on_nested_values(): void {
-		$collection = new class( [ [ 'a', [ 'b' ] ], [ 'c' ] ] ) extends Strict_Collection {
+		$collection = new class( [ [ 'a', [ 'b' ] ], [ 'c' ] ] ) extends StrictCollection {
 			protected function type(): string {
 				return 'array';
 			}
@@ -196,23 +196,23 @@ class StrictCollectionTest extends TestCase {
 	}
 
 	public function test_int_collection_keeps_its_class_for_int_results(): void {
-		$collection = new Int_Collection( [ 1, 2 ] );
+		$collection = new IntCollection( [ 1, 2 ] );
 
-		$this->assertSame( Int_Collection::class, ( $collection->keys() )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->map( fn ( $i ) => $i * 2 ) )::class );
-		$this->assertSame( Int_Collection::class, ( $collection->map_to_integers() )::class );
+		$this->assertSame( IntCollection::class, ( $collection->keys() )::class );
+		$this->assertSame( IntCollection::class, ( $collection->map( fn ( $i ) => $i * 2 ) )::class );
+		$this->assertSame( IntCollection::class, ( $collection->map_to_integers() )::class );
 	}
 
 	public function test_trim_on_a_non_string_collection(): void {
-		$result = Int_Collection::make( [ 1, 2 ] )->trim();
+		$result = IntCollection::make( [ 1, 2 ] )->trim();
 
 		$this->assertSame( Collection::class, $result::class );
 		$this->assertSame( [ '1', '2' ], $result->all() );
-		$this->assertInstanceOf( String_Collection::class, String_Collection::make( [ ' a ' ] )->trim() );
+		$this->assertInstanceOf( StringCollection::class, StringCollection::make( [ ' a ' ] )->trim() );
 	}
 
 	public function test_grouping_methods_return_strict_groups(): void {
-		$collection = new Int_Collection( [ 1, 2, 3, 4 ] );
+		$collection = new IntCollection( [ 1, 2, 3, 4 ] );
 
 		foreach ( [
 			$collection->chunk( 2 ),
@@ -224,7 +224,7 @@ class StrictCollectionTest extends TestCase {
 		] as $groups ) {
 			$this->assertSame( Collection::class, $groups::class );
 			$this->assertNotEmpty( $groups );
-			$this->assertContainsOnlyInstancesOf( Int_Collection::class, $groups );
+			$this->assertContainsOnlyInstancesOf( IntCollection::class, $groups );
 		}
 
 		$this->assertSame( [ [ 1, 2 ], [ 3, 4 ] ], $collection->chunk( 2 )->map->values()->map->all()->all() );
@@ -232,18 +232,18 @@ class StrictCollectionTest extends TestCase {
 	}
 
 	public function test_static_constructors(): void {
-		$this->assertSame( [ 1, 2, 3 ], Int_Collection::range( 1, 3 )->all() );
-		$this->assertSame( [ 1, 2 ], Int_Collection::times( 2 )->all() );
-		$this->assertSame( [ 'a1', 'a2' ], String_Collection::times( 2, fn ( $i ) => "a{$i}" )->all() );
-		$this->assertSame( String_Collection::class, ( String_Collection::wrap( 'a' ) )::class );
+		$this->assertSame( [ 1, 2, 3 ], IntCollection::range( 1, 3 )->all() );
+		$this->assertSame( [ 1, 2 ], IntCollection::times( 2 )->all() );
+		$this->assertSame( [ 'a1', 'a2' ], StringCollection::times( 2, fn ( $i ) => "a{$i}" )->all() );
+		$this->assertSame( StringCollection::class, ( StringCollection::wrap( 'a' ) )::class );
 
 		$this->expectException( InvalidArgumentException::class );
 
-		String_Collection::times( 2 );
+		StringCollection::times( 2 );
 	}
 
 	public function test_aggregates(): void {
-		$collection = new Int_Collection( [ 1, 2, 2, 3 ] );
+		$collection = new IntCollection( [ 1, 2, 2, 3 ] );
 
 		$this->assertSame( 2, $collection->median() );
 		$this->assertSame( [ 2 ], $collection->mode() );
@@ -251,15 +251,15 @@ class StrictCollectionTest extends TestCase {
 	}
 
 	public function test_to_base(): void {
-		$base = String_Collection::make( [ 'a' ] )->to_base()->push( 1 );
+		$base = StringCollection::make( [ 'a' ] )->to_base()->push( 1 );
 
 		$this->assertSame( Collection::class, $base::class );
 		$this->assertSame( [ 'a', 1 ], $base->all() );
 	}
 
 	public function test_accepts(): void {
-		$this->assertTrue( String_Collection::make()->accepts( 'a' ) );
-		$this->assertFalse( String_Collection::make()->accepts( 1 ) );
+		$this->assertTrue( StringCollection::make()->accepts( 'a' ) );
+		$this->assertFalse( StringCollection::make()->accepts( 1 ) );
 	}
 
 	public function test_ensure_passes_for_matching_items(): void {
