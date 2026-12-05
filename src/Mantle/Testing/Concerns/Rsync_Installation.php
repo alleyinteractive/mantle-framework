@@ -574,7 +574,7 @@ trait Rsync_Installation {
 		// PHPUnit 13.5+ reports an exit() during bootstrap as a crash and replaces the exit code with 2.
 		$do_not_report_premature_end = [ ShutdownHandler::class, 'doNotReportPrematureEnd' ];
 
-		if ( is_callable( $do_not_report_premature_end ) ) {
+		if ( is_callable( $do_not_report_premature_end ) ) { // @phpstan-ignore function.impossibleType, function.alreadyNarrowedType (depends on the installed PHPUnit version)
 			$do_not_report_premature_end();
 		}
 
