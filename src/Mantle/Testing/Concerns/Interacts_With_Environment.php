@@ -62,7 +62,7 @@ trait Interacts_With_Environment {
 			return null;
 		}
 
-		return $attributes->first()?->newInstance()->environment;
+		return $attributes->first()?->environment;
 	}
 
 	/**

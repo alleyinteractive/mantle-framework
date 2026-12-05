@@ -14,7 +14,6 @@ use Mantle\Database\Model\Post;
 use Mantle\Testing\Attributes\PermalinkStructure;
 use Mantle\Testing\Utils;
 use PHPUnit\Framework\Attributes\Before;
-use ReflectionAttribute;
 use WP_Post;
 
 /**
@@ -56,7 +55,7 @@ trait WordPress_State {
 	public function register_permalink_structure_attribute(): void {
 		$this->register_attribute(
 			PermalinkStructure::class,
-			fn ( ReflectionAttribute $attribute ) => $this->set_permalink_structure( $attribute->newInstance()->structure ),
+			fn ( PermalinkStructure $attribute ) => $this->set_permalink_structure( $attribute->structure ),
 		);
 	}
 
