@@ -2,8 +2,8 @@
 
 namespace Mantle\Tests\Database\Factory;
 
-use Mantle\Database\Attributes\Factory_For;
-use Mantle\Database\Attributes\Use_Factory;
+use Mantle\Database\Attributes\FactoryFor;
+use Mantle\Database\Attributes\UseFactory;
 use Mantle\Database\Factory;
 use Mantle\Database\Factory\Post_Factory;
 use Mantle\Database\Model;
@@ -263,7 +263,7 @@ class FactoryTest extends FrameworkTestCase {
 	 */
 	#[DataProvider( 'core_factory_models' )]
 	public function test_core_factories_use_factory_for( string $factory, string $model ): void {
-		$this->assertSame( $model, Reflector::class_attribute( $factory, Factory_For::class )?->model );
+		$this->assertSame( $model, Reflector::class_attribute( $factory, FactoryFor::class )?->model );
 	}
 
 	/**
@@ -319,7 +319,7 @@ class Testable_Post extends Model\Post {
 /**
  * @method static Testable_Post_Factory<static> factory()
  */
-#[Use_Factory( Testable_Post_Factory::class )]
+#[UseFactory( Testable_Post_Factory::class )]
 class Testable_Post_With_Factory extends Model\Post {
 	public static $object_name = 'post';
 }
@@ -373,5 +373,5 @@ class Counting_Post_Factory extends Post_Factory {
 /**
  * @extends Post_Factory<Testable_Post, \WP_Post, Testable_Post>
  */
-#[Factory_For( Testable_Post::class )]
+#[FactoryFor( Testable_Post::class )]
 class Testable_Factory_For_Post_Factory extends Post_Factory {}

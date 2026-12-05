@@ -8,7 +8,7 @@
 namespace Mantle\Database\Model\Concerns;
 
 use Mantle\Container\Container;
-use Mantle\Database\Attributes\Use_Factory;
+use Mantle\Database\Attributes\UseFactory;
 use Mantle\Database\Factory\Factory;
 use Mantle\Database\Factory\Post_Factory;
 use Mantle\Database\Factory\Term_Factory;
@@ -27,7 +27,7 @@ trait Has_Factory {
 	 * @return \Mantle\Database\Factory\Factory<static, TObject, static>
 	 */
 	public static function factory( array|callable|null $state = null ): Factory {
-		$factory = Reflector::class_attribute( static::class, Use_Factory::class )->factory
+		$factory = Reflector::class_attribute( static::class, UseFactory::class )->factory
 			?? static::new_factory()
 			?: Factory::factory_for_model( static::class );
 
@@ -52,7 +52,7 @@ trait Has_Factory {
 	}
 
 	/**
-	 * Build the model's factory at runtime, for a factory that can't be named in a #[Use_Factory] attribute.
+	 * Build the model's factory at runtime, for a factory that can't be named in a #[UseFactory] attribute.
 	 *
 	 * @return Factory<static, TObject, static>|class-string<Factory>|null
 	 */

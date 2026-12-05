@@ -7,7 +7,7 @@
 
 namespace Mantle\Database\Factory;
 
-use Mantle\Database\Attributes\Factory_For;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Model\Comment;
 
 use function Mantle\Support\Helpers\get_comment_object;
@@ -21,7 +21,7 @@ use function Mantle\Support\Helpers\get_comment_object;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
-#[Factory_For( Comment::class )]
+#[FactoryFor( Comment::class )]
 class Comment_Factory extends Factory {
 	/**
 	 * Definition of the factory.

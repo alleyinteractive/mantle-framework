@@ -1,6 +1,6 @@
 <?php
 /**
- * Factory_For class file
+ * FactoryFor class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * The model a factory creates.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Factory_For {
+final readonly class FactoryFor {
 	/**
 	 * Constructor.
 	 *

@@ -9,7 +9,7 @@ namespace Mantle\Database\Factory;
 
 use Closure;
 use Mantle\Contracts\Database\Core_Object;
-use Mantle\Database\Attributes\Factory_For;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Model\Attachment;
 use RuntimeException;
 use WP_Post;
@@ -26,7 +26,7 @@ use function Mantle\Support\Helpers\value;
  *
  * @extends Post_Factory<TModel, TObject, TReturnValue>
  */
-#[Factory_For( Attachment::class )]
+#[FactoryFor( Attachment::class )]
 class Attachment_Factory extends Post_Factory {
 	use Concerns\Generates_Images;
 

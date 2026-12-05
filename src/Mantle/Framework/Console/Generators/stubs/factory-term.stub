@@ -10,14 +10,14 @@
 namespace {{ namespace }};
 
 use App\Models\{{ class }};
-use Mantle\Database\Attributes\Factory_For;
+use Mantle\Database\Attributes\FactoryFor;
 
 /**
  * {{ class }} Factory
  *
  * @extends \Mantle\Database\Factory\Term_Factory<\App\Models\{{ class }}, \WP_Term, {{ class }}>
  */
-#[Factory_For( {{ class }}::class )]
+#[FactoryFor( {{ class }}::class )]
 class {{ class }}_Factory extends \Mantle\Database\Factory\Term_Factory {
 	/**
 	 * Define the model's default state.

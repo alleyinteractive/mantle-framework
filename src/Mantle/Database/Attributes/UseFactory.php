@@ -1,6 +1,6 @@
 <?php
 /**
- * Use_Factory class file
+ * UseFactory class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * The factory a model uses for `Model::factory()`.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Use_Factory {
+final readonly class UseFactory {
 	/**
 	 * Constructor.
 	 *

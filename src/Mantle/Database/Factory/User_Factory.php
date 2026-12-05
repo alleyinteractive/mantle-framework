@@ -7,7 +7,7 @@
 
 namespace Mantle\Database\Factory;
 
-use Mantle\Database\Attributes\Factory_For;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Model\User;
 
 use function Mantle\Support\Helpers\get_user_object;
@@ -22,7 +22,7 @@ use function Mantle\Support\Helpers\stringable;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
-#[Factory_For( User::class )]
+#[FactoryFor( User::class )]
 class User_Factory extends Factory {
 	use Concerns\With_Meta;
 

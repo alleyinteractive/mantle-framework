@@ -8,7 +8,7 @@
 namespace Mantle\Database\Factory\Plugins;
 
 use InvalidArgumentException;
-use Mantle\Database\Attributes\Factory_For;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Factory\Concerns\With_Meta;
 use Mantle\Database\Factory\Factory;
 use Mantle\Database\Model\Model_Exception;
@@ -28,7 +28,7 @@ use function Mantle\Support\Helpers\stringable;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
-#[Factory_For( Post::class )]
+#[FactoryFor( Post::class )]
 class Co_Authors_Plus_Factory extends Factory {
 	use With_Meta;
 
