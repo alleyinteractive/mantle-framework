@@ -18,8 +18,6 @@ use RuntimeException;
 
 /**
  * Event Dispatcher
- *
- * @todo Add queued event listeners.
  */
 class Dispatcher implements Dispatcher_Contract {
 	use WordPress_Action;
@@ -70,8 +68,6 @@ class Dispatcher implements Dispatcher_Contract {
 
 	/**
 	 * Register an event listener with the dispatcher.
-	 *
-	 * @todo Add wildcard listeners.
 	 *
 	 * @param string|string[] $events Event(s) to listen to.
 	 * @param string|callable        $listener Listener to register.
@@ -299,8 +295,6 @@ class Dispatcher implements Dispatcher_Contract {
 	 */
 	protected function create_class_callable( string $listener ): array {
 		[ $class, $method ] = $this->parse_class_callable( $listener );
-
-		// todo: add queued callback support.
 
 		return [ $this->container->make( $class ), $method ];
 	}

@@ -119,7 +119,6 @@ trait Create_Application {
 	 * Resolve application core configuration.
 	 *
 	 * @param Application $app Application instance.
-	 * @todo Allow for overriding the configuration aliases and providers easily within the unit test.
 	 */
 	protected function resolve_application_config( Application $app ): void {
 		$config = new Repository(

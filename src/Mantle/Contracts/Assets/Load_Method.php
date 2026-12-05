@@ -9,8 +9,6 @@ namespace Mantle\Contracts\Assets;
 
 /**
  * Asset Load Methods
- *
- * @todo Convert to ENUM with Mantle 2.0.
  */
 class Load_Method {
 	/**

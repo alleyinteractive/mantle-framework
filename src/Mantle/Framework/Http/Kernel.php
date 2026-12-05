@@ -85,8 +85,6 @@ class Kernel implements Kernel_Contract, Core_Kernel_Contract {
 	/**
 	 * Bootstrap the kernel and send the request through the router.
 	 *
-	 * @todo Add better error handling.
-	 *
 	 * @param Request $request Request instance.
 	 */
 	public function handle( Request $request ): void {

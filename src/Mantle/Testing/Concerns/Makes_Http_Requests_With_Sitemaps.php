@@ -19,8 +19,6 @@ use Mantle\Testing\Doubles\Sitemaps\Spy_Sitemaps_Renderer;
 trait Makes_Http_Requests_With_Sitemaps {
 	/**
 	 * Set up the trait.
-	 *
-	 * @todo Convert to Before attribute when PHPUnit 12 is minimum..
 	 */
 	public function makes_http_requests_with_sitemaps_set_up(): void {
 		$server = wp_sitemaps_get_server();

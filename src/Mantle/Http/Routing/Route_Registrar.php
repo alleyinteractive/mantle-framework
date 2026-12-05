@@ -40,8 +40,6 @@ class Route_Registrar implements Registrar_Contract {
 	/**
 	 * The methods to dynamically pass through to the router.
 	 *
-	 * @todo Convert to an enum.
-	 *
 	 * @var string[]
 	 */
 	public const HTTP_METHODS = [
@@ -213,9 +211,6 @@ class Route_Registrar implements Registrar_Contract {
 
 	/**
 	 * Register a REST API route.
-	 *
-	 * @todo How can we condense this back into a single router method? Right now this is
-	 *       duplicated from the router.
 	 *
 	 * @param string                       $namespace        Namespace for the REST API route.
 	 * @param callable|string              $callback_or_uri  Callback that will be invoked to register
