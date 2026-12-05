@@ -1,6 +1,6 @@
 <?php
 /**
- * Model_Route class file
+ * ModelRoute class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * The route structure for a model's single permalink, such as `/news/{slug}`.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Model_Route {
+final readonly class ModelRoute {
 	/**
 	 * Constructor.
 	 *

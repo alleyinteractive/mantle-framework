@@ -3,7 +3,7 @@ namespace Mantle\Tests\Http\Routing;
 
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Database\Attributes\ObjectName;
-use Mantle\Database\Attributes\Post_Type;
+use Mantle\Database\Attributes\PostType;
 use Mantle\Database\Model\Concerns\Custom_Post_Permalink;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
@@ -96,7 +96,7 @@ class Testable_Post_Model_Controller extends Controller {
 }
 
 #[ObjectName( 'test_cpt_routing' )]
-#[Post_Type( public: true, has_archive: true )]
+#[PostType( public: true, has_archive: true )]
 class Testable_Custom_Post_Model extends Post implements Registrable {
 	use Register_Post_Type;
 }

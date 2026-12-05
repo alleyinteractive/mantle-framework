@@ -7,7 +7,7 @@
 
 namespace Mantle\Database\Model\Registration;
 
-use Mantle\Database\Attributes\Post_Type;
+use Mantle\Database\Attributes\PostType;
 use Mantle\Database\Model\Concerns\Custom_Post_Permalink;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Support\Reflector;
@@ -15,7 +15,7 @@ use Mantle\Support\Reflector;
 /**
  * Model Trait to allow a post type to be registered for a model.
  *
- * The post type is registered with the model's Post_Type attribute, merged
+ * The post type is registered with the model's PostType attribute, merged
  * with a `get_registration_args()` method for arguments that can't be constants.
  *
  * @mixin \Mantle\Database\Model\Post
@@ -61,7 +61,7 @@ trait Register_Post_Type {
 	 * @return array<mixed>
 	 */
 	protected static function get_post_type_registration_args(): array {
-		$args = Reflector::class_attribute( static::class, Post_Type::class )->args ?? [];
+		$args = Reflector::class_attribute( static::class, PostType::class )->args ?? [];
 
 		if ( method_exists( static::class, 'get_registration_args' ) ) {
 			$args = array_merge( $args, static::get_registration_args() );

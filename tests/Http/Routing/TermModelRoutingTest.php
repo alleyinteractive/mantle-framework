@@ -2,7 +2,7 @@
 namespace Mantle\Tests\Http\Routing;
 
 use Mantle\Contracts\Database\Registrable;
-use Mantle\Database\Attributes\Model_Route;
+use Mantle\Database\Attributes\ModelRoute;
 use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Attributes\Taxonomy;
 use Mantle\Database\Model\Concerns\Custom_Term_Link;
@@ -107,7 +107,7 @@ class TermModelRoutingTest extends FrameworkTestCase {
 }
 
 #[ObjectName( 'category' )]
-#[Model_Route( '/custom-category-rewrite/{category}' )]
+#[ModelRoute( '/custom-category-rewrite/{category}' )]
 class Testable_Category_Model extends Term {
 	use Custom_Term_Link;
 }

@@ -4,7 +4,7 @@ namespace Mantle\Tests\Database\Model\Registration;
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Contracts\Database\Registrable_Fields;
 use Mantle\Database\Attributes\ObjectName;
-use Mantle\Database\Attributes\Post_Type;
+use Mantle\Database\Attributes\PostType;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
@@ -132,7 +132,7 @@ class RegisterPostTypeTest extends FrameworkTestCase {
 }
 
 #[ObjectName( 'test-post-type' )]
-#[Post_Type( public: true )]
+#[PostType( public: true )]
 class Testable_Registration_Post_Type extends Post implements Registrable {
 	use Register_Post_Type;
 }

@@ -9,7 +9,7 @@ namespace {{ namespace }};
 
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Database\Attributes\ObjectName;
-use Mantle\Database\Attributes\Post_Type;
+use Mantle\Database\Attributes\PostType;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
 use Mantle\Support\Registration\Post_Type_Arguments;
@@ -18,7 +18,7 @@ use Mantle\Support\Registration\Post_Type_Arguments;
  * {{ class }} Model.
  */
 #[ObjectName( '{{ object_name }}' )]
-#[Post_Type(
+#[PostType(
 	public: true,
 	supports: [ 'title', 'editor', 'author', 'thumbnail', 'excerpt', 'custom-fields', 'comments', 'revisions' ],
 	taxonomies: [ 'category', 'post_tag' ],

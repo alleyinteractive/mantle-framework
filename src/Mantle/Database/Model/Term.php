@@ -12,7 +12,7 @@ use Mantle\Contracts\Database\Model_Meta;
 use Mantle\Contracts\Database\Updatable;
 use Mantle\Database\Attributes\Alias;
 use Mantle\Database\Attributes\Guarded;
-use Mantle\Database\Attributes\Model_Route;
+use Mantle\Database\Attributes\ModelRoute;
 use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Query\Term_Query_Builder;
 use Mantle\Support\Helpers;
@@ -284,7 +284,7 @@ PHP
 	 */
 	#[\Override]
 	public static function get_route(): ?string {
-		$attribute = Reflector::class_attribute( static::class, Model_Route::class );
+		$attribute = Reflector::class_attribute( static::class, ModelRoute::class );
 
 		if ( $attribute ) {
 			return $attribute->route;

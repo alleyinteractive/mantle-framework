@@ -1,6 +1,6 @@
 <?php
 /**
- * Post_Type class file
+ * PostType class file
  *
  * @package Mantle
  */
@@ -19,7 +19,7 @@ use Attribute;
  * `get_registration_args()` method, which is merged over these.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Post_Type {
+final readonly class PostType {
 	/**
 	 * Post type arguments, keyed by argument name.
 	 *

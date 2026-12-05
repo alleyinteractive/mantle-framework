@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Mantle\Tests\Database\Model\Registration;
 
 use Mantle\Contracts\Database\Registrable;
-use Mantle\Database\Attributes\Model_Route;
+use Mantle\Database\Attributes\ModelRoute;
 use Mantle\Database\Attributes\ObjectName;
-use Mantle\Database\Attributes\Post_Type;
+use Mantle\Database\Attributes\PostType;
 use Mantle\Database\Attributes\Taxonomy;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
@@ -60,14 +60,14 @@ class RegistrationAttributesTest extends FrameworkTestCase {
 }
 
 #[ObjectName( 'attribute_book' )]
-#[Post_Type( public: true, show_in_rest: true, label: 'Books' )]
-#[Model_Route( '/news/{slug}' )]
+#[PostType( public: true, show_in_rest: true, label: 'Books' )]
+#[ModelRoute( '/news/{slug}' )]
 class Testable_Attribute_Book extends Post implements Registrable {
 	use Register_Post_Type;
 }
 
 #[ObjectName( 'attr_dynamic_book' )]
-#[Post_Type( public: true, label: 'Books' )]
+#[PostType( public: true, label: 'Books' )]
 class Testable_Attribute_Dynamic_Book extends Post implements Registrable {
 	use Register_Post_Type;
 
@@ -84,7 +84,7 @@ class Testable_Attribute_Dynamic_Book extends Post implements Registrable {
 
 #[ObjectName( 'attribute_genre' )]
 #[Taxonomy( object_types: [ 'post', Testable_Attribute_Book::class ], hierarchical: true )]
-#[Model_Route( '/genres/{attribute_genre}' )]
+#[ModelRoute( '/genres/{attribute_genre}' )]
 class Testable_Attribute_Genre extends Term implements Registrable {
 	use Register_Taxonomy;
 }
