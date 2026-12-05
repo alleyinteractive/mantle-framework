@@ -11,7 +11,7 @@ namespace Mantle\Framework\Console;
 
 use Mantle\Console\Attributes\Option;
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Support\Collection;
 use Mantle\Support\Str;
@@ -31,7 +31,7 @@ use function Mantle\Support\Helpers\collect;
  *
  * @phpstan-type HookUsage array{file: string, line: int, method: string}
  */
-#[Console_Command( name: 'hook-usage', description: 'Tabulate all the usage of a hook in the code base.' )]
+#[ConsoleCommand( name: 'hook-usage', description: 'Tabulate all the usage of a hook in the code base.' )]
 #[Argument( 'hook' )]
 #[Option( 'search-path', value: true )]
 #[Option( 'format', default: 'table' )]

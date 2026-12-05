@@ -7,13 +7,13 @@
 
 namespace Mantle\Framework\Console\Generators;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Support\Str;
 
 /**
  * Command Generator
  */
-#[Console_Command( name: 'make:command', description: 'Generate a command.' )]
+#[ConsoleCommand( name: 'make:command', description: 'Generate a command.' )]
 class Command_Make_Command extends Stub_Generator_Command {
 	/**
 	 * The type of class being generated.

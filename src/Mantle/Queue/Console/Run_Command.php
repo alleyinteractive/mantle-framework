@@ -9,7 +9,7 @@ namespace Mantle\Queue\Console;
 
 use Mantle\Console\Attributes\Option;
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Contracts\Container;
 use Mantle\Queue\Events\Job_Processed;
@@ -20,7 +20,7 @@ use Mantle\Queue\Events\Run_Start;
 /**
  * Queue Run Command
  */
-#[Console_Command( name: 'queue:run', description: 'Run items from a queue.' )]
+#[ConsoleCommand( name: 'queue:run', description: 'Run items from a queue.' )]
 #[Argument( 'queue', default: 'default' )]
 #[Option( 'count', value: true )]
 class Run_Command extends Command {

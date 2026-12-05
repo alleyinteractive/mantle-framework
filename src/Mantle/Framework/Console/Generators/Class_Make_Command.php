@@ -7,14 +7,14 @@
 
 namespace Mantle\Framework\Console\Generators;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Support\Str;
 use Nette\PhpGenerator\PhpFile;
 
 /**
  * Class Make Generator
  */
-#[Console_Command( name: 'make:class', description: 'Generate a class.' )]
+#[ConsoleCommand( name: 'make:class', description: 'Generate a class.' )]
 class Class_Make_Command extends Generator_Command {
 	/**
 	 * The type of class being generated.

@@ -7,13 +7,13 @@
 
 namespace {{ namespace }};
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 
 /**
  * {{ class }} Command
  */
-#[Console_Command( name: '{{ command_name }}', description: '' )]
+#[ConsoleCommand( name: '{{ command_name }}', description: '' )]
 class {{ class }} extends Command {
 	/**
 	 * Callback for the command.

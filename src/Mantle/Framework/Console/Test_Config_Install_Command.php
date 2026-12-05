@@ -7,14 +7,14 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Filesystem\Filesystem;
 
 /**
  * Command to install the test configuration file
  */
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'test-config',
 	description: 'Create a wp-test-config.php file for local development.',
 )]

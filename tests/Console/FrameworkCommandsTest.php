@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mantle\Tests\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Closure_Command;
 use Mantle\Console\Command;
 use Mantle\Support\Reflector;
@@ -21,11 +21,11 @@ class FrameworkCommandsTest extends TestCase {
 	#[DataProvider( 'framework_commands' )]
 	public function test_framework_command_is_configured_with_an_attribute( string $class ): void {
 		$configured = array_filter(
-			Reflector::class_attributes( $class, Console_Command::class ),
-			fn ( Console_Command $attribute ): bool => ! empty( $attribute->name ),
+			Reflector::class_attributes( $class, ConsoleCommand::class ),
+			fn ( ConsoleCommand $attribute ): bool => ! empty( $attribute->name ),
 		);
 
-		$this->assertNotEmpty( $configured, "{$class} is missing a #[Console_Command] attribute." );
+		$this->assertNotEmpty( $configured, "{$class} is missing a #[ConsoleCommand] attribute." );
 	}
 
 	/**

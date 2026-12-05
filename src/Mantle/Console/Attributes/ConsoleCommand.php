@@ -1,6 +1,6 @@
 <?php
 /**
- * Console_Command class file
+ * ConsoleCommand class file
  *
  * @package Mantle
  */
@@ -15,10 +15,10 @@ use Attribute;
  * Configure a console command's name, description, and help text.
  *
  * Add its arguments and options with #[Argument] and #[Option]. Fields left
- * unset are inherited from a #[Console_Command] on a parent class.
+ * unset are inherited from a #[ConsoleCommand] on a parent class.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Console_Command {
+final readonly class ConsoleCommand {
 	/**
 	 * Constructor.
 	 *

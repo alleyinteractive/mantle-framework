@@ -12,7 +12,7 @@ namespace Mantle\Console;
 use Mantle\Contracts\Application as Application_Contract;
 use InvalidArgumentException;
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Attributes\Hide_Console_Isolation_Mode;
 use Mantle\Console\Attributes\Option;
 use Mantle\Framework\Bootloader;
@@ -48,7 +48,7 @@ abstract class Command extends Symfony_Command {
 		$description = null;
 		$help        = null;
 
-		foreach ( Reflector::class_attributes( $this, Console_Command::class ) as $attribute ) {
+		foreach ( Reflector::class_attributes( $this, ConsoleCommand::class ) as $attribute ) {
 			$name        ??= $attribute->name;
 			$signature   ??= $attribute->signature;
 			$description ??= $attribute->description;

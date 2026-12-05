@@ -1,7 +1,7 @@
 <?php
 namespace Mantle\Tests\Concerns;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Facade\Console;
 use Mantle\Testing\FrameworkTestCase;
@@ -65,7 +65,7 @@ class InteractsWithConsoleTest extends FrameworkTestCase {
 	}
 
 	public function test_class_command(): void {
-		$command = new #[Console_Command( 'test:class-command' )] class() extends Command {
+		$command = new #[ConsoleCommand( 'test:class-command' )] class() extends Command {
 			public function __invoke(): void {
 				$this->info( 'Hello World' );
 			}

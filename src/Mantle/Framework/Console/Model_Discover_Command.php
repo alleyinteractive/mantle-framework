@@ -7,14 +7,14 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Framework\Manifest\Model_Manifest;
 
 /**
  * Model Discover Command
  */
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'model:discover',
 	description: 'Discover models within the application for automatic registration.',
 )]

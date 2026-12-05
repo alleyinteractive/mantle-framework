@@ -8,13 +8,13 @@
 namespace Mantle\Framework\Console\Generators;
 
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Nette\PhpGenerator\PhpFile;
 
 /**
  * Event Listener Generator Command
  */
-#[Console_Command( name: 'make:listener', description: 'Generate an event listener.' )]
+#[ConsoleCommand( name: 'make:listener', description: 'Generate an event listener.' )]
 #[Argument( 'event' )]
 class Listener_Make_Command extends Generator_Command {
 	/**

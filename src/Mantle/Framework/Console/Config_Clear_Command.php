@@ -7,7 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Contracts\Application;
 use Mantle\Filesystem\Filesystem;
@@ -15,7 +15,7 @@ use Mantle\Filesystem\Filesystem;
 /**
  * Clear Config Cache Command
  */
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'config:clear',
 	description: 'Delete the local Mantle cache for the configuration.',
 )]

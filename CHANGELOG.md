@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Mantle\Support\Reflector` can now read built attribute instances, cached per class: `class_attribute()` / `class_attributes()` walk parent classes (child first) and `method_attribute()` / `method_attributes()` read a method as the class resolves it. Subclasses of the attribute match, and the return type is generic for PHPStan.
-- Console commands are configured with attributes: `#[Console_Command( name:, description:, help: )]` sets the name and text, and repeatable `#[Argument]` / `#[Option]` attributes declare the command's inputs (required, optional, and array arguments; flags, value options, array options, shortcuts, and defaults). Attributes on a parent class are inherited, and a child can redeclare an input by name. Symfony's `#[AsCommand]` also works on a Mantle command ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
+- Console commands are configured with attributes: `#[ConsoleCommand( name:, description:, help: )]` sets the name and text, and repeatable `#[Argument]` / `#[Option]` attributes declare the command's inputs (required, optional, and array arguments; flags, value options, array options, shortcuts, and defaults). Attributes on a parent class are inherited, and a child can redeclare an input by name. Symfony's `#[AsCommand]` also works on a Mantle command ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
 
 ### Fixed
@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **`Mantle\Console\Command` no longer reads the `$name`, `$signature`, `$description`, `$short_description`, or `$help` properties.** Move them to `#[Console_Command]`, `#[Argument]`, and `#[Option]` attributes; a command still configured through those properties has no name and fails to register. `make:command` and `make:generator` now generate the attribute style ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
+- **`Mantle\Console\Command` no longer reads the `$name`, `$signature`, `$description`, `$short_description`, or `$help` properties.** Move them to `#[ConsoleCommand]`, `#[Argument]`, and `#[Option]` attributes; a command still configured through those properties has no name and fails to register. `make:command` and `make:generator` now generate the attribute style ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
 
 ## v1.24.0

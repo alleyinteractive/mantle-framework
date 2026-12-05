@@ -7,14 +7,14 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Framework\Manifest\Package_Manifest;
 
 /**
  * Package Discover Command
  */
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'package:discover',
 	description: 'Discover package dependencies from Composer',
 )]

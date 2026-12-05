@@ -8,7 +8,7 @@
 namespace Mantle\Framework\Console;
 
 use Mantle\Console\Attributes\Option;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Contracts\Http\Routing\Router;
 use Mantle\Http\Routing\Route;
@@ -19,7 +19,7 @@ use function Mantle\Support\Helpers\collect;
 /**
  * Route_List_Command Controller
  */
-#[Console_Command( name: 'route:list', description: 'List the registered routes in the application.' )]
+#[ConsoleCommand( name: 'route:list', description: 'List the registered routes in the application.' )]
 #[Option( 'format', default: 'table' )]
 class Route_List_Command extends Command {
 	/**

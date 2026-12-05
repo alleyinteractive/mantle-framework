@@ -7,7 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use LogicException;
 use Mantle\Contracts\Application;
 use Mantle\Console\Command;
@@ -16,7 +16,7 @@ use Mantle\Filesystem\Filesystem;
 /**
  * Clear the event cache.
  */
-#[Console_Command( name: 'event:clear', description: 'Clear the local event cache.' )]
+#[ConsoleCommand( name: 'event:clear', description: 'Clear the local event cache.' )]
 class Event_Cache_Clear_Command extends Command {
 	/**
 	 * Flush Mantle's local cache.

@@ -8,7 +8,7 @@
 namespace Mantle\Framework\Console\Generators;
 
 use Mantle\Console\Attributes\Option;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use InvalidArgumentException;
 use Mantle\Console\Command;
 
@@ -17,7 +17,7 @@ use Mantle\Console\Command;
  *
  * @todo Add support for generating a controller, migration, and seed in addition to the model.
  */
-#[Console_Command( name: 'make:model', description: 'Generate a model.' )]
+#[ConsoleCommand( name: 'make:model', description: 'Generate a model.' )]
 #[Option( 'model_type', 'The model type: post or term.', value: true )]
 #[Option( 'registrable' )]
 #[Option( 'object_name', value: true )]

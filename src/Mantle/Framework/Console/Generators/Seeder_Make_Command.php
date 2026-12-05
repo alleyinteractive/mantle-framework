@@ -7,11 +7,11 @@
 
 namespace Mantle\Framework\Console\Generators;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 /**
  * Seeder Generator
  */
-#[Console_Command( name: 'make:seeder', description: 'Generate a seeder.' )]
+#[ConsoleCommand( name: 'make:seeder', description: 'Generate a seeder.' )]
 class Seeder_Make_Command extends Stub_Generator_Command {
 	/**
 	 * The type of class being generated.

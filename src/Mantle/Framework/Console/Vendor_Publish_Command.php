@@ -8,7 +8,7 @@
 namespace Mantle\Framework\Console;
 
 use Mantle\Console\Attributes\Option;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Attributes\Hide_Console_Isolation_Mode;
 use Mantle\Console\Command;
 use Mantle\Filesystem\Filesystem;
@@ -21,7 +21,7 @@ use function Mantle\Support\Helpers\collect;
  * Vendor Publish Command
  */
 #[Hide_Console_Isolation_Mode]
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'vendor:publish',
 	description: 'Publish any publishable assets from vendor packages',
 )]

@@ -7,7 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use LogicException;
 use Mantle\Contracts\Application;
 use Mantle\Contracts\Console\Kernel;
@@ -18,7 +18,7 @@ use Throwable;
 /**
  * Clear Config Cache Command
  */
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'config:cache',
 	description: 'Delete the local Mantle cache for the configuration.',
 )]

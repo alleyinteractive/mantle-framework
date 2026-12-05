@@ -9,7 +9,7 @@ namespace Mantle\Framework\Console\Generators;
 
 use Mantle\Console\Attributes\Option;
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Support\Str;
 use Mantle\Support\String_Replacements;
@@ -20,7 +20,7 @@ use RuntimeException;
  *
  * @todo Add support for generating a controller, migration, and seed in addition to the model.
  */
-#[Console_Command( name: 'make:block', description: 'Generate a Gutenberg Block.' )]
+#[ConsoleCommand( name: 'make:block', description: 'Generate a Gutenberg Block.' )]
 #[Argument( 'name', 'Full name for PHP Class (e.g. App\\Blocks\\Test_Block)' )]
 #[Argument( 'block_namespace', 'Gutenberg Block Namespace' )]
 #[Argument( 'block_name', 'Gutenberg Block Name' )]

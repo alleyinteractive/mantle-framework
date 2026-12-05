@@ -7,7 +7,7 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Framework\Manifest\Model_Manifest;
 use Mantle\Framework\Manifest\Package_Manifest;
@@ -17,7 +17,7 @@ use function Mantle\Support\Helpers\collect;
 /**
  * About Publish Command
  */
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'about',
 	description: 'Display information about the current Mantle installation.',
 )]

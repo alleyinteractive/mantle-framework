@@ -8,7 +8,7 @@
 namespace Mantle\Framework\Console\Generators;
 
 use Mantle\Console\Attributes\Option;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use InvalidArgumentException;
 use Mantle\Console\Command;
 use Mantle\Support\Str;
@@ -16,7 +16,7 @@ use Mantle\Support\Str;
 /**
  * Factory Generator
  */
-#[Console_Command( name: 'make:factory', description: 'Generate a factory.' )]
+#[ConsoleCommand( name: 'make:factory', description: 'Generate a factory.' )]
 #[Option( 'model_type', value: true )]
 #[Option( 'object_name', value: true )]
 class Factory_Make_Command extends Stub_Generator_Command {

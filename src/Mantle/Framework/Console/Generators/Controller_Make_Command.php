@@ -9,7 +9,7 @@ namespace Mantle\Framework\Console\Generators;
 
 use Mantle\Console\Attributes\Option;
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Database\Model\Model;
 use Mantle\Http\Controller;
 use Mantle\Http\Request;
@@ -19,7 +19,7 @@ use Nette\PhpGenerator\PhpFile;
 /**
  * Controller Generator
  */
-#[Console_Command( name: 'make:controller', description: 'Generate a controller.' )]
+#[ConsoleCommand( name: 'make:controller', description: 'Generate a controller.' )]
 #[Argument( 'name', 'The name of the controller.' )]
 #[Option( 'invokable', 'Flag if the model should be invokable.' )]
 #[Option( 'entity', 'Flag to generate an entity controller.' )]

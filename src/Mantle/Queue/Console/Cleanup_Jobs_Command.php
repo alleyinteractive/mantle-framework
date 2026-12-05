@@ -8,7 +8,7 @@
 namespace Mantle\Queue\Console;
 
 use Mantle\Console\Attributes\Option;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Database\Model\Post;
 use Mantle\Queue\Jobs\Database_Job_Record;
@@ -17,7 +17,7 @@ use Mantle\Queue\Jobs\Status;
 /**
  * Queue Cleanup Command
  */
-#[Console_Command( name: 'queue:cleanup', description: 'Cleanup old queue jobs.' )]
+#[ConsoleCommand( name: 'queue:cleanup', description: 'Cleanup old queue jobs.' )]
 #[Option( 'legacy', 'Also delete legacy jobs stored in the mantle_queue post type.' )]
 class Cleanup_Jobs_Command extends Command {
 	/**

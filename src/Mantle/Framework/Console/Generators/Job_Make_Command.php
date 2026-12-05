@@ -7,11 +7,11 @@
 
 namespace Mantle\Framework\Console\Generators;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 /**
  * Queueable Job Generator Command
  */
-#[Console_Command( name: 'make:job', description: 'Generate a job.' )]
+#[ConsoleCommand( name: 'make:job', description: 'Generate a job.' )]
 class Job_Make_Command extends Stub_Generator_Command {
 	/**
 	 * The type of class being generated.

@@ -6,7 +6,7 @@ namespace Mantle\Tests\Console;
 
 use Mantle\Application\Application;
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Attributes\Option;
 use Mantle\Console\Command;
 use PHPUnit\Framework\TestCase;
@@ -144,7 +144,7 @@ class CommandInputAttributesTest extends TestCase {
 	}
 }
 
-#[Console_Command( 'input:command' )]
+#[ConsoleCommand( 'input:command' )]
 #[Argument( 'post_id', 'The post ID.' )]
 #[Argument( 'status', optional: true )]
 #[Argument( 'type', default: 'post' )]
@@ -157,7 +157,7 @@ class Input_Command extends Command {
 	public function handle(): void {}
 }
 
-#[Console_Command( 'input:required-array' )]
+#[ConsoleCommand( 'input:required-array' )]
 #[Argument( 'ids', array: true )]
 class Required_Array_Command extends Command {}
 
@@ -165,7 +165,7 @@ class Required_Array_Command extends Command {}
 #[Option( 'force' )]
 abstract class Parent_Input_Command extends Command {}
 
-#[Console_Command( 'input:child' )]
+#[ConsoleCommand( 'input:child' )]
 #[Argument( 'event' )]
 #[Argument( 'name', 'Overridden.' )]
 class Child_Input_Command extends Parent_Input_Command {}

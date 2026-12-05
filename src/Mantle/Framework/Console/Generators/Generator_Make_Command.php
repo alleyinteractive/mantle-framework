@@ -8,13 +8,13 @@
 namespace Mantle\Framework\Console\Generators;
 
 use Mantle\Console\Attributes\Argument;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 
 /**
  * Generator Generator
  */
-#[Console_Command( name: 'make:generator', description: 'Generate a generator.' )]
+#[ConsoleCommand( name: 'make:generator', description: 'Generate a generator.' )]
 #[Argument( 'type' )]
 class Generator_Make_Command extends Stub_Generator_Command {
 	/**

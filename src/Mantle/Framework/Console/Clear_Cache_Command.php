@@ -7,14 +7,14 @@
 
 namespace Mantle\Framework\Console;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Contracts\Application;
 
 /**
  * Clear Cache Command
  */
-#[Console_Command(
+#[ConsoleCommand(
 	name: 'cache:clear',
 	description: 'Delete the local Mantle cache (not the WordPress object cache).',
 )]

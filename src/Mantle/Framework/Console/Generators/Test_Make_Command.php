@@ -7,11 +7,11 @@
 
 namespace Mantle\Framework\Console\Generators;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 /**
  * Test Case Generator
  */
-#[Console_Command( name: 'make:test', description: 'Generate a test case.' )]
+#[ConsoleCommand( name: 'make:test', description: 'Generate a test case.' )]
 class Test_Make_Command extends Stub_Generator_Command {
 	use With_PSR_4_File;
 

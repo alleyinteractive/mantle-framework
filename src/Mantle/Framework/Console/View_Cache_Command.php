@@ -8,7 +8,7 @@
 namespace Mantle\Framework\Console;
 
 use Mantle\Console\Attributes\Option;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Illuminate\View\Compilers\BladeCompiler;
 use Mantle\Console\Command;
 use Mantle\Contracts\Application;
@@ -23,7 +23,7 @@ use function Mantle\Support\Helpers\collect;
 /**
  * View Cache Command
  */
-#[Console_Command( name: 'view:cache', description: 'Compile all Blade templates in an application' )]
+#[ConsoleCommand( name: 'view:cache', description: 'Compile all Blade templates in an application' )]
 #[Option( 'wp-content' )]
 #[Option( 'path', value: true )]
 #[Option( 'skip-clear' )]

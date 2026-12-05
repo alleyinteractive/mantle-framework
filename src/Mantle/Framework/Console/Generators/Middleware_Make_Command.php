@@ -7,11 +7,11 @@
 
 namespace Mantle\Framework\Console\Generators;
 
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 /**
  * Middleware Generator
  */
-#[Console_Command( name: 'make:middleware', description: 'Generate a middleware class.' )]
+#[ConsoleCommand( name: 'make:middleware', description: 'Generate a middleware class.' )]
 class Middleware_Make_Command extends Stub_Generator_Command {
 	/**
 	 * The type of class being generated.

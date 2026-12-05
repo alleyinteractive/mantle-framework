@@ -8,7 +8,7 @@
 namespace Mantle\Database\Console;
 
 use Mantle\Console\Attributes\Option;
-use Mantle\Console\Attributes\Console_Command;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Console\Confirmable;
 
@@ -17,7 +17,7 @@ use function Mantle\Support\Helpers\remove_action_validated;
 /**
  * Database Seed Command
  */
-#[Console_Command( name: 'db:seed' )]
+#[ConsoleCommand( name: 'db:seed' )]
 #[Option( 'class', value: true )]
 class Seed_Command extends Command {
 	use Confirmable;
