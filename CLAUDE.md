@@ -54,7 +54,7 @@ The first PHPUnit run downloads and installs a WordPress test environment automa
 
 ### Container & Facades
 - The container is **Mantle's own** implementation (`Container/Container.php` implementing `Mantle\Contracts\Container`) — *not* Illuminate's, despite what the copilot doc says.
-- Facades (`Facade/`) give static access to container bindings via `get_facade_accessor()`.
+- Facades (`Facade/`) give static access to container bindings declared with the `#[FacadeAccessor]` attribute.
 
 ### Models & Query Builder (`Database/`)
 - Models extend `Mantle\Database\Model\Post` / `Model\Term` etc., wrapping `WP_Post`/`WP_Term`/`WP_User`.
