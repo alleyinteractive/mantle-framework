@@ -7,24 +7,11 @@
 
 namespace {{ namespace }};
 
-use Mantle\Blocks\Block;
-use Mantle\Contracts\Block as Block_Contract;
+use Mantle\Blocks\Attributes\Block;
+use Mantle\Blocks\Block as Base_Block;
 
 /**
  * {{ class }} Class.
  */
-class {{ class }} extends Block implements Block_Contract {
-	/**
-	 * The name of the block.
-	 *
-	 * @var string
-	 */
-	protected string $name = '{{ block_name }}';
-
-	/**
-	 * The namespace of the block.
-	 *
-	 * @var string
-	 */
-	protected string $namespace = '{{ block_namespace }}';
-}
+#[Block( name: '{{ block_name }}', namespace: '{{ block_namespace }}' )]
+class {{ class }} extends Base_Block {}
