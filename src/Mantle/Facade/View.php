@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * View Facade
@@ -24,5 +24,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Http\View\View
  */
-#[Facade_Accessor( 'view' )]
+#[FacadeAccessor( 'view' )]
 class View extends Facade {}

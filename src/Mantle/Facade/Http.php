@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 use Mantle\Http_Client\Factory;
 
 /**
@@ -68,5 +68,5 @@ use Mantle\Http_Client\Factory;
  *
  * @see \Mantle\Http_Client\Factory
  */
-#[Facade_Accessor( Factory::class )]
+#[FacadeAccessor( Factory::class )]
 class Http extends Facade {}

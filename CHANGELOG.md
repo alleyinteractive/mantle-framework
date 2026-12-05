@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Facades now declare their container binding with the `#[Mantle\Facade\Attributes\Facade_Accessor]` attribute, and `Facade::get_facade_accessor()` has been removed.** Replace `protected static function get_facade_accessor(): string { return 'cache'; }` with `#[Facade_Accessor( 'cache' )]` on the class. A facade without the attribute throws a `RuntimeException` when called. All framework facades have been converted.
+- **Facades now declare their container binding with the `#[Mantle\Facade\Attributes\FacadeAccessor]` attribute, and `Facade::get_facade_accessor()` has been removed.** Replace `protected static function get_facade_accessor(): string { return 'cache'; }` with `#[FacadeAccessor( 'cache' )]` on the class. A facade without the attribute throws a `RuntimeException` when called. All framework facades have been converted.
 - **The minimum supported PHPUnit version is now 11.5.50.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^11.5.50 || ^12.5.8 || ^13.1`. PHPUnit 10 is no longer supported.
 - `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.0`; the older majors only supported PHPUnit 9 and 10.
 - The Mantle test suite now uses PHPUnit attributes exclusively. PHPUnit 11 deprecates docblock annotations such as `@test`, `@dataProvider`, and `@group`, and PHPUnit 12 removes them, so convert your own tests to attributes (Rector's `PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES` set does this automatically).

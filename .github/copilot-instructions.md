@@ -44,7 +44,7 @@ The bootloader (`src/mantle/framework/class-bootloader.php`) detects execution c
 ### Facade Pattern
 Facades provide static access to container-bound services:
 - Extend `Mantle\Facade\Facade` base class
-- Declare the container binding with `#[Facade_Accessor( 'router' )]` on the class
+- Declare the container binding with `#[FacadeAccessor( 'router' )]` on the class
 - Example: `Route::get()` → resolves `'router'` from container → calls method on instance
 - Facades registered in `config/app.php` under `aliases[]` array
 

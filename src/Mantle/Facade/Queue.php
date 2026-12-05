@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 use Mantle\Facade\Facade;
 use Mantle\Queue\Queue_Fake;
 
@@ -20,7 +20,7 @@ use Mantle\Queue\Queue_Fake;
  *
  * @see \Mantle\Queue\Dispatcher
  */
-#[Facade_Accessor( 'queue' )]
+#[FacadeAccessor( 'queue' )]
 class Queue extends Facade {
 	/**
 	 * Replace the bound instance with a fake.

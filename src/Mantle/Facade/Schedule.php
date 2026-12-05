@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Schedule Facade
@@ -18,5 +18,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Scheduling\Schedule
  */
-#[Facade_Accessor( 'scheduler' )]
+#[FacadeAccessor( 'scheduler' )]
 class Schedule extends Facade {}

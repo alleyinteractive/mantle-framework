@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * View_Finder Facade
@@ -25,5 +25,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Http\View\View_Finder
  */
-#[Facade_Accessor( 'view.loader' )]
+#[FacadeAccessor( 'view.loader' )]
 class View_Finder extends Facade {}

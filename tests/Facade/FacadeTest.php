@@ -2,7 +2,7 @@
 namespace Mantle\Tests\Facade;
 
 use Mantle\Facade;
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 use Mantle\Testing\FrameworkTestCase;
 use RuntimeException;
 
@@ -30,7 +30,7 @@ class FacadeTest extends FrameworkTestCase {
 
 	public function test_a_facade_without_an_accessor_throws(): void {
 		$this->expectException( RuntimeException::class );
-		$this->expectExceptionMessage( Example_Missing_Accessor_Facade::class . ' is missing the #[Mantle\Facade\Attributes\Facade_Accessor] attribute.' );
+		$this->expectExceptionMessage( Example_Missing_Accessor_Facade::class . ' is missing the #[Mantle\Facade\Attributes\FacadeAccessor] attribute.' );
 
 		Example_Missing_Accessor_Facade::name();
 	}
@@ -57,9 +57,9 @@ class FacadeTest extends FrameworkTestCase {
 		];
 
 		foreach ( $facades as $facade => $accessor ) {
-			$attribute = ( new \ReflectionClass( $facade ) )->getAttributes( Facade_Accessor::class )[0] ?? null;
+			$attribute = ( new \ReflectionClass( $facade ) )->getAttributes( FacadeAccessor::class )[0] ?? null;
 
-			$this->assertNotNull( $attribute, "{$facade} is missing the #[Facade_Accessor] attribute." );
+			$this->assertNotNull( $attribute, "{$facade} is missing the #[FacadeAccessor] attribute." );
 			$this->assertSame( $accessor, $attribute->newInstance()->accessor, $facade );
 			$this->assertFalse( method_exists( $facade, 'get_facade_accessor' ), "{$facade} still defines get_facade_accessor()." );
 		}
@@ -77,7 +77,7 @@ class Example_Facade_Root {
 /**
  * @method static string name()
  */
-#[Facade_Accessor( 'facade-test' )]
+#[FacadeAccessor( 'facade-test' )]
 class Example_Attribute_Facade extends Facade\Facade {}
 
 /**

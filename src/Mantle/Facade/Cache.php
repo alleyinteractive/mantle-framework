@@ -8,7 +8,7 @@
 namespace Mantle\Facade;
 
 use Closure;
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Cache Facade
@@ -40,5 +40,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Cache\WordPress_Cache_Repository
  */
-#[Facade_Accessor( 'cache' )]
+#[FacadeAccessor( 'cache' )]
 class Cache extends Facade {}

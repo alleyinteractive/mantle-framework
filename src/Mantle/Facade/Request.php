@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Request Facade
@@ -151,5 +151,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Http\Request
  */
-#[Facade_Accessor( 'request' )]
+#[FacadeAccessor( 'request' )]
 class Request extends Facade {}

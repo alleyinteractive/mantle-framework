@@ -8,7 +8,7 @@
 namespace Mantle\Facade;
 
 use Mantle\Contracts\Application;
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 use Mantle\Support\Reflector;
 use RuntimeException;
 
@@ -18,7 +18,7 @@ use RuntimeException;
  * Provides a static interface to classes provided by the application's
  * service container. Provides a simple static interface to core functionality
  * and promotes ease of testability. Each facade declares the container binding
- * it resolves with the #[Facade_Accessor] attribute.
+ * it resolves with the #[FacadeAccessor] attribute.
  */
 abstract class Facade {
 	/**
@@ -34,15 +34,15 @@ abstract class Facade {
 	protected static $resolved_instances;
 
 	/**
-	 * Get the container binding the facade resolves, from its #[Facade_Accessor] attribute.
+	 * Get the container binding the facade resolves, from its #[FacadeAccessor] attribute.
 	 *
-	 * @throws RuntimeException If the facade has no #[Facade_Accessor] attribute.
+	 * @throws RuntimeException If the facade has no #[FacadeAccessor] attribute.
 	 */
 	final protected static function facade_accessor(): string {
-		$attribute = Reflector::class_attribute( static::class, Facade_Accessor::class );
+		$attribute = Reflector::class_attribute( static::class, FacadeAccessor::class );
 
 		if ( ! $attribute ) {
-			throw new RuntimeException( sprintf( '%s is missing the #[%s] attribute.', static::class, Facade_Accessor::class ) );
+			throw new RuntimeException( sprintf( '%s is missing the #[%s] attribute.', static::class, FacadeAccessor::class ) );
 		}
 
 		return $attribute->accessor;

@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Asset Facade
@@ -21,5 +21,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Assets\Asset_Manager
  */
-#[Facade_Accessor( 'asset.manager' )]
+#[FacadeAccessor( 'asset.manager' )]
 class Asset extends Facade {}

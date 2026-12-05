@@ -8,7 +8,7 @@
 namespace Mantle\Facade;
 
 use DateTimeImmutable;
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 use Mantle\Support\Stringable;
 
 /**
@@ -49,5 +49,5 @@ use Mantle\Support\Stringable;
  *
  * @see \Mantle\Log\Logger
  */
-#[Facade_Accessor( 'log' )]
+#[FacadeAccessor( 'log' )]
 class Log extends Facade {}

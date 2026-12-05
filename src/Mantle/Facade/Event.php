@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Event Facade
@@ -26,5 +26,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Events\Dispatcher
  */
-#[Facade_Accessor( 'events' )]
+#[FacadeAccessor( 'events' )]
 class Event extends Facade {}

@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Storage Facade
@@ -42,5 +42,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Filesystem\Filesystem_Manager
  */
-#[Facade_Accessor( 'filesystem' )]
+#[FacadeAccessor( 'filesystem' )]
 class Storage extends Facade {}

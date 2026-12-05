@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * App Facade
@@ -92,5 +92,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Application\Application
  */
-#[Facade_Accessor( 'app' )]
+#[FacadeAccessor( 'app' )]
 class App extends Facade {}

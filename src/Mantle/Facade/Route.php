@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Route Facade
@@ -61,5 +61,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Http\Routing\Router
  */
-#[Facade_Accessor( 'router' )]
+#[FacadeAccessor( 'router' )]
 class Route extends Facade {}

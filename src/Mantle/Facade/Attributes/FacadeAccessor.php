@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade_Accessor class file
+ * FacadeAccessor class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * The container binding a facade resolves its instance from.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Facade_Accessor {
+final readonly class FacadeAccessor {
 	/**
 	 * Constructor.
 	 *

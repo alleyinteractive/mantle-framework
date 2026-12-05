@@ -7,7 +7,7 @@
 
 namespace Mantle\Facade;
 
-use Mantle\Facade\Attributes\Facade_Accessor;
+use Mantle\Facade\Attributes\FacadeAccessor;
 
 /**
  * Config Facade
@@ -19,5 +19,5 @@ use Mantle\Facade\Attributes\Facade_Accessor;
  *
  * @see \Mantle\Config\Repository
  */
-#[Facade_Accessor( 'config' )]
+#[FacadeAccessor( 'config' )]
 class Config extends Facade {}
