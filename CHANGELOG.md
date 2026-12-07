@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `make:model` no longer uses `: post, term` as the default value of `--model_type`; it is now the option's description ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
+- Testing: tests run through the rsync installation no longer end with "Premature end of PHP process while the bootstrap script was loaded" and exit code 2 on PHPUnit 13.5+ ([#1058](https://github.com/alleyinteractive/mantle-framework/pull/1058)).
 - `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 
 ### Changed
