@@ -212,6 +212,11 @@ interface Application extends Container {
 	public function get_cached_events_path(): string;
 
 	/**
+	 * Retrieve the path to the cache of routes discovered from controller attributes.
+	 */
+	public function get_cached_routes_path(): string;
+
+	/**
 	 * Register a service provider.
 	 *
 	 * @param Service_Provider|class-string<Service_Provider> $provider Provider to register.
