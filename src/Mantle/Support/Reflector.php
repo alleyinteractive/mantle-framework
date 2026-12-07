@@ -223,8 +223,10 @@ class Reflector {
 			static::$attribute_cache[ $key ] = $instances;
 		}
 
-		/** @var list<T> */
-		return static::$attribute_cache[ $key ];
+		/** @var list<T> $cached */
+		$cached = static::$attribute_cache[ $key ];
+
+		return $cached;
 	}
 
 	/**
@@ -272,8 +274,10 @@ class Reflector {
 				: [];
 		}
 
-		/** @var list<T> */
-		return static::$attribute_cache[ $key ];
+		/** @var list<T> $cached */
+		$cached = static::$attribute_cache[ $key ];
+
+		return $cached;
 	}
 
 	/**
@@ -281,22 +285,5 @@ class Reflector {
 	 */
 	public static function flush_attribute_cache(): void {
 		static::$attribute_cache = [];
-	}
-
-	/**
-	 * Fire a deprecation notice for a class configured the old way instead of with an attribute.
-	 *
-	 * Callers should let the attribute win when both are present and keep
-	 * honoring the old configuration when only it is present.
-	 *
-	 * @param object|class-string $class     The class still using the old configuration.
-	 * @param string              $member    The property or method it uses, written as `$property` or `method()`.
-	 * @param class-string        $attribute The attribute that replaces it.
-	 * @param string              $version   The version the old configuration was deprecated in.
-	 */
-	public static function deprecated_for_attribute( object|string $class, string $member, string $attribute, string $version = '2.0.0' ): void {
-		$class = is_object( $class ) ? $class::class : $class;
-
-		_deprecated_function( esc_html( "{$class}::{$member}" ), esc_html( $version ), esc_html( "the #[{$attribute}] attribute" ) );
 	}
 }
