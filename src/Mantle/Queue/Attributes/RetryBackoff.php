@@ -1,6 +1,6 @@
 <?php
 /**
- * Retry_Backoff class file
+ * RetryBackoff class file
  *
  * @package Mantle
  */
@@ -15,7 +15,7 @@ use Attribute;
  * The number of seconds to wait before retrying a failed job.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
-final readonly class Retry_Backoff {
+final readonly class RetryBackoff {
 	/**
 	 * Constructor.
 	 *

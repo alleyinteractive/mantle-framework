@@ -7,7 +7,7 @@
 
 namespace Mantle\Queue\Jobs;
 
-use Mantle\Queue\Attributes\Retry_Backoff;
+use Mantle\Queue\Attributes\RetryBackoff;
 use Mantle\Support\Reflector;
 use Throwable;
 
@@ -88,7 +88,7 @@ abstract class Job {
 	 * @return int The retry backoff in seconds.
 	 */
 	public function get_retry_backoff(): int {
-		return max( 0, $this->get_job_attribute( Retry_Backoff::class )->seconds ?? 0 );
+		return max( 0, $this->get_job_attribute( RetryBackoff::class )->seconds ?? 0 );
 	}
 
 	/**

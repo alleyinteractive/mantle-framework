@@ -5,7 +5,7 @@ use Carbon\Carbon;
 use Mantle\Contracts\Exceptions\Handler as ExceptionHandler;
 use Mantle\Contracts\Queue\Can_Queue;
 use Mantle\Contracts\Queue\Job;
-use Mantle\Queue\Attributes\Retry_Backoff;
+use Mantle\Queue\Attributes\RetryBackoff;
 use Mantle\Queue\Attributes\Timeout;
 use Mantle\Queue\Attributes\Tries;
 use Mantle\Queue\Database_Queue_Provider;
@@ -688,7 +688,7 @@ class Job_To_Fail implements Job, Can_Queue {
 }
 
 #[Tries( 3 )]
-#[Retry_Backoff( 30 )]
+#[RetryBackoff( 30 )]
 #[Timeout( 120 )]
 class Job_To_Fail_Retry extends Job_To_Fail {}
 
