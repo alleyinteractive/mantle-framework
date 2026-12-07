@@ -3,6 +3,7 @@ namespace Mantle\Tests\Database\Model\Registration;
 
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Contracts\Database\Registrable_Fields;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
@@ -47,17 +48,17 @@ class RegisterPostTypeTest extends FrameworkTestCase {
 	}
 
 	public function test_register_post_type_fluent(): void {
-		$this->assertFalse( post_type_exists( Testable_Registration_Post_Type_Fluent::$object_name ) );
+		$this->assertFalse( post_type_exists( 'test-post-type' ) );
 
 		new Testable_Registration_Post_Type_Fluent();
 
 		// Allow the post type to be registered.
 		do_action( 'init' );
 
-		$this->assertTrue( post_type_exists( Testable_Registration_Post_Type_Fluent::$object_name ) );
+		$this->assertTrue( post_type_exists( 'test-post-type' ) );
 
 		// Check the arguments.
-		$object = get_post_type_object( Testable_Registration_Post_Type_Fluent::$object_name );
+		$object = get_post_type_object( 'test-post-type' );
 
 		$this->assertInstanceOf( \WP_Post_Type::class, $object );
 		$this->assertFalse( $object->show_in_menu );
@@ -68,8 +69,6 @@ class RegisterPostTypeTest extends FrameworkTestCase {
 		$post_type = 'test-post-type';
 
 		$this->assertFalse( post_type_exists( $post_type ) );
-
-		$this->assertFalse( post_type_exists( Testable_Registration_Post_Type::$object_name ) );
 
 		new Testable_Registration_Post_Type();
 
@@ -132,20 +131,18 @@ class RegisterPostTypeTest extends FrameworkTestCase {
 	}
 }
 
+#[ObjectName( 'test-post-type' )]
 class Testable_Registration_Post_Type extends Post implements Registrable {
 	use Register_Post_Type;
-
-	public static $object_name = 'test-post-type';
 
 	public static function get_registration_args(): array {
 		return [ 'public' => true ];
 	}
 }
 
+#[ObjectName( 'test-post-type' )]
 class Testable_Registration_Post_Type_Fluent extends Post implements Registrable {
 	use Register_Post_Type;
-
-	public static $object_name = 'test-post-type';
 
 	public static function get_registration_args(): array {
 		return Post_Type_Arguments::make()
@@ -155,10 +152,9 @@ class Testable_Registration_Post_Type_Fluent extends Post implements Registrable
 	}
 }
 
+#[ObjectName( 'post' )]
 class Testable_Post_Type_With_Fields extends Post implements Registrable_Fields {
 	use Register_Rest_Fields;
-
-	public static $object_name = 'post';
 
 	/**
 	 * @return array<string, mixed>

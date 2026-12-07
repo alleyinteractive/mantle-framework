@@ -7,20 +7,15 @@
 
 namespace App\Models;
 
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Relations\Has_Many;
 use Mantle\Database\Model\Term;
 
 /**
  * Category Model.
  */
+#[ObjectName( 'category' )]
 class Category extends Term {
-	/**
-	 * Taxonomy Name
-	 *
-	 * @var string
-	 */
-	public static $object_name = 'category';
-
 	/**
 	 * Retrieve the category's posts.
 	 */

@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\Table;
 use Mantle\Database\Model\Database_Table_Model;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Testing\FrameworkTestCase;
@@ -241,6 +242,7 @@ enum ExampleEnum: string {
  * @property int|null $id
  * @property ExampleEnum|null $example_enum
  */
+#[Table( 'testable_database_model' )]
 class TestableDatabaseModelWithEnum extends Database_Table_Model {
 	protected array $casts = [
 		'example_enum' => ExampleEnum::class,
@@ -253,9 +255,5 @@ class TestableDatabaseModelWithEnum extends Database_Table_Model {
 		return [
 			'example_enum' => ExampleEnum::class,
 		];
-	}
-
-	public static function get_table_name(): string {
-		return TestableDatabaseModel::get_table_name();
 	}
 }

@@ -9,6 +9,7 @@ namespace Mantle\Database\Model;
 
 use Carbon\Carbon;
 use DateTimeInterface;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Facade\Storage;
 
 /**
@@ -16,14 +17,8 @@ use Mantle\Facade\Storage;
  *
  * @method static \Mantle\Database\Factory\Attachment_Factory<static, \WP_Post, static> factory( array<mixed>|callable|null $state = null )
  */
+#[ObjectName( 'attachment' )]
 class Attachment extends Post {
-	/**
-	 * Attachment type for the model.
-	 *
-	 * @var string
-	 */
-	public static $object_name = 'attachment';
-
 	/**
 	 * Meta key for storage of file information in the cloud.
 	 *

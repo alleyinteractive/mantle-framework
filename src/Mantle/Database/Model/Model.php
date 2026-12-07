@@ -13,10 +13,15 @@ use Mantle\Contracts\Database\Updatable;
 use Mantle\Contracts\Http\Routing\Url_Routable;
 use Mantle\Contracts\Support\Arrayable;
 use Mantle\Contracts\Support\Jsonable;
+use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\PrimaryKey;
+use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Query\Builder;
 use Mantle\Support\Collection;
 use Mantle\Support\Forward_Calls;
+use Mantle\Support\Reflector;
 use Mantle\Support\Str;
+use ReflectionProperty;
 
 use function Mantle\Support\Helpers\class_basename;
 use function Mantle\Support\Helpers\class_uses_recursive;
@@ -66,14 +71,14 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	protected static $trait_initializers = [];
 
 	/**
-	 * An object's registerable name (post type, taxonomy, etc.).
+	 * @internal
 	 *
 	 * @var string
 	 */
 	public static $object_name;
 
 	/**
-	 * The primary key for the model.
+	 * @internal
 	 */
 	protected static string $primary_key = 'id';
 
@@ -127,12 +132,12 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	}
 
 	/**
-	 * Query builder class to use.
+	 * Query builder class to use, from the model's QueryBuilder attribute.
 	 *
 	 * @return class-string<\Mantle\Database\Query\Builder>|null
 	 */
 	public static function get_query_builder_class(): ?string {
-		return null;
+		return Reflector::class_attribute( static::class, QueryBuilder::class )?->builder;
 	}
 
 	/**
@@ -328,10 +333,15 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	protected static function boot() { }
 
 	/**
-	 * Infer the object type for the model.
+	 * Get the object type for the model from its ObjectName attribute, or infer it from the class name.
 	 */
 	public static function get_object_name(): ?string {
-		// Use the model's object name if it exists.
+		$attribute = static::configuration_attributes( ObjectName::class, 'object_name' )[0] ?? null;
+
+		if ( $attribute ) {
+			return $attribute->name;
+		}
+
 		if ( ! empty( static::$object_name ) ) {
 			return (string) static::$object_name;
 		}
@@ -487,7 +497,42 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	 * Get the primary key for the model.
 	 */
 	public function get_key_name(): string {
-		return static::$primary_key;
+		return static::get_primary_key();
+	}
+
+	/**
+	 * Get the primary key column from the model's PrimaryKey attribute, defaulting to `id`.
+	 */
+	public static function get_primary_key(): string {
+		return static::configuration_attributes( PrimaryKey::class, 'primary_key' )[0]->name ?? static::$primary_key;
+	}
+
+	/**
+	 * Get a configuration attribute's instances on the model, child first.
+	 *
+	 * Attributes above a class that redeclares the property they configure are
+	 * skipped, so that class's property value is not overridden by a parent's attribute.
+	 *
+	 * @template T of object
+	 *
+	 * @param class-string<T> $attribute Attribute class.
+	 * @param string          $property  Property the attribute configures.
+	 * @return list<T>
+	 */
+	protected static function configuration_attributes( string $attribute, string $property ): array {
+		$attributes = Reflector::class_attributes( static::class, $attribute );
+
+		if ( [] === $attributes || ! property_exists( static::class, $property ) ) {
+			return $attributes;
+		}
+
+		$parent = ( new ReflectionProperty( static::class, $property ) )->getDeclaringClass()->getParentClass();
+
+		if ( false === $parent ) {
+			return $attributes;
+		}
+
+		return array_slice( $attributes, 0, count( $attributes ) - count( Reflector::class_attributes( $parent->getName(), $attribute ) ) );
 	}
 
 	/**
@@ -544,7 +589,7 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 		$key = $field ?? $this->get_route_key_name();
 
 		// If the key is the same as the primary key, use the find method to help with some caching.
-		if ( $key === static::$primary_key ) {
+		if ( $key === static::get_primary_key() ) {
 			return static::find( $value );
 		}
 
