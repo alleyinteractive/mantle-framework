@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
+
 ### Fixed
 
 - `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
@@ -175,6 +179,10 @@ Completes PHP 8.6 support, which started in 1.23.0 with the move off `spl_object
 
 - `assertNodeHasClass()` and `assertNodeHasAnyClass()` on the HTML assertions. Use `assertHasClass()` and `assertHasAnyClass()` ([#883](https://github.com/alleyinteractive/mantle-framework/pull/883)).
 - Rector config (`rector.php`) drops skips and rules that Rector 2.8 deprecated, so `composer rector` prints no warnings.
+
+### Fixed
+
+- Event listeners with a `mixed` parameter no longer throw a `ValueError` when called.
 
 ## v1.22.2
 
