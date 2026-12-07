@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Mantle\Support\Reflector` can now read built attribute instances, cached per class: `class_attribute()` / `class_attributes()` walk parent classes (child first) and `method_attribute()` / `method_attributes()` read a method as the class resolves it. Subclasses of the attribute match, and the return type is generic for PHPStan.
+- Console commands and jobs can be scheduled with a `#[Schedule]` attribute (`Mantle\Scheduling\Attributes\Schedule`). Pass an `Every` case (`#[Schedule( Every::HOUR )]`), a frequency method with optional arguments (`#[Schedule( 'dailyAt', with: [ '13:00' ] )]`), or a cron expression (`#[Schedule( '*/5 * * * 1-5' )]`). Repeat the attribute to add more than one schedule. Classes in `app/console` and `app/jobs` are discovered when the scheduler first reads its events, and `Schedule::discover()` / `Schedule::from_attributes()` register other directories or classes.
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
 
 ### Fixed
