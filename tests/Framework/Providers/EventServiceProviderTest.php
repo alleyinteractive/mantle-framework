@@ -14,16 +14,16 @@ class EventServiceProviderTest extends FrameworkTestCase {
 	}
 
 	public function test_listen_attributes_register_listeners(): void {
-		$provider = new Testable_Attribute_Event_Service_Provider( app() );
+		$provider = new TestableAttributeEventServiceProvider( app() );
 
 		$this->assertSame(
 			[
-				Testable_Event::class => [
-					[ Testable_Listener::class, 10 ],
-					[ Testable_Other_Listener::class, 20 ],
+				TestableEvent::class => [
+					[ TestableListener::class, 10 ],
+					[ TestableOtherListener::class, 20 ],
 				],
 				'init'                => [
-					[ [ Testable_Listener::class, 'on_init' ], 10 ],
+					[ [ TestableListener::class, 'on_init' ], 10 ],
 				],
 			],
 			$provider->get_events(),
@@ -31,19 +31,19 @@ class EventServiceProviderTest extends FrameworkTestCase {
 	}
 
 	public function test_listen_attributes_are_inherited_from_parent_providers(): void {
-		$provider = new Testable_Child_Event_Service_Provider( app() );
+		$provider = new TestableChildEventServiceProvider( app() );
 
 		$this->assertSame(
 			[
 				'wp_loaded'           => [
-					[ Testable_Listener::class, 10 ],
+					[ TestableListener::class, 10 ],
 				],
-				Testable_Event::class => [
-					[ Testable_Listener::class, 10 ],
-					[ Testable_Other_Listener::class, 20 ],
+				TestableEvent::class => [
+					[ TestableListener::class, 10 ],
+					[ TestableOtherListener::class, 20 ],
 				],
 				'init'                => [
-					[ [ Testable_Listener::class, 'on_init' ], 10 ],
+					[ [ TestableListener::class, 'on_init' ], 10 ],
 				],
 			],
 			$provider->get_events(),
@@ -51,30 +51,30 @@ class EventServiceProviderTest extends FrameworkTestCase {
 	}
 
 	public function test_provider_without_listeners_has_no_events(): void {
-		$provider = new Testable_Empty_Event_Service_Provider( app() );
+		$provider = new TestableEmptyEventServiceProvider( app() );
 
 		$this->assertSame( [], $provider->get_events() );
 	}
 }
 
-class Testable_Event {}
+class TestableEvent {}
 
-class Testable_Listener {
-	public function handle( Testable_Event $event ): void {}
+class TestableListener {
+	public function handle( TestableEvent $event ): void {}
 
 	public function on_init(): void {}
 }
 
-class Testable_Other_Listener {
-	public function handle( Testable_Event $event ): void {}
+class TestableOtherListener {
+	public function handle( TestableEvent $event ): void {}
 }
 
-#[Listen( Testable_Event::class, Testable_Listener::class )]
-#[Listen( Testable_Event::class, Testable_Other_Listener::class, priority: 20 )]
-#[Listen( 'init', [ Testable_Listener::class, 'on_init' ] )]
-class Testable_Attribute_Event_Service_Provider extends Event_Service_Provider {}
+#[Listen( TestableEvent::class, TestableListener::class )]
+#[Listen( TestableEvent::class, TestableOtherListener::class, priority: 20 )]
+#[Listen( 'init', [ TestableListener::class, 'on_init' ] )]
+class TestableAttributeEventServiceProvider extends Event_Service_Provider {}
 
-#[Listen( 'wp_loaded', Testable_Listener::class )]
-class Testable_Child_Event_Service_Provider extends Testable_Attribute_Event_Service_Provider {}
+#[Listen( 'wp_loaded', TestableListener::class )]
+class TestableChildEventServiceProvider extends TestableAttributeEventServiceProvider {}
 
-class Testable_Empty_Event_Service_Provider extends Event_Service_Provider {}
+class TestableEmptyEventServiceProvider extends Event_Service_Provider {}
