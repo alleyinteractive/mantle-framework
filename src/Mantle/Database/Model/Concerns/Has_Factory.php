@@ -8,9 +8,11 @@
 namespace Mantle\Database\Model\Concerns;
 
 use Mantle\Container\Container;
+use Mantle\Database\Attributes\UseFactory;
 use Mantle\Database\Factory\Factory;
 use Mantle\Database\Factory\Post_Factory;
 use Mantle\Database\Factory\Term_Factory;
+use Mantle\Support\Reflector;
 
 /**
  * Trait to add a factory to a model.
@@ -25,7 +27,9 @@ trait Has_Factory {
 	 * @return \Mantle\Database\Factory\Factory<static, TObject, static>
 	 */
 	public static function factory( array|callable|null $state = null ): Factory {
-		$factory = static::new_factory() ?: Factory::factory_for_model( static::class );
+		$factory = Reflector::class_attribute( static::class, UseFactory::class )->factory
+			?? static::new_factory()
+			?: Factory::factory_for_model( static::class );
 
 		if ( is_string( $factory ) ) {
 			$factory = Container::get_instance()->make( $factory );
@@ -48,9 +52,7 @@ trait Has_Factory {
 	}
 
 	/**
-	 * Create a new factory instance for the model.
-	 *
-	 * Optional: allows for the model factory to be overridden by application code.
+	 * Build the model's factory at runtime, for a factory that can't be named in a #[UseFactory] attribute.
 	 *
 	 * @return Factory<static, TObject, static>|class-string<Factory>|null
 	 */

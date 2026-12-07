@@ -2,11 +2,14 @@
 
 namespace Mantle\Tests\Database\Factory;
 
+use Mantle\Database\Attributes\FactoryFor;
+use Mantle\Database\Attributes\UseFactory;
 use Mantle\Database\Factory;
 use Mantle\Database\Factory\Post_Factory;
 use Mantle\Database\Model;
 use Mantle\Database\Model\Post;
 use Mantle\Support\Collection;
+use Mantle\Support\Reflector;
 use Mantle\Testing\FrameworkTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -89,17 +92,6 @@ class FactoryTest extends FrameworkTestCase {
 		$post = $factory->create_and_get();
 
 		$this->assertInstanceOf( Testable_Post_With_Factory::class, with( $post ) );
-		// Ensure that the post's definition was used.
-		$this->assertSame( 'Title from the custom factory', $post->post_title );
-	}
-
-	public function test_create_model_with_custom_factory_string(): void {
-		$factory = Testable_Post_With_Factory_String::factory();
-
-		$this->assertInstanceOf( Testable_Post_Factory::class, with( $factory ) );
-		$post = $factory->create_and_get();
-
-		$this->assertInstanceOf( Testable_Post_With_Factory_String::class, with( $post ) );
 		// Ensure that the post's definition was used.
 		$this->assertSame( 'Title from the custom factory', $post->post_title );
 	}
@@ -265,6 +257,44 @@ class FactoryTest extends FrameworkTestCase {
 		$this->assertNotEmpty( $post->name );
 	}
 
+	/**
+	 * @param class-string<Factory\Factory> $factory Factory class name.
+	 * @param class-string<Model\Model>     $model   Expected model class name.
+	 */
+	#[DataProvider( 'core_factory_models' )]
+	public function test_core_factories_use_factory_for( string $factory, string $model ): void {
+		$this->assertSame( $model, Reflector::class_attribute( $factory, FactoryFor::class )?->model );
+	}
+
+	/**
+	 * @return array<string, array{class-string<Factory\Factory>, class-string<Model\Model>}>
+	 */
+	public static function core_factory_models(): array {
+		return [
+			'attachment'      => [ Factory\Attachment_Factory::class, Model\Attachment::class ],
+			'blog'            => [ Factory\Blog_Factory::class, Model\Site::class ],
+			'comment'         => [ Factory\Comment_Factory::class, Model\Comment::class ],
+			'post'            => [ Factory\Post_Factory::class, Model\Post::class ],
+			'term'            => [ Factory\Term_Factory::class, Model\Term::class ],
+			'user'            => [ Factory\User_Factory::class, Model\User::class ],
+			'byline manager'  => [ Factory\Plugins\Byline_Manager_Factory::class, Model\Post::class ],
+			'co-authors plus' => [ Factory\Plugins\Co_Authors_Plus_Factory::class, Model\Post::class ],
+		];
+	}
+
+	public function test_factory_for_sets_the_model(): void {
+		$factory = app()->make( Testable_Factory_For_Post_Factory::class );
+
+		$this->assertSame( Testable_Post::class, $factory->get_model() );
+		$this->assertInstanceOf( Testable_Post::class, $factory->as_models()->create_and_get() );
+	}
+
+	public function test_with_model_overrides_factory_for(): void {
+		$factory = app()->make( Testable_Factory_For_Post_Factory::class )->with_model( Testable_Custom_Post_Type::class );
+
+		$this->assertSame( Testable_Custom_Post_Type::class, $factory->get_model() );
+	}
+
 	public function test_callable_as_attribute(): void {
 		$post = Testable_Post::factory()->create_and_get( [
 			'post_title' => static fn () => 'Title from callable',
@@ -289,23 +319,9 @@ class Testable_Post extends Model\Post {
 /**
  * @method static Testable_Post_Factory<static> factory()
  */
+#[UseFactory( Testable_Post_Factory::class )]
 class Testable_Post_With_Factory extends Model\Post {
 	public static $object_name = 'post';
-
-	protected static function new_factory(): Factory\Factory|string|null {
-		return app()->make( Testable_Post_Factory::class );
-	}
-}
-
-/**
- * @method static Testable_Post_Factory<static> factory()
- */
-class Testable_Post_With_Factory_String extends Model\Post {
-	public static $object_name = 'post';
-
-	protected static function new_factory(): Factory\Factory|string|null {
-		return Testable_Post_Factory::class;
-	}
 }
 
 class Testable_Category extends Model\Term {
@@ -353,3 +369,9 @@ class Counting_Post_Factory extends Post_Factory {
 		return parent::definition();
 	}
 }
+
+/**
+ * @extends Post_Factory<Testable_Post, \WP_Post, Testable_Post>
+ */
+#[FactoryFor( Testable_Post::class )]
+class Testable_Factory_For_Post_Factory extends Post_Factory {}
