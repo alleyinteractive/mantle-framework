@@ -7,6 +7,8 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\FacadeAccessor;
+
 /**
  * App Facade
  *
@@ -90,11 +92,5 @@ namespace Mantle\Facade;
  *
  * @see \Mantle\Application\Application
  */
-class App extends Facade {
-	/**
-	 * Facade Accessor
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'app';
-	}
-}
+#[FacadeAccessor( 'app' )]
+class App extends Facade {}

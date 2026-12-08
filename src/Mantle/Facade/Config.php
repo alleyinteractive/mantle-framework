@@ -7,6 +7,8 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\FacadeAccessor;
+
 /**
  * Config Facade
  *
@@ -17,11 +19,5 @@ namespace Mantle\Facade;
  *
  * @see \Mantle\Config\Repository
  */
-class Config extends Facade {
-	/**
-	 * Facade Accessor
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'config';
-	}
-}
+#[FacadeAccessor( 'config' )]
+class Config extends Facade {}
