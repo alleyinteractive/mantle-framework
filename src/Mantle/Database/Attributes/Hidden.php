@@ -13,6 +13,8 @@ use Attribute;
 
 /**
  * The attributes of a model left out when it is serialized.
+ *
+ * A child's Hidden attribute adds to its parent's list instead of replacing it.
  */
 #[Attribute( Attribute::TARGET_CLASS )]
 final readonly class Hidden {

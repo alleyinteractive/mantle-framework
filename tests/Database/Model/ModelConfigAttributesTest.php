@@ -42,6 +42,13 @@ class ModelConfigAttributesTest extends FrameworkTestCase {
 		$this->assertArrayNotHasKey( 'post_content', $array );
 	}
 
+	public function test_hidden_attribute_adds_to_parent(): void {
+		$array = ( new Testable_Config_Post( [ 'post_title' => 'Title', 'post_password' => 'secret' ] ) )->to_array();
+
+		$this->assertArrayNotHasKey( 'post_password', $array );
+		$this->assertSame( [ 'post_content', 'post_password' ], ( new Testable_Config_Post() )->get_hidden() );
+	}
+
 	public function test_visible_attribute(): void {
 		$array = ( new Testable_Config_Visible_Post( [ 'post_title' => 'Title', 'post_content' => 'Content' ] ) )->to_array();
 
