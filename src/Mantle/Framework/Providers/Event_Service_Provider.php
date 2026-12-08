@@ -9,11 +9,13 @@ namespace Mantle\Framework\Providers;
 
 use Mantle\Contracts\Application;
 use Mantle\Contracts\Support\Isolated_Service_Provider;
+use Mantle\Events\Attributes\Listen;
 use Mantle\Events\Dispatcher;
 use Mantle\Support\Service_Provider;
 use Mantle\Facade\Event;
 use Mantle\Framework\Events\Discover_Events;
 use Mantle\Framework\Events\Events_Manifest;
+use Mantle\Support\Reflector;
 
 use function Mantle\Support\Helpers\collect;
 
@@ -23,13 +25,6 @@ use function Mantle\Support\Helpers\collect;
  * Extended by the application.
  */
 abstract class Event_Service_Provider extends Service_Provider implements Isolated_Service_Provider {
-	/**
-	 * The event listener mappings for the application.
-	 *
-	 * @var array<string, class-string[]>
-	 */
-	protected $listen = [];
-
 	/**
 	 * Register the application's event listeners.
 	 */
@@ -69,7 +64,7 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 
 		return array_merge_recursive(
 			$this->get_discovered_events(),
-			$this->get_listen(),
+			$this->get_attribute_listeners(),
 		);
 	}
 
@@ -102,12 +97,18 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 	}
 
 	/**
-	 * Get event events and handlers.
+	 * Get the listeners registered with #[Listen] on the provider and its parents.
 	 *
-	 * @return array<string, array<string|array<string>>>
+	 * @return array<string, list<array{0: string|array{0: class-string, 1: string}, 1: int}>>
 	 */
-	protected function get_listen(): array {
-		return $this->listen;
+	private function get_attribute_listeners(): array {
+		$listeners = [];
+
+		foreach ( Reflector::class_attributes( $this, Listen::class ) as $listen ) {
+			$listeners[ $listen->event ][] = [ $listen->listener, $listen->priority ];
+		}
+
+		return $listeners;
 	}
 
 	/**

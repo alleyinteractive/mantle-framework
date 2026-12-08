@@ -61,6 +61,7 @@ class DiscoverEventsTest extends FrameworkTestCase {
 			// WordPress non-type hinted events.
 			'wp_loaded' => [
 				[ Example_Listener::class . '@on_wp_loaded', 10 ],
+				[ Example_Listener::class . '@handle_repeated_attribute', 30 ],
 			],
 			'pre_get_posts' => [
 				[ Example_Listener::class . '@on_pre_get_posts_at_20', 20 ],
@@ -68,6 +69,7 @@ class DiscoverEventsTest extends FrameworkTestCase {
 			'attribute-event' => [
 				[ Example_Listener::class . '@handle_attribute_string_callback', 10 ],
 				[ Example_Listener::class . '@handle_attribute_string_callback_priority', 20 ],
+				[ Example_Listener::class . '@handle_repeated_attribute', 10 ],
 			],
 		];
 

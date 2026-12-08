@@ -12,9 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Mantle\Support\Reflector` can now read built attribute instances, cached per class: `class_attribute()` / `class_attributes()` walk parent classes (child first) and `method_attribute()` / `method_attributes()` read a method as the class resolves it. Subclasses of the attribute match, and the return type is generic for PHPStan.
 - Models are identified with class attributes from `Mantle\Database\Attributes`: `#[ObjectName( 'book' )]` sets the post type, taxonomy, or other object name, `#[QueryBuilder( My_Builder::class )]` sets the query builder, `#[Table( 'my_table' )]` sets a `Database_Table_Model`'s table, and `#[PrimaryKey( 'my_id' )]` sets the primary key, now readable with `Model::get_primary_key()`. Attributes are inherited, and the framework's models, the application templates, and the `make:model` stubs use them ([#1046](https://github.com/alleyinteractive/mantle-framework/pull/1046)).
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
+- A repeatable `#[Listen( Event::class, Listener::class, priority: 10 )]` attribute (`Mantle\Events\Attributes\Listen`) registers listeners on the application's `Event_Service_Provider`. Attributes on a parent provider are inherited ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 
 ### Fixed
 
+- A discovered listener method with more than one `#[Action]` attribute is now registered for each of them instead of only the last ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 - Testing: tests run through the rsync installation no longer end with "Premature end of PHP process while the bootstrap script was loaded" and exit code 2 on PHPUnit 13.5+ ([#1058](https://github.com/alleyinteractive/mantle-framework/pull/1058)).
 - `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 
@@ -38,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- **The `$listen` property and `get_listen()` method of `Mantle\Framework\Providers\Event_Service_Provider` have been removed.** Register listeners with the `#[Listen]` attribute on the provider instead, or call `Event::listen()` from its `boot()` method for listeners that can't be written in an attribute, such as closures ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
 
 ## v1.24.0

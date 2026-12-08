@@ -54,4 +54,10 @@ class Example_Listener {
 		// ...
 
 	}
+
+	#[Action('attribute-event')]
+	#[Action('wp_loaded', 30)]
+	public function handle_repeated_attribute(): void {
+		// ...
+	}
 }
