@@ -35,10 +35,10 @@ trait Hides_Attributes {
 	 * Apply the model's Hidden and Visible attributes.
 	 */
 	public function initialize_hides_attributes(): void {
-		$hidden = static::configuration_attributes( Hidden::class, 'hidden' )[0] ?? null;
+		$hidden = static::configuration_attributes( Hidden::class, 'hidden' );
 
-		if ( $hidden ) {
-			$this->hidden = $hidden->attributes;
+		if ( [] !== $hidden ) {
+			$this->hidden = array_values( array_unique( array_merge( ...array_map( fn ( Hidden $hidden ) => $hidden->attributes, $hidden ) ) ) );
 		}
 
 		$visible = static::configuration_attributes( Visible::class, 'visible' )[0] ?? null;

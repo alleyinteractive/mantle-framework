@@ -35,11 +35,25 @@ class ModelConfigAttributesTest extends FrameworkTestCase {
 		$this->assertFalse( $model->is_guarded( 'ID' ) );
 	}
 
+	public function test_unguarded_parent_overrides_guarded_child(): void {
+		$model = new Testable_Config_Guarded_Child_Post();
+
+		$this->assertFalse( $model->is_model_guarded() );
+		$this->assertFalse( $model->is_guarded( 'post_author' ) );
+	}
+
 	public function test_hidden_attribute(): void {
 		$array = ( new Testable_Config_Post( [ 'post_title' => 'Title', 'post_content' => 'Content' ] ) )->to_array();
 
 		$this->assertArrayHasKey( 'post_title', $array );
 		$this->assertArrayNotHasKey( 'post_content', $array );
+	}
+
+	public function test_hidden_attribute_adds_to_parent(): void {
+		$array = ( new Testable_Config_Post( [ 'post_title' => 'Title', 'post_password' => 'secret' ] ) )->to_array();
+
+		$this->assertArrayNotHasKey( 'post_password', $array );
+		$this->assertSame( [ 'post_content', 'post_password' ], ( new Testable_Config_Post() )->get_hidden() );
 	}
 
 	public function test_visible_attribute(): void {
@@ -121,6 +135,9 @@ class Testable_Config_Post extends Post {
 #[ObjectName( 'post' )]
 #[Unguarded]
 class Testable_Config_Unguarded_Post extends Post {}
+
+#[Guarded( [ 'post_author' ] )]
+class Testable_Config_Guarded_Child_Post extends Testable_Config_Unguarded_Post {}
 
 #[ObjectName( 'post' )]
 #[Visible( [ 'post_title' ] )]
