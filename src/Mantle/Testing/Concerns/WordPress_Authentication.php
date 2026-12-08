@@ -16,7 +16,6 @@ use Mantle\Testing\Attributes\Acting_As_Super_Admin;
 use Mantle\Testing\Exceptions\Exception;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\Before;
-use ReflectionAttribute;
 use WP_User;
 
 use function Mantle\Support\Helpers\get_user_object;
@@ -76,7 +75,7 @@ trait WordPress_Authentication {
 		// Set the test case up using the user from the attribute in descending order (class -> method).
 		$this->register_attribute(
 			Acting_As::class,
-			fn ( ReflectionAttribute $attribute ) => $this->acting_as( $attribute->newInstance()->user ),
+			fn ( Acting_As $attribute ) => $this->acting_as( $attribute->user ),
 		);
 	}
 

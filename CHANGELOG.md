@@ -35,10 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On multisite, a job dispatched inside `switch_to_blog()` is stored in and scheduled on that site, creating its queue table if the site has not booted since the table was added ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
 - A job's `failed()` handler that throws is logged on the job and reported instead of aborting the rest of the worker's batch ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
 - `Database_Query_Builder::where()` with an array value now queries with `IN`, and a where clause that cannot be prepared throws instead of being dropped from the query ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- Testing: `get_attributes_for_method()` now returns the built attribute instances (read and cached through `Mantle\Support\Reflector`) instead of `ReflectionAttribute` objects, and takes only the attribute class. Callbacks passed to `register_attribute()` receive the attribute instance, so replace `$attribute->newInstance()->user` with `$attribute->user` ([#1044](https://github.com/alleyinteractive/mantle-framework/pull/1044)).
 
 ### Removed
 
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
+- Testing: the `@expectedDeprecated` and `@expectedIncorrectUsage` docblock annotations are no longer read, and `get_annotations_for_method()` was removed. Use the `#[Expected_Deprecation]` and `#[Expected_Incorrect_Usage]` attributes on the test method or class instead ([#1044](https://github.com/alleyinteractive/mantle-framework/pull/1044)).
 
 ## v1.24.0
 
