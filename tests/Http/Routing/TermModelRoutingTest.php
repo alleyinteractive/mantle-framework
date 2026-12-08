@@ -2,7 +2,9 @@
 namespace Mantle\Tests\Http\Routing;
 
 use Mantle\Contracts\Database\Registrable;
+use Mantle\Database\Attributes\ModelRoute;
 use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\Taxonomy;
 use Mantle\Database\Model\Concerns\Custom_Term_Link;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Custom_Post_Permalink;
@@ -105,12 +107,9 @@ class TermModelRoutingTest extends FrameworkTestCase {
 }
 
 #[ObjectName( 'category' )]
+#[ModelRoute( '/custom-category-rewrite/{category}' )]
 class Testable_Category_Model extends Term {
 	use Custom_Term_Link;
-
-	public static function get_route(): ?string {
-		return '/custom-category-rewrite/{category}';
-	}
 }
 
 class Testable_Term_Model_Controller extends Controller {
@@ -120,15 +119,9 @@ class Testable_Term_Model_Controller extends Controller {
 }
 
 #[ObjectName( 'test_tax_test' )]
+#[Taxonomy( object_types: [ 'post' ], public: true )]
 class Testable_Custom_Taxonomy_Model extends Term implements Registrable {
 	use Register_Taxonomy;
-
-	public static function get_registration_args(): array {
-		return [
-			'public'      => true,
-			'object_type' => [ 'post' ],
-		];
-	}
 }
 
 class Testable_Custom_Term_Model_Controller extends Controller {

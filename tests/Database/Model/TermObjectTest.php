@@ -3,6 +3,7 @@ namespace Mantle\Tests\Database\Model;
 
 use Mantle\Contracts\Database\Registrable;
 use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\Taxonomy;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Registration\Register_Taxonomy;
 use Mantle\Database\Model\Term;
@@ -150,10 +151,7 @@ class Testable_Category extends Term {}
 #[ObjectName( 'post_tag' )]
 class Testable_Tag extends Term {}
 
+#[Taxonomy( public: true )]
 class Example_Taxonomy extends Term implements Registrable {
 	use Register_Taxonomy;
-
-	public static function get_registration_args(): array {
-		return [ 'public' => true ];
-	}
 }

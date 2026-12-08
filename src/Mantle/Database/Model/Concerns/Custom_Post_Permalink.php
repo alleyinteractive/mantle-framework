@@ -54,7 +54,7 @@ trait Custom_Post_Permalink {
 			return $post_link;
 		}
 
-		return Permalink_Generator::create( (string) static::get_route(), static::find_or_fail( $post->ID ) );
+		return Permalink_Generator::create( (string) static::get_route(), static::find_or_fail( $post->ID ) )->permalink();
 	}
 
 	/**
@@ -68,6 +68,6 @@ trait Custom_Post_Permalink {
 			return $link;
 		}
 
-		return Permalink_Generator::create( (string) static::get_archive_route() );
+		return Permalink_Generator::create( (string) static::get_archive_route() )->permalink();
 	}
 }

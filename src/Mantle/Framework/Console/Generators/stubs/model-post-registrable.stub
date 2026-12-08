@@ -8,6 +8,8 @@
 namespace {{ namespace }};
 
 use Mantle\Contracts\Database\Registrable;
+use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\PostType;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
 use Mantle\Support\Registration\Post_Type_Arguments;
@@ -15,19 +17,22 @@ use Mantle\Support\Registration\Post_Type_Arguments;
 /**
  * {{ class }} Model.
  */
+#[ObjectName( '{{ object_name }}' )]
+#[PostType(
+	public: true,
+	supports: [ 'title', 'editor', 'author', 'thumbnail', 'excerpt', 'custom-fields', 'comments', 'revisions' ],
+	taxonomies: [ 'category', 'post_tag' ],
+)]
 class {{ class }} extends Post implements Registrable {
 	use Register_Post_Type;
 
 	/**
-	 * Arguments to register the model with.
+	 * Translated arguments to register the post type with.
 	 *
 	 * @return array<mixed>
 	 */
 	public static function get_registration_args(): array {
 		return Post_Type_Arguments::make()
-			->public()
-			->default_supports()
-			->taxonomies( [ 'category', 'post_tag' ] )
 			->label(
 				singular: __( '{{ label_singular }}', '{{ domain }}' ),
 				plural: __( '{{ label_plural }}', '{{ domain }}' ),

@@ -13,11 +13,13 @@ use Mantle\Contracts;
 use Mantle\Database\Attributes\Alias;
 use Mantle\Database\Attributes\Guarded;
 use Mantle\Database\Attributes\Hidden;
+use Mantle\Database\Attributes\ModelRoute;
 use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Model\Relations\Belongs_To;
 use Mantle\Database\Query\Builder;
 use Mantle\Database\Query\Post_Query_Builder;
 use Mantle\Support\Helpers;
+use Mantle\Support\Reflector;
 use WP_Post;
 
 use function Mantle\Support\Helpers\stringable;
@@ -424,6 +426,12 @@ PHP
 	 */
 	#[\Override]
 	public static function get_route(): ?string {
+		$attribute = Reflector::class_attribute( static::class, ModelRoute::class );
+
+		if ( $attribute ) {
+			return $attribute->route;
+		}
+
 		$object_name = static::get_object_name();
 
 		$route_structure = null;

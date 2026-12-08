@@ -13,6 +13,7 @@ use Mantle\Contracts\Database\Updatable;
 use Mantle\Contracts\Http\Routing\Url_Routable;
 use Mantle\Contracts\Support\Arrayable;
 use Mantle\Contracts\Support\Jsonable;
+use Mantle\Database\Attributes\ModelRoute;
 use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Attributes\PrimaryKey;
 use Mantle\Database\Attributes\QueryBuilder;
@@ -567,12 +568,18 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	}
 
 	/**
-	 * Get the registerable route for the model. By default this is set relative
+	 * Get the route for the model from its ModelRoute attribute. By default this is set relative
 	 * the object's archive route with the object's slug.
 	 *
 	 *     /object_name/object_slug/
 	 */
 	public static function get_route(): ?string {
+		$attribute = Reflector::class_attribute( static::class, ModelRoute::class );
+
+		if ( $attribute ) {
+			return $attribute->route;
+		}
+
 		return static::get_archive_route() . '/{slug}';
 	}
 
