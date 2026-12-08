@@ -10,6 +10,8 @@ namespace Mantle\Database\Model;
 use Mantle\Contracts\Database\Core_Object;
 use Mantle\Contracts\Database\Model_Meta;
 use Mantle\Contracts\Database\Updatable;
+use Mantle\Database\Attributes\Alias;
+use Mantle\Database\Attributes\Guarded;
 use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Query\Term_Query_Builder;
 use Mantle\Support\Helpers;
@@ -43,30 +45,14 @@ use function Mantle\Support\Helpers\stringable;
  * @method static \Mantle\Database\Query\Term_Query_Builder<static> or_where_raw( array<string, string>|string $column, ?string $operator = null, mixed $value = null, string $boolean = 'AND' )
  */
 #[QueryBuilder( Term_Query_Builder::class )]
+#[Guarded( [ 'term_id' ] )]
+#[Alias( 'id', 'term_id' )]
 class Term extends Model implements Core_Object, Model_Meta, Updatable {
 	/** @use Concerns\Has_Relationships<static> */
 	use Concerns\Has_Relationships;
 	use Events\Term_Events;
 	use Meta\Model_Meta;
 	use Meta\Term_Meta;
-
-	/**
-	 * Attributes for the model from the object
-	 *
-	 * @var array<string, string>
-	 */
-	protected static $aliases = [
-		'id' => 'term_id',
-	];
-
-	/**
-	 * Attributes that are guarded.
-	 *
-	 * @var array<string>
-	 */
-	protected $guarded_attributes = [
-		'term_id',
-	];
 
 	/**
 	 * Object type for the model when registering the taxonomy.

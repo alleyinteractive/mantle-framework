@@ -7,6 +7,8 @@
 
 namespace Mantle\Database\Model\Concerns;
 
+use Mantle\Database\Attributes\Alias;
+
 /**
  * Model Aliases
  */
@@ -19,20 +21,37 @@ trait Has_Aliases {
 	protected static $aliases = [];
 
 	/**
+	 * Aliases from each model's Alias attributes, keyed by model class.
+	 *
+	 * @var array<class-string, array<string, string>>
+	 */
+	private static array $attribute_aliases = [];
+
+	/**
 	 * Check if an alias exists for an attribute.
 	 *
 	 * @param string $attribute Attribute to check.
 	 */
 	public static function has_attribute_alias( string $attribute ): bool {
-		return ! empty( static::$aliases[ $attribute ] ); // phpcs:ignore WordPressVIPMinimum.Variables.VariableAnalysis.StaticOutsideClass
+		return '' !== static::get_attribute_alias( $attribute );
 	}
 
 	/**
-	 * Get an alias for an attribute.
+	 * Get an alias for an attribute from the model's Alias attributes.
 	 *
 	 * @param string $attribute Attribute to get alias for.
 	 */
 	public static function get_attribute_alias( string $attribute ): string {
-		return static::$aliases[ $attribute ] ?? ''; // phpcs:ignore WordPressVIPMinimum.Variables.VariableAnalysis.StaticOutsideClass
+		if ( ! isset( self::$attribute_aliases[ static::class ] ) ) {
+			$aliases = [];
+
+			foreach ( static::configuration_attributes( Alias::class, 'aliases' ) as $alias ) {
+				$aliases[ $alias->alias ] ??= $alias->attribute;
+			}
+
+			self::$attribute_aliases[ static::class ] = $aliases;
+		}
+
+		return self::$attribute_aliases[ static::class ][ $attribute ] ?? static::$aliases[ $attribute ] ?? ''; // phpcs:ignore WordPressVIPMinimum.Variables.VariableAnalysis.StaticOutsideClass
 	}
 }

@@ -16,6 +16,7 @@ use Mantle\Contracts\Support\Jsonable;
 use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Attributes\PrimaryKey;
 use Mantle\Database\Attributes\QueryBuilder;
+use Mantle\Database\Attributes\With;
 use Mantle\Database\Query\Builder;
 use Mantle\Support\Collection;
 use Mantle\Support\Forward_Calls;
@@ -103,6 +104,13 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	 */
 	public function __construct( $object = [] ) {
 		static::boot_if_not_booted();
+
+		$with = static::configuration_attributes( With::class, 'with' )[0] ?? null;
+
+		if ( $with ) {
+			$this->with = $with->relations;
+		}
+
 		$this->initialize_traits();
 
 		$this->set_attributes( (array) $object );
