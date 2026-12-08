@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Model;
 use Mantle\Database\Model\Post;
 use Mantle\Testing\FrameworkTestCase;
@@ -195,9 +196,8 @@ class Testable_Model extends Model {
 	}
 }
 
+#[ObjectName( 'post' )]
 class Testable_Post_For_Appending extends Post {
-	public static $object_name = 'post';
-
 	protected $appends = [ 'included_append' ];
 
 	public function get_included_append_attribute(): string {

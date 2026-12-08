@@ -10,6 +10,7 @@ namespace Mantle\Database\Model;
 use Mantle\Contracts\Database\Core_Object;
 use Mantle\Contracts\Database\Model_Meta;
 use Mantle\Contracts\Database\Updatable;
+use Mantle\Database\Attributes\QueryBuilder;
 use Mantle\Database\Query\Term_Query_Builder;
 use Mantle\Support\Helpers;
 use WP_Term;
@@ -41,6 +42,7 @@ use function Mantle\Support\Helpers\stringable;
  * @method static \Mantle\Database\Query\Term_Query_Builder<static> orWhereRaw( array<string, string>|string $column, ?string $operator = null, mixed $value = null, string $boolean = 'AND' )
  * @method static \Mantle\Database\Query\Term_Query_Builder<static> or_where_raw( array<string, string>|string $column, ?string $operator = null, mixed $value = null, string $boolean = 'AND' )
  */
+#[QueryBuilder( Term_Query_Builder::class )]
 class Term extends Model implements Core_Object, Model_Meta, Updatable {
 	/** @use Concerns\Has_Relationships<static> */
 	use Concerns\Has_Relationships;
@@ -134,8 +136,8 @@ class Term extends Model implements Core_Object, Model_Meta, Updatable {
 			eval( // phpcs:ignore Squiz.PHP.Eval.Discouraged
 				<<<PHP
 namespace {$namespace} {
+	#[\\Mantle\\Database\\Attributes\\ObjectName( '{$taxonomy}' )]
 	class {$class_name} extends Term {
-		public static \$object_name = '{$taxonomy}';
 	}
 }
 PHP
@@ -149,13 +151,6 @@ PHP
 		assert( $instance instanceof self );
 
 		return $instance;
-	}
-
-	/**
-	 * Query builder class to use.
-	 */
-	public static function get_query_builder_class(): ?string {
-		return Term_Query_Builder::class;
 	}
 
 	/**

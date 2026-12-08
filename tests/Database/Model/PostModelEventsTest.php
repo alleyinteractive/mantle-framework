@@ -1,6 +1,7 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Post;
 use Mantle\Testing\FrameworkTestCase;
 
@@ -150,6 +151,5 @@ class PostModelEventsTest extends FrameworkTestCase {
 	}
 }
 
-class Testable_Model_Event extends Post {
-	public static $object_name = 'post';
-}
+#[ObjectName( 'post' )]
+class Testable_Model_Event extends Post {}

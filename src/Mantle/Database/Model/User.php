@@ -8,6 +8,7 @@
 namespace Mantle\Database\Model;
 
 use Mantle\Contracts;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Support\Helpers;
 
 /**
@@ -17,6 +18,7 @@ use Mantle\Support\Helpers;
  *
  * @method static \Mantle\Database\Factory\User_Factory<static, \WP_User, static> factory( array<mixed>|callable|null $state = null )
  */
+#[ObjectName( 'user' )]
 class User extends Model implements Contracts\Database\Core_Object, Contracts\Database\Model_Meta, Contracts\Database\Updatable {
 	use Meta\Model_Meta;
 	use Meta\User_Meta;
@@ -45,13 +47,6 @@ class User extends Model implements Contracts\Database\Core_Object, Contracts\Da
 	];
 
 	/**
-	 * Object type for the model.
-	 *
-	 * @var string
-	 */
-	public static $object_name = 'user';
-
-	/**
 	 * Find a model by Object ID.
 	 *
 	 * @param \WP_User|int $object User to retrieve for.
@@ -64,13 +59,6 @@ class User extends Model implements Contracts\Database\Core_Object, Contracts\Da
 		}
 
 		return static::new_from_existing( (array) $user->data );
-	}
-
-	/**
-	 * Query builder class to use.
-	 */
-	public static function get_query_builder_class(): ?string {
-		return null;
 	}
 
 	/**
