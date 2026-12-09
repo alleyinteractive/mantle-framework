@@ -672,6 +672,15 @@ class PostQueryBuilderTest extends FrameworkTestCase {
 		$this->assertCount( 1, $models );
 	}
 
+	public function test_only_children_falls_back_to_a_base_collection(): void {
+		static::factory()->post->create_many( 2 );
+
+		$children = Testable_Post::query()->take( 2 )->get()->only_children( [ 'ID' ] );
+
+		$this->assertSame( Collection::class, $children::class );
+		$this->assertCount( 2, $children );
+	}
+
 	public function test_no_found_rows_true(): void {
 		static::factory()->post->create_many( 10 );
 

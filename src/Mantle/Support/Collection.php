@@ -895,9 +895,9 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Map all items to integers.
 	 *
-	 * @return static<TKey, int>
+	 * @return Collection<TKey, int>
 	 */
-	public function map_to_integers(): static {
+	public function map_to_integers() {
 		return $this->map( static fn ( $value ) => (int) $value );
 	}
 
@@ -929,7 +929,7 @@ class Collection implements ArrayAccess, Enumerable {
 	 * @template TCombineValue
 	 *
 	 * @param \Mantle\Contracts\Support\Arrayable<array-key, TCombineValue>|iterable<array-key, TCombineValue> $values
-	 * @return static<TValue, TCombineValue>
+	 * @return static<array-key, TCombineValue>
 	 */
 	public function combine( $values ) {
 		return new static( array_combine( $this->all(), $this->get_arrayable_items( $values ) ) );
@@ -991,10 +991,10 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Get the items in an collection of arrays with filtered child keys.
 	 *
-	 * @param TKey[]|TKey|static<int, TKey>|null $keys The keys to filter by.
-	 * @return static<TKey, array<array-key, mixed>>
+	 * @param array<array-key, array-key>|array-key|\Mantle\Contracts\Support\Arrayable<array-key, array-key>|null $keys The child keys to keep.
+	 * @return Collection<TKey, array<array-key, mixed>>
 	 */
-	public function only_children( $keys ): static {
+	public function only_children( $keys ) {
 		if ( empty( $keys ) ) {
 			return new static( $this->items );
 		}
@@ -1379,9 +1379,9 @@ class Collection implements ArrayAccess, Enumerable {
 	 * Chunk the collection into chunks with a callback.
 	 *
 	 * @param callable(TValue, TKey, static<int, TValue>): bool $callback
-	 * @return static<int, static<int, TValue>>
+	 * @return Collection<int, static>
 	 */
-	public function chunk_while( callable $callback ): static {
+	public function chunk_while( callable $callback ) {
 		$chunks = [];
 		$chunk  = new static();
 
@@ -1406,9 +1406,9 @@ class Collection implements ArrayAccess, Enumerable {
 	 *
 	 * @param int $size
 	 * @param int $step
-	 * @return static<int, static>
+	 * @return Collection<int, static>
 	 */
-	public function sliding( int $size = 2, int $step = 1 ): static {
+	public function sliding( int $size = 2, int $step = 1 ) {
 		$chunks = [];
 		$keys   = array_keys( $this->items );
 		$values = array_values( $this->items );
@@ -1721,7 +1721,7 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Get a base Support collection instance from this collection.
 	 *
-	 * @return \Mantle\Support\Collection
+	 * @return \Mantle\Support\Collection<TKey, TValue>
 	 */
 	public function to_base() {
 		return new self( $this );
