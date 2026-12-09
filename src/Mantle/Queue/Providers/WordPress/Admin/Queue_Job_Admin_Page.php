@@ -14,8 +14,6 @@ use Mantle\Queue\Worker;
 
 /**
  * Renders the queue admin page screen.
- *
- * @todo Refactor to use Blade and Mantle templating.
  */
 class Queue_Job_Admin_Page {
 

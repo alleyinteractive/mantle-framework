@@ -243,8 +243,6 @@ class Route extends Symfony_Route {
 	/**
 	 * Render a route.
 	 *
-	 * @todo Add route parameters from the request (pass :slug down to the route).
-	 *
 	 * @param Container $container Service Container.
 	 */
 	public function run( Container $container ): ?Symfony_Response {
@@ -397,8 +395,6 @@ class Route extends Symfony_Route {
 
 	/**
 	 * Ensure a proper response object.
-	 *
-	 * @todo Move this to the Router class.
 	 *
 	 * @param mixed $response Response to send.
 	 */

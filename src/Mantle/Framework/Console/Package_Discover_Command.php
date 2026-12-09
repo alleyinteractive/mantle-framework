@@ -36,8 +36,6 @@ class Package_Discover_Command extends Command {
 	/**
 	 * Discover Command.
 	 *
-	 * @todo Replace with a filesystem abstraction.
-	 *
 	 * @param Package_Manifest $manifest Package Manifest.
 	 */
 	public function handle( Package_Manifest $manifest ): void {

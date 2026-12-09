@@ -17,9 +17,6 @@ use function Mantle\Support\Helpers\collect;
 
 /**
  * Query Monitor output for logs
- *
- * @todo add shortcircuited.
- * @todo Add error coloring.
  */
 class Output_Remote_Request extends \QM_Output_Html {
 	/**

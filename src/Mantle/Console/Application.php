@@ -83,7 +83,6 @@ class Application extends Console_Application implements Console_Application_Con
 	/**
 	 * Run the command through the console application.
 	 *
-	 * @todo Add event dispatching for before and after firing the command.
 	 * @param InputInterface|null  $input Input interface.
 	 * @param OutputInterface|null $output Output interface.
 	 */
@@ -94,8 +93,6 @@ class Application extends Console_Application implements Console_Application_Con
 
 	/**
 	 * Run a console command by name.
-	 *
-	 * @todo Add support for non-Mantle commands (e.g. WP-CLI).
 	 *
 	 * @param string                $command Command name.
 	 * @param array<string, string> $parameters Command parameters.

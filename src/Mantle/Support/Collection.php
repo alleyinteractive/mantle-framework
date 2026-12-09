@@ -4,9 +4,6 @@
  *
  * phpcs:disable Squiz.Commenting.FunctionComment.MissingParamComment, Squiz.Commenting.FunctionComment.MissingParamTag
  *
- * @todo Incorporate Lazy Collections and adjust the methods in this file to use
- * lazy evaluation where appropriate.
- *
  * @package Mantle
  */
 

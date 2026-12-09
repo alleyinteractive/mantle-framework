@@ -55,7 +55,6 @@ abstract class Has_One_Or_Many extends Relation {
 	 * @throws Model_Exception Thrown if the parent model is not an instance of Core_Object.
 	 */
 	public function add_constraints(): void {
-		// todo: remove in PHP 8.1+.
 		if ( ! $this->parent instanceof Core_Object ) {
 			throw new Model_Exception( 'Parent model must be an instance of Core_Object.' );
 		}
@@ -113,9 +112,6 @@ abstract class Has_One_Or_Many extends Relation {
 
 			/**
 			 * Get the terms for the $models.
-			 *
-			 * @todo Optimize this to use a raw query instead of making a bunch of
-			 * unnecessary queries on top of 'eager' loading.
 			 */
 
 			foreach ( $models as $model ) {
