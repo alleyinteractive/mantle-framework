@@ -9,10 +9,10 @@ read username
 echo "API Key? <https://packagist.org/profile/>"
 read -s api_key
 
-PACKAGES=$(find src/mantle -type d -exec test -e '{}'/composer.json \;  -print)
+PACKAGES=$(find src/Mantle -type d -exec test -e '{}'/composer.json \;  -print)
 ORGANIZATION="mantle-framework"
 for path in $PACKAGES; do
-	package=$(basename "$path")
+	package=$(basename "$path" | tr '[:upper:]' '[:lower:]' | tr '_' '-')
 	echo "Checking $ORGANIZATION/$package..."
 
 	status_code=$(curl --write-out '%{http_code}' --silent --output /dev/null https://repo.packagist.org/p2/${ORGANIZATION}/${package}.json)

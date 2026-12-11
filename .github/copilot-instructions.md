@@ -35,7 +35,7 @@ Service providers are the central place for all application bootstrapping:
 - Use `app()->get_provider(Provider::class)` to access registered providers
 
 ### Bootloader & Context Detection
-The bootloader (`src/mantle/framework/class-bootloader.php`) detects execution context:
+The bootloader (`src/Mantle/Framework/Bootloader.php`) detects execution context:
 - `is_running_in_console()`: CLI execution via WP-CLI or Symfony Console
 - `is_running_in_console_isolation()`: Unit test execution
 - Different kernels load based on context: HTTP Kernel vs Console Kernel
