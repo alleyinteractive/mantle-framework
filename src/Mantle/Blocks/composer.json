@@ -19,10 +19,7 @@
     "autoload": {
         "psr-4": {
             "Mantle\\Blocks\\": "./"
-        },
-        "files": [
-            "autoload.php"
-        ]
+        }
     },
     "minimum-stability": "dev",
     "config": {

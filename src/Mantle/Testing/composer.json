@@ -36,6 +36,9 @@
         },
         "files": [
             "autoload.php"
+        ],
+        "exclude-from-classmap": [
+            "wp-unittestcase.php"
         ]
     },
     "config": {
