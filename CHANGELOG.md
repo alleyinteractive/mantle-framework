@@ -9,13 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Remove the legacy Composer release commands in favor of the changelog-driven release workflow.
+- Remove the legacy Composer release commands in favor of the changelog-driven release workflow ([#1087](https://github.com/alleyinteractive/mantle-framework/pull/1087)).
 - `Str::finish()` and `Str::start()` now declare a `string` return type. Subclasses overriding either method must declare a compatible return type ([#1034](https://github.com/alleyinteractive/mantle-framework/pull/1034)).
 
 ### Fixed
 
-- Testing: exclude the WordPress test-case shim from the standalone package's classmap for strict PSR-4 autoload generation.
-- Remove the nonexistent Blocks autoload file and correct package maintenance script paths and repository names after the PSR-4 migration.
+- Testing: exclude the WordPress test-case shim from the standalone package's classmap for strict PSR-4 autoload generation ([#1087](https://github.com/alleyinteractive/mantle-framework/pull/1087)).
+- Remove the nonexistent Blocks autoload file and correct package maintenance script paths and repository names after the PSR-4 migration ([#1087](https://github.com/alleyinteractive/mantle-framework/pull/1087)).
 
 ## v1.24.1
 
