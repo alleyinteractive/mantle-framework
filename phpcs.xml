@@ -53,7 +53,7 @@
 	</rule>
 
 	<rule ref="Squiz.Commenting.FunctionCommentThrowTag.Missing">
-		<exclude-pattern>src/Mantle/Framework/console/generators/</exclude-pattern>
+		<exclude-pattern>src/Mantle/Framework/Console/Generators/</exclude-pattern>
 	</rule>
 
 	<rule ref="Internal.NoCodeFound">

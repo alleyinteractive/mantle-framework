@@ -175,8 +175,6 @@
         "phpunit:multisite": "WP_MULTISITE=1 phpunit",
         "rector": "rector process --dry-run",
         "rector:fix": "rector process",
-        "release": "monorepo-builder release --ansi",
-        "release:patch": "monorepo-builder release patch --ansi",
         "test": [
             "@lint",
             "@phpunit"
