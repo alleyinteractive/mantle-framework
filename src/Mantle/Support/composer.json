@@ -11,7 +11,7 @@
         "league/uri-interfaces": "^7.5",
         "mantle-framework/contracts": "^1.0",
         "monolog/monolog": "^2.9.1",
-        "nesbot/carbon": "^3.8.4",
+        "nesbot/carbon": "^3.15.2",
         "ramsey/uuid": "^4.7.4",
         "spatie/backtrace": "^1.8",
         "spatie/invade": "^2.1",
