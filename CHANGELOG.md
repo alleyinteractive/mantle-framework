@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Security
+
+- Raise dependency constraint floors to patched releases within the same major so consumers can no longer resolve versions with known advisories: Symfony components to `^7.4.27` (`symfony/yaml` to `^7.4.23`), `league/commonmark` to `^2.10.9`, `league/flysystem` to `^3.35.3`, `nesbot/carbon` to `^3.15.2`, `nette/php-generator` to `^4.2.5` and `vlucas/phpdotenv` to `^5.8.1` ([#1089](https://github.com/alleyinteractive/mantle-framework/pull/1089)).
+- Testing: raise the PHPUnit 12 and 13 floors to `^12.5.22 || ^13.4.4` ([#1089](https://github.com/alleyinteractive/mantle-framework/pull/1089)).
+
 ### Changed
 
 - Remove the legacy Composer release commands in favor of the changelog-driven release workflow ([#1087](https://github.com/alleyinteractive/mantle-framework/pull/1087)).
