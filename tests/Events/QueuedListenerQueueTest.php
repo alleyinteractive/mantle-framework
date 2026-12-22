@@ -72,12 +72,27 @@ class QueuedListenerQueueTest extends FrameworkTestCase {
 		$this->assertSame( 30, $job->get_retry_backoff() );
 		$this->assertSame( 120, $job->get_timeout() );
 	}
+
+	public function test_legacy_queue_properties_on_the_listener_are_reported(): void {
+		$this->setExpectedIncorrectUsage( Listener_With_Legacy_Queue_Properties::class . '::$tries' );
+
+		app( 'events' )->listen( __FUNCTION__, Listener_With_Legacy_Queue_Properties::class );
+		app( 'events' )->dispatch( __FUNCTION__, 'foo' );
+
+		$this->assertSame( 1, Database_Job_Record::query()->first_or_fail()->job()->get_max_attempts() );
+	}
 }
 
 #[Tries( 3 )]
 #[RetryBackoff( 30 )]
 #[Timeout( 120 )]
 class Listener_With_Queue_Attributes implements Can_Queue {
+	public function handle( string $value ): void {}
+}
+
+class Listener_With_Legacy_Queue_Properties implements Can_Queue {
+	public int $tries = 3;
+
 	public function handle( string $value ): void {}
 }
 

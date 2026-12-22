@@ -259,6 +259,10 @@ class DatabaseQueueTest extends FrameworkTestCase {
 	}
 
 	public function test_queue_properties_are_ignored(): void {
+		foreach ( [ 'tries', 'retry_backoff', 'timeout' ] as $property ) {
+			$this->setExpectedIncorrectUsage( Job_With_Legacy_Queue_Properties::class . "::\${$property}" );
+		}
+
 		Job_With_Legacy_Queue_Properties::dispatch();
 
 		$job = new Database_Job( Database_Job_Record::query()->first_or_fail() );
