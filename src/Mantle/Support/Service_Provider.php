@@ -225,16 +225,8 @@ abstract class Service_Provider implements LoggerAwareInterface {
 	 * Checks for any Validator attributes on the class and runs them.
 	 */
 	protected function should_boot_provider(): bool {
-		$validator = Reflector::get_attributes_for_class( $this, Validator::class, \ReflectionAttribute::IS_INSTANCEOF );
-
-		if ( empty( $validator ) ) {
-			return true;
-		}
-
-		foreach ( $validator as $attribute ) {
-			$instance = $attribute->newInstance();
-
-			if ( ! $instance->validate() ) {
+		foreach ( Reflector::class_attributes( $this, Validator::class ) as $validator ) {
+			if ( ! $validator->validate() ) {
 				return false;
 			}
 		}

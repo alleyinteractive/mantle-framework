@@ -7,16 +7,11 @@
 
 namespace {{ namespace }};
 
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Term;
 
 /**
  * {{ class }} Model.
  */
-class {{ class }} extends Term {
-	/**
-	 * Taxonomy Name
-	 *
-	 * @var string
-	 */
-	public static $object_name = '{{ object_name }}';
-}
+#[ObjectName( '{{ object_name }}' )]
+class {{ class }} extends Term {}

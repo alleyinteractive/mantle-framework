@@ -77,12 +77,10 @@ class Discover_Events {
 
 			foreach ( $listener->getMethods( ReflectionMethod::IS_PUBLIC ) as $method ) {
 				// Check if the method has an attribute action.
-				$action_attributes = $method->getAttributes( Action::class );
+				$actions = Reflector::method_attributes( $listener->name, $method->name, Action::class );
 
-				if ( ! empty( $action_attributes ) ) {
-					foreach ( $action_attributes as $action_attribute ) {
-						$instance = $action_attribute->newInstance();
-
+				if ( ! empty( $actions ) ) {
+					foreach ( $actions as $instance ) {
 						$listener_events[ $listener->name . '@' . $method->name ] = [
 							[
 								$instance->hook_name,

@@ -5,8 +5,11 @@
  * @package Mantle
  */
 
+declare(strict_types=1);
+
 namespace Mantle\Support;
 
+use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionUnionType;
@@ -18,6 +21,13 @@ use ReflectionUnionType;
  * reading attributes and determining parameter types.
  */
 class Reflector {
+	/**
+	 * Built attribute instances, keyed by class, method, and attribute.
+	 *
+	 * @var array<string, list<object>>
+	 */
+	protected static array $attribute_cache = [];
+
 	/**
 	 * Get the class name of the given parameter's type, if possible.
 	 *
@@ -169,5 +179,111 @@ class Reflector {
 
 		// Reverse the order of attributes to maintain inheritance order (parent -> child).
 		return array_reverse( $attributes );
+	}
+
+	/**
+	 * Get the first attribute of a type on a class or its parents.
+	 *
+	 * The child class wins over its parents. Subclasses of the attribute match.
+	 *
+	 * @template T of object
+	 *
+	 * @param object|class-string $class     The class name or object instance.
+	 * @param class-string<T>     $attribute The attribute class.
+	 * @return T|null
+	 */
+	public static function class_attribute( object|string $class, string $attribute ): ?object {
+		return static::class_attributes( $class, $attribute )[0] ?? null;
+	}
+
+	/**
+	 * Get every attribute of a type on a class and its parents, child first.
+	 *
+	 * Subclasses of the attribute match.
+	 *
+	 * @template T of object
+	 *
+	 * @param object|class-string $class     The class name or object instance.
+	 * @param class-string<T>     $attribute The attribute class.
+	 * @return list<T>
+	 */
+	public static function class_attributes( object|string $class, string $attribute ): array {
+		$class = is_object( $class ) ? $class::class : $class;
+		$key   = "{$class}|{$attribute}";
+
+		if ( ! isset( static::$attribute_cache[ $key ] ) ) {
+			$instances = [];
+
+			for ( $reflection = new ReflectionClass( $class ); false !== $reflection; $reflection = $reflection->getParentClass() ) {
+				foreach ( $reflection->getAttributes( $attribute, ReflectionAttribute::IS_INSTANCEOF ) as $reflection_attribute ) {
+					$instances[] = $reflection_attribute->newInstance();
+				}
+			}
+
+			static::$attribute_cache[ $key ] = $instances;
+		}
+
+		/** @var list<T> $cached */
+		$cached = static::$attribute_cache[ $key ];
+
+		return $cached;
+	}
+
+	/**
+	 * Get the first attribute of a type on a class method.
+	 *
+	 * Subclasses of the attribute match.
+	 *
+	 * @template T of object
+	 *
+	 * @param object|class-string $class     The class name or object instance.
+	 * @param string              $method    The method name.
+	 * @param class-string<T>     $attribute The attribute class.
+	 * @return T|null
+	 */
+	public static function method_attribute( object|string $class, string $method, string $attribute ): ?object {
+		return static::method_attributes( $class, $method, $attribute )[0] ?? null;
+	}
+
+	/**
+	 * Get every attribute of a type on a class method.
+	 *
+	 * Reads the method as the class resolves it: an inherited method keeps its
+	 * attributes, and an overriding method replaces them. Subclasses of the
+	 * attribute match.
+	 *
+	 * @template T of object
+	 *
+	 * @param object|class-string $class     The class name or object instance.
+	 * @param string              $method    The method name.
+	 * @param class-string<T>     $attribute The attribute class.
+	 * @return list<T>
+	 */
+	public static function method_attributes( object|string $class, string $method, string $attribute ): array {
+		$class = is_object( $class ) ? $class::class : $class;
+		$key   = "{$class}::{$method}|{$attribute}";
+
+		if ( ! isset( static::$attribute_cache[ $key ] ) ) {
+			$reflection = new ReflectionClass( $class );
+
+			static::$attribute_cache[ $key ] = $reflection->hasMethod( $method )
+				? array_map(
+					static fn ( ReflectionAttribute $reflection_attribute ): object => $reflection_attribute->newInstance(),
+					$reflection->getMethod( $method )->getAttributes( $attribute, ReflectionAttribute::IS_INSTANCEOF ),
+				)
+				: [];
+		}
+
+		/** @var list<T> $cached */
+		$cached = static::$attribute_cache[ $key ];
+
+		return $cached;
+	}
+
+	/**
+	 * Flush the cache of built attribute instances.
+	 */
+	public static function flush_attribute_cache(): void {
+		static::$attribute_cache = [];
 	}
 }
