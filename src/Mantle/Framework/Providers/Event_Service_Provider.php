@@ -29,6 +29,8 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 	 * Register the application's event listeners.
 	 */
 	public function register(): void {
+		$this->report_removed_listen_support();
+
 		$this->app->singleton(
 			Events_Manifest::class,
 			static fn ( Application $app ) => new Events_Manifest( $app->get_cached_events_path() ),
@@ -48,6 +50,24 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 				// todo: add event subscribers.
 			}
 		);
+	}
+
+	/**
+	 * Report a `$listen` property or `get_listen()` method, which stopped registering listeners in 2.0.
+	 */
+	private function report_removed_listen_support(): void {
+		$removed = array_filter( [
+			property_exists( $this, 'listen' ) ? '$listen' : null,
+			method_exists( $this, 'get_listen' ) ? 'get_listen()' : null,
+		] );
+
+		foreach ( $removed as $member ) {
+			_doing_it_wrong(
+				esc_html( static::class . "::{$member}" ),
+				esc_html( 'Its listeners are not registered. Use the #[' . Listen::class . '] attribute on the provider instead.' ),
+				'2.0.0',
+			);
+		}
 	}
 
 	/**

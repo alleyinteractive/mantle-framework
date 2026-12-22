@@ -44,7 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **The `$listen` property and `get_listen()` method of `Mantle\Framework\Providers\Event_Service_Provider` have been removed.** Register listeners with the `#[Listen]` attribute on the provider instead, or call `Event::listen()` from its `boot()` method for listeners that can't be written in an attribute, such as closures ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
+- **The `$listen` property and `get_listen()` method of `Mantle\Framework\Providers\Event_Service_Provider` have been removed.** Register listeners with the `#[Listen]` attribute on the provider instead, or call `Event::listen()` from its `boot()` method for listeners that can't be written in an attribute, such as closures. A provider that still declares either one triggers a `_doing_it_wrong()` notice ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
 
 ## v1.24.0

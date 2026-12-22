@@ -55,6 +55,16 @@ class EventServiceProviderTest extends FrameworkTestCase {
 
 		$this->assertSame( [], $provider->get_events() );
 	}
+
+	public function test_removed_listen_members_are_reported(): void {
+		$this->setExpectedIncorrectUsage( TestableLegacyEventServiceProvider::class . '::$listen' );
+		$this->setExpectedIncorrectUsage( TestableLegacyEventServiceProvider::class . '::get_listen()' );
+
+		$provider = new TestableLegacyEventServiceProvider( app() );
+		$provider->register();
+
+		$this->assertSame( [], $provider->get_events() );
+	}
 }
 
 class TestableEvent {}
@@ -78,3 +88,15 @@ class TestableAttributeEventServiceProvider extends Event_Service_Provider {}
 class TestableChildEventServiceProvider extends TestableAttributeEventServiceProvider {}
 
 class TestableEmptyEventServiceProvider extends Event_Service_Provider {}
+
+class TestableLegacyEventServiceProvider extends Event_Service_Provider {
+	/** @var array<string, list<class-string>> */
+	protected $listen = [
+		TestableEvent::class => [ TestableListener::class ],
+	];
+
+	/** @return array<string, list<class-string>> */
+	public function get_listen(): array {
+		return $this->listen;
+	}
+}
