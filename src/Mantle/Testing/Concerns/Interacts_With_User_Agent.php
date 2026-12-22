@@ -34,7 +34,7 @@ trait Interacts_With_User_Agent {
 		$attributes = collect( $this->get_attributes_for_method( UserAgent::class ) );
 
 		if ( ! $attributes->is_empty() ) {
-			$ua = $attributes->first()?->newInstance()->ua;
+			$ua = $attributes->first()?->ua;
 
 			if ( $ua ) {
 				$this->set_user_agent( $ua );

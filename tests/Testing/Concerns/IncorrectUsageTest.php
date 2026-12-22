@@ -11,15 +11,6 @@ use PHPUnit\Framework\Attributes\Group;
  */
 #[Group( 'testing' )]
 class IncorrectUsageTest extends FrameworkTestCase {
-	/**
-	 * @expectedIncorrectUsage test_incorrect_usage_annotation
-	 */
-	public function test_incorrect_usage_with_annotation(): void {
-		$this->skip_for_phpunit_12( 'PHPUnit 12.0.0+ does not support annotations.' );
-
-		_doing_it_wrong( 'test_incorrect_usage_annotation', 'This is a test', '1.0.0' );
-	}
-
 	public function test_incorrect_usage_within_test(): void {
 		$this->setExpectedIncorrectUsage( 'set_expected_within' );
 

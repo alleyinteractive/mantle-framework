@@ -17,7 +17,7 @@ trait Interacts_With_Attributes {
 	/**
 	 * Attribute callbacks to interact with.
 	 *
-	 * @var array<class-string, callable(\ReflectionAttribute $attribute): mixed>
+	 * @var array<class-string, callable>
 	 */
 	private array $attribute_callbacks = [];
 
@@ -48,7 +48,7 @@ trait Interacts_With_Attributes {
 	 * @param callable     $callback  Callback to interact with the attribute.
 	 *
 	 * @phpstan-param class-string<T> $attribute
-	 * @phpstan-param callable(\ReflectionAttribute<T> $attribute): mixed $callback Callback to interact with the attribute
+	 * @phpstan-param callable(T $attribute): mixed $callback Callback to interact with the attribute
 	 */
 	protected function register_attribute( string $attribute, callable $callback ): void {
 		$this->attribute_callbacks[ $attribute ] = $callback;
