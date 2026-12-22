@@ -10,7 +10,12 @@ namespace Mantle\Queue;
 use Mantle\Contracts\Application;
 use Mantle\Contracts\Queue\Can_Queue;
 use Mantle\Contracts\Queue\Queue_Manager;
+use Mantle\Events\Call_Queued_Listener;
+use Mantle\Queue\Attributes\RetryBackoff;
+use Mantle\Queue\Attributes\Timeout;
+use Mantle\Queue\Attributes\Tries;
 use Mantle\Queue\Events\Job_Queued;
+use Mantle\Support\Reflector;
 
 /**
  * Queue Dispatcher
@@ -36,6 +41,8 @@ class Dispatcher {
 
 			return;
 		}
+
+		$this->report_ignored_properties( $job );
 
 		/**
 		 * Provider instance.
@@ -78,5 +85,34 @@ class Dispatcher {
 	 */
 	protected function should_command_be_queued( $job ): bool {
 		return $job instanceof Can_Queue;
+	}
+
+	/**
+	 * Report properties that configured a job before 2.0 and have no matching attribute.
+	 *
+	 * @param object $job Job instance.
+	 */
+	protected function report_ignored_properties( object $job ): void {
+		$class = $job instanceof Call_Queued_Listener ? $job->class : $job::class;
+
+		if ( ! class_exists( $class ) ) {
+			return;
+		}
+
+		$replacements = [
+			'tries'         => Tries::class,
+			'retry_backoff' => RetryBackoff::class,
+			'timeout'       => Timeout::class,
+		];
+
+		foreach ( $replacements as $property => $attribute ) {
+			if ( property_exists( $class, $property ) && null === Reflector::class_attribute( $class, $attribute ) ) {
+				_doing_it_wrong(
+					esc_html( "{$class}::\${$property}" ),
+					esc_html( "The property no longer configures the queued job. Use the #[{$attribute}] attribute instead." ),
+					'2.0.0',
+				);
+			}
+		}
 	}
 }
