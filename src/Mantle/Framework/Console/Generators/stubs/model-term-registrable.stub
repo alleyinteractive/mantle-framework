@@ -8,33 +8,32 @@
 namespace {{ namespace }};
 
 use Mantle\Contracts\Database\Registrable;
-use Mantle\Database\Model\Term;
+use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\Taxonomy;
 use Mantle\Database\Model\Registration\Register_Taxonomy;
+use Mantle\Database\Model\Term;
 use Mantle\Support\Registration\Taxonomy_Arguments;
 
 /**
  * {{ class }} Model.
  */
+#[ObjectName( '{{ object_name }}' )]
+#[Taxonomy(
+	object_types: [ 'post' ],
+	hierarchical: true,
+	public: true,
+	show_in_rest: true,
+)]
 class {{ class }} extends Term implements Registrable {
 	use Register_Taxonomy;
 
 	/**
-	 * Object Types for the model.
-	 *
-	 * @var string[]
-	 */
-	protected static $object_types = [ 'post' ];
-
-	/**
-	 * Arguments to register the model with.
+	 * Translated arguments to register the taxonomy with.
 	 *
 	 * @return array<mixed>
 	 */
 	public static function get_registration_args(): array {
 		return Taxonomy_Arguments::make()
-			->hierarchical()
-			->public()
-			->show_in_rest()
 			->label(
 				singular: __( '{{ label_singular }}', '{{ domain }}' ),
 				plural: __( '{{ label_plural }}', '{{ domain }}' ),
