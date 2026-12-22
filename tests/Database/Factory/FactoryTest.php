@@ -296,6 +296,47 @@ class FactoryTest extends FrameworkTestCase {
 		$this->assertSame( Testable_Custom_Post_Type::class, $factory->get_model() );
 	}
 
+	public function test_model_property_default_sets_the_model(): void {
+		$factory = app()->make( Testable_Model_Property_Factory::class );
+
+		$this->assertSame( Testable_Post::class, $factory->get_model() );
+		$this->assertInstanceOf( Testable_Post::class, $factory->as_models()->create_and_get() );
+	}
+
+	public function test_factory_for_overrides_a_parent_model_property(): void {
+		$this->assertSame( Testable_Custom_Post_Type::class, app()->make( Testable_Child_Factory_For_Factory::class )->get_model() );
+	}
+
+	/**
+	 * @param class-string<Model\Post> $model Model class name.
+	 */
+	#[DataProvider( 'new_factory_models' )]
+	public function test_new_factory_method_sets_the_factory( string $model ): void {
+		$factory = $model::factory();
+
+		$this->assertInstanceOf( Testable_Post_Factory::class, $factory );
+
+		$post = $factory->create_and_get();
+
+		$this->assertInstanceOf( $model, $post );
+		$this->assertSame( 'Title from the custom factory', $post->post_title );
+	}
+
+	/**
+	 * @return array<string, array{class-string<Model\Post>}>
+	 */
+	public static function new_factory_models(): array {
+		return [
+			'instance'                       => [ Testable_Post_With_New_Factory::class ],
+			'class name'                     => [ Testable_Post_With_New_Factory_String::class ],
+			'overriding a parent attribute' => [ Testable_Post_With_New_Factory_Over_Attribute::class ],
+		];
+	}
+
+	public function test_use_factory_overrides_a_parent_new_factory(): void {
+		$this->assertInstanceOf( Counting_Post_Factory::class, Testable_Post_With_Attribute_Over_New_Factory::factory() );
+	}
+
 	public function test_callable_as_attribute(): void {
 		$post = Testable_Post::factory()->create_and_get( [
 			'post_title' => static fn () => 'Title from callable',
@@ -371,3 +412,40 @@ class Counting_Post_Factory extends Post_Factory {
  */
 #[FactoryFor( Testable_Post::class )]
 class Testable_Factory_For_Post_Factory extends Post_Factory {}
+
+/**
+ * @extends Post_Factory<Testable_Post, \WP_Post, Testable_Post>
+ */
+class Testable_Model_Property_Factory extends Post_Factory {
+	protected string $model = Testable_Post::class;
+}
+
+#[FactoryFor( Testable_Custom_Post_Type::class )]
+class Testable_Child_Factory_For_Factory extends Testable_Model_Property_Factory {}
+
+#[ObjectName( 'post' )]
+class Testable_Post_With_New_Factory extends Model\Post {
+	protected static function new_factory(): Factory\Factory|string|null {
+		return app()->make( Testable_Post_Factory::class );
+	}
+}
+
+#[ObjectName( 'post' )]
+class Testable_Post_With_New_Factory_String extends Model\Post {
+	protected static function new_factory(): Factory\Factory|string|null {
+		return Testable_Post_Factory::class;
+	}
+}
+
+#[ObjectName( 'post' )]
+#[UseFactory( Counting_Post_Factory::class )]
+class Testable_Post_With_Use_Factory extends Model\Post {}
+
+class Testable_Post_With_New_Factory_Over_Attribute extends Testable_Post_With_Use_Factory {
+	protected static function new_factory(): Factory\Factory|string|null {
+		return Testable_Post_Factory::class;
+	}
+}
+
+#[UseFactory( Counting_Post_Factory::class )]
+class Testable_Post_With_Attribute_Over_New_Factory extends Testable_Post_With_New_Factory {}

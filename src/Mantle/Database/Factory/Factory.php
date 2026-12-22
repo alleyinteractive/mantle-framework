@@ -19,6 +19,7 @@ use Mantle\Support\Pipeline;
 use Mantle\Support\Reflector;
 use Mantle\Support\Traits\Conditionable;
 use Mantle\Support\Traits\Macroable;
+use ReflectionProperty;
 
 use function Mantle\Support\Helpers\collect;
 use function Mantle\Support\Helpers\tap;
@@ -54,6 +55,8 @@ abstract class Factory {
 	/**
 	 * Model to use when creating objects, set from the #[FactoryFor] attribute or `with_model()`.
 	 *
+	 * A default value set by a subclass is used unless a class below it has #[FactoryFor].
+	 *
 	 * @var class-string
 	 */
 	protected string $model;
@@ -72,10 +75,16 @@ abstract class Factory {
 	public function __construct( protected Generator $faker ) {
 		$this->middleware = new Collection();
 
-		$model = Reflector::class_attribute( $this, FactoryFor::class )?->model;
+		$attributes = Reflector::class_attributes( $this, FactoryFor::class );
 
-		if ( null !== $model ) {
-			$this->model ??= $model;
+		if ( [] === $attributes ) {
+			return;
+		}
+
+		$declaring_class = ( new ReflectionProperty( $this, 'model' ) )->getDeclaringClass()->getName();
+
+		if ( ! isset( $this->model ) || count( $attributes ) > count( Reflector::class_attributes( $declaring_class, FactoryFor::class ) ) ) {
+			$this->model = $attributes[0]->model;
 		}
 	}
 
