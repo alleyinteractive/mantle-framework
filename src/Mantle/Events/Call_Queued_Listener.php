@@ -30,21 +30,6 @@ class Call_Queued_Listener implements Can_Queue, Job {
 	public int|DateTimeInterface $delay;
 
 	/**
-	 * The number of times the job may be attempted.
-	 */
-	public int $tries;
-
-	/**
-	 * The number of seconds to wait before retrying a failed job.
-	 */
-	public int $retry_backoff;
-
-	/**
-	 * The number of seconds the job may run before its lock expires.
-	 */
-	public int $timeout;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param class-string $class Listener class name.
