@@ -311,12 +311,7 @@ trait Interacts_With_Requests {
 		 * requests on the page are complete. Otherwise the notice could be removed
 		 * by wrapping with an output buffer.
 		 */
-		$this->recorded_actual_requests[ $next_index ] = match ( true ) {
-			method_exists( $this, 'nameWithDataSet' ) => static::class . '::' . $this->nameWithDataSet(),
-			method_exists( $this, 'name' ) => static::class . '::' . $this->name(),
-			method_exists( $this, 'getName' ) => static::class . '::' . $this->getName(),
-			default => static::class,
-		};
+		$this->recorded_actual_requests[ $next_index ] = static::class . '::' . $this->nameWithDataSet();
 
 		return $preempt;
 	}

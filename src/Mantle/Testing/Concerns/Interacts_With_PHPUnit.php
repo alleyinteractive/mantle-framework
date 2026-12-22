@@ -31,15 +31,6 @@ trait Interacts_With_PHPUnit {
 	}
 
 	/**
-	 * Skip the test if the PHPUnit version is 12.0.0 or greater.
-	 *
-	 * @param string $message The message to display when skipping the test.
-	 */
-	public static function skip_for_phpunit_12( string $message ): void {
-		static::skip_for_phpunit_version( '12.0.0', '>=', $message );
-	}
-
-	/**
 	 * Compare the current PHPUnit version with a given version.
 	 *
 	 * @param string $version The version to compare against.

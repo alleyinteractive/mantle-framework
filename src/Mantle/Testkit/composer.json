@@ -24,7 +24,7 @@
         "mantle-framework/testing": "^1.0",
         "mantle-framework/testing-dependencies": "^1.0",
         "nunomaduro/collision": "^8.0",
-        "phpunit/phpunit": "^11.5.50 || ^12.5.8 || ^13.1",
+        "phpunit/phpunit": "^12.5.23 || ^13.1.7",
         "symfony/http-foundation": "^7.3.7"
     },
     "conflict": {

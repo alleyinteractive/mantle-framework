@@ -71,14 +71,6 @@ trait Deprecations {
 	public function deprecations_set_up(): void {
 		$this->register_listeners_for_deprecations();
 
-		$annotations = $this->get_annotations_for_method();
-
-		foreach ( [ 'class', 'method' ] as $depth ) {
-			if ( ! empty( $annotations[ $depth ]['expectedDeprecated'] ) ) {
-				$this->expected_deprecated = array_merge( $this->expected_deprecated, $annotations[ $depth ]['expectedDeprecated'] );
-			}
-		}
-
 		// Allow attributes to define the expected and ignored deprecations.
 		foreach ( $this->get_attributes_for_method( Expected_Deprecation::class ) as $attribute ) {
 			$this->setExpectedDeprecated( $attribute->newInstance()->deprecation );
@@ -107,7 +99,7 @@ trait Deprecations {
 	/**
 	 * Handles a deprecated expectation.
 	 *
-	 * The DocBlock should contain `@expectedDeprecated` to trigger this.
+	 * Fails the test on an unexpected deprecation, or an expected one that never ran.
 	 *
 	 * @throws \RuntimeException If the trace for a caught deprecated call is missing.
 	 * @throws UnexpectedDeprecatedNoticeException If an unexpected deprecation is caught.

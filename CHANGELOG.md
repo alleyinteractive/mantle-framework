@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Testing: `#[Acting_As_Super_Admin]` tests are skipped on single site with PHPUnit before 12.5.40, instead of erroring ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).
 - A taxonomy model's object types can name a registrable model class again; it previously called a `get_registration_name()` method that no longer exists ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
 - A discovered listener method with more than one `#[Action]` attribute is now registered for each of them instead of only the last ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 - Testing: tests run through the rsync installation no longer end with "Premature end of PHP process while the bootstrap script was loaded" and exit code 2 on PHPUnit 13.5+ ([#1058](https://github.com/alleyinteractive/mantle-framework/pull/1058)).
@@ -27,9 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `Mantle\Contracts\Database\Registrable` no longer requires `get_registration_args()`, since a registrable model can be configured entirely with `#[PostType]` or `#[Taxonomy]` ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
-- **The minimum supported PHPUnit version is now 11.5.50.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^11.5.50 || ^12.5.8 || ^13.1`. PHPUnit 10 is no longer supported.
+- **Breaking: requires PHPUnit 12.5.23+ or 13.1.7+.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^12.5.23 || ^13.1.7`. PHPUnit 10 and 11 are no longer supported ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).
 - `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.0`; the older majors only supported PHPUnit 9 and 10.
-- The Mantle test suite now uses PHPUnit attributes exclusively. PHPUnit 11 deprecates docblock annotations such as `@test`, `@dataProvider`, and `@group`, and PHPUnit 12 removes them, so convert your own tests to attributes (Rector's `PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES` set does this automatically).
+- The Mantle test suite now uses PHPUnit attributes exclusively. PHPUnit 12 no longer reads docblock annotations such as `@test`, `@dataProvider`, and `@group`, so convert your own tests to attributes (Rector's `PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES` set does this automatically).
 - The `Makes_Http_Requests_With_Feeds`, `Makes_Http_Requests_With_Sitemaps`, and `Makes_Http_Requests_With_Templates` set-up methods now run through a `#[Before]` attribute after `setUp()` finishes, rather than from inside `TestCase::setUp()`.
 - A trait's `{trait}_set_up()` method that has a `#[Before]` attribute is no longer also called by `TestCase::setUp()`, so it runs once per test instead of twice.
 - **The queue system now stores jobs in a dedicated database table instead of the `wp_posts` table (#660).** Jobs are backed by a new `{prefix}mantle_queue` table for better performance and isolation. The post-based WordPress provider (`Mantle\Queue\Providers\WordPress\Provider` and its `Meta_Key`, `Queue_Record`, `Post_Status`, `Scheduler`, and `Queue_Worker_Job` companions) has been removed and replaced by `Mantle\Queue\Database_Queue_Provider`, `Database_Scheduler`, and the `Mantle\Queue\Jobs\*` classes (`Job`, `Database_Job`, `Database_Job_Record`, `Status`). This is a backwards-incompatible change for code that referenced those classes directly. Use `wp mantle queue:cleanup --legacy` to remove jobs left in the old post type ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
@@ -47,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - **The `$listen` property and `get_listen()` method of `Mantle\Framework\Providers\Event_Service_Provider` have been removed.** Register listeners with the `#[Listen]` attribute on the provider instead, or call `Event::listen()` from its `boot()` method for listeners that can't be written in an attribute, such as closures. A provider that still declares either one triggers a `_doing_it_wrong()` notice ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
+- Testing: removed the `@expectedDeprecated` and `@expectedIncorrectUsage` docblock annotations, which only worked on PHPUnit 11. Use the `#[Expected_Deprecation]` and `#[Expected_Incorrect_Usage]` attributes ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).
+- Testing: removed `get_annotations_for_method()` and `skip_for_phpunit_12()` from the test case ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
 
 ## v1.24.0
