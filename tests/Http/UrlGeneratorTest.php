@@ -82,7 +82,6 @@ class UrlGeneratorTest extends FrameworkTestCase {
 		$this->assertSame( home_url( '/foo/bar' ), $this->url->route( 'get', [], true ) );
 		$this->assertSame( '/foo/bar?query=string', $this->url->route( 'get', [ 'query' => 'string' ], false ) );
 
-		// TODO: Reinforce trailing slash.
 		// $this->assertSame( '/trailing/slash/', $this->url->route( 'trailing-slash', [], false ) );
 		// $this->assertSame( home_url( '/trailing/slash/' ), $this->url->route( 'trailing-slash', [], true ) );
 

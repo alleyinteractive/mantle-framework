@@ -63,7 +63,6 @@ class Belongs_To extends Relation {
 
 			if ( empty( $object_ids ) ) {
 				// Prevent the query from going through.
-				// @todo Handle this better.
 				$this->query->where( 'id', PHP_INT_MAX );
 			} else {
 				$this->query->whereIn( 'id', $object_ids );
@@ -82,8 +81,6 @@ class Belongs_To extends Relation {
 			if ( empty( $meta_value ) ) {
 				/**
 				 * Prevent the query from going through.
-				 *
-				 * @todo Handle missing meta value better.
 				 */
 				$this->query->where( 'id', PHP_INT_MAX );
 			} else {
@@ -212,7 +209,6 @@ class Belongs_To extends Relation {
 	 * @throws Model_Exception Thrown when parent is not an instance of Model_Meta.
 	 */
 	public function dissociate(): static {
-		// todo: remove in PHP 8.1+.
 		if ( ! $this->parent instanceof Core_Object ) {
 			throw new Model_Exception( 'Parent model must be an instance of Core_Object.' );
 		}

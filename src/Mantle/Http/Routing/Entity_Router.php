@@ -131,8 +131,6 @@ class Entity_Router implements Entity_Router_Contract {
 	/**
 	 * Handle the bindings being substituted for a route.
 	 *
-	 * @todo Add support for other non-post/term queried objects such as post types.
-	 *
 	 * @param Bindings_Substituted $event Event instance.
 	 */
 	protected function handle_bindings_substituted( Bindings_Substituted $event ): void {

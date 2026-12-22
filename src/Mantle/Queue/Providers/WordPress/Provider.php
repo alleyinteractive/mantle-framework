@@ -157,8 +157,6 @@ class Provider implements Provider_Contract {
 	/**
 	 * Get the next set of job(s) in the queue.
 	 *
-	 * @todo Lock the jobs after popping them off the queue.
-	 *
 	 * @param string $queue Queue name.
 	 * @param int    $count Number of items to fetch.
 	 * @return Collection<int, \Mantle\Queue\Providers\WordPress\Queue_Worker_Job>

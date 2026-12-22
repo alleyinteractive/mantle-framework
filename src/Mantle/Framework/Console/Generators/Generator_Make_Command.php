@@ -43,8 +43,6 @@ class Generator_Make_Command extends Stub_Generator_Command {
 
 	/**
 	 * Generator Command.
-	 *
-	 * @todo Replace with a filesystem abstraction.
 	 */
 	#[\Override]
 	public function handle(): int {

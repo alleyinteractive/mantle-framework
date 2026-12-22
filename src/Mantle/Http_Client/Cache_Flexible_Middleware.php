@@ -19,9 +19,6 @@ use function Mantle\Support\Helpers\normalize_cache_ttl;
  * Cache Middleware for Http Client.
  *
  * Allows for simple caching of HTTP requests.
- *
- * @todo Add support for fully asynchronous stale-while-revalidate caching that
- * uses the cron instead of defer().
  */
 class Cache_Flexible_Middleware extends Cache_Middleware {
 	/**

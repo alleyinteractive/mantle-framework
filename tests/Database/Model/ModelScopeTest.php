@@ -61,7 +61,6 @@ class ModelScopeTest extends FrameworkTestCase {
 	/**
 	 * Get a random post ID, ensures the post ID is not the last in the set.
 	 *
-	 * @todo Replace with a model factory.
 	 * @param array<mixed> $args Unused.
 	 * @return integer
 	 */

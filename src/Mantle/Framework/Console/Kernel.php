@@ -284,8 +284,6 @@ class Kernel implements \Mantle\Contracts\Console\Kernel {
 	/**
 	 * Report the exception to the exception handler.
 	 *
-	 * @todo Improve exception handling in the console.
-	 *
 	 * @param Throwable $e Exception thrown.
 	 * @return void
 	 */

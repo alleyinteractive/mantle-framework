@@ -120,7 +120,6 @@ class Discover_Events {
 				// Check the priority on the hook.
 				$priority = 10;
 
-				// todo: move to attributes to define priority in PHP 8.
 				if ( Str::is( '*_at_*', $method->name ) ) {
 					$priority = (int) Str::after_last( $method->name, '_at_' );
 				}

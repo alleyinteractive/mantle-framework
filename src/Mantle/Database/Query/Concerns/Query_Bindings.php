@@ -16,8 +16,6 @@ use function Mantle\Support\Helpers\collect;
 /**
  * Allow a query to use raw bindings in a controlled manner.
  *
- * @todo Add nested queries.
- *
  * @template TModel of \Mantle\Database\Model\Model
  * @mixin \Mantle\Database\Query\Builder<TModel>
  */

@@ -49,8 +49,6 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 						Event::listen( $event, $listener, $priority );
 					}
 				}
-
-				// todo: add event subscribers.
 			}
 		);
 	}

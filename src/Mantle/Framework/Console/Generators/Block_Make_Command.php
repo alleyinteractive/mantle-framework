@@ -14,8 +14,6 @@ use RuntimeException;
 
 /**
  * Block Generator
- *
- * @todo Add support for generating a controller, migration, and seed in addition to the model.
  */
 class Block_Make_Command extends Generator_Command {
 	/**
@@ -93,8 +91,6 @@ class Block_Make_Command extends Generator_Command {
 
 	/**
 	 * Generator Command.
-	 *
-	 * @todo Replace with a filesystem abstraction.
 	 */
 	#[\Override]
 	public function handle(): int {
@@ -164,7 +160,6 @@ class Block_Make_Command extends Generator_Command {
 		}
 
 		// Store the generated class.
-		// TODO: Dynamically retrieve attributes to add to block.
 		if ( false === file_put_contents( $entry_attributes_path, json_encode( [] ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents
 			throw new RuntimeException( 'Error writing to ' . $entry_attributes_path );
 		}

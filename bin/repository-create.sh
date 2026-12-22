@@ -3,7 +3,7 @@
 # Create the mantle-framework repositories for subtree splitting.
 # Requires `gh` and `jq` to be installed.
 
-PACKAGES=$(find src/mantle -type d -exec test -e '{}'/composer.json \;  -print)
+PACKAGES=$(find src/Mantle -type d -exec test -e '{}'/composer.json \;  -print)
 ORGANIZATION="mantle-framework"
 
 if ! type gh &> /dev/null; then
@@ -24,7 +24,7 @@ main_branch=$(gh api repos/alleyinteractive/mantle-framework --jq '.default_bran
 echo "Using $main_branch as the default branch"
 
 for path in $PACKAGES; do
-	package=$(basename "$path")
+	package=$(basename "$path" | tr '[:upper:]' '[:lower:]' | tr '_' '-')
 	echo "Checking $ORGANIZATION/$package..."
 
 	# Fetch the package from GitHub.

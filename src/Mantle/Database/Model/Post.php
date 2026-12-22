@@ -159,9 +159,6 @@ class Post extends Model implements Contracts\Database\Core_Object, Contracts\Da
 	/**
 	 * Find a model by Object ID.
 	 *
-	 * @todo Add global scopes for the model to allow for the query builder
-	 *       to verify the object type as well.
-	 *
 	 * @param mixed $object Post to retrieve for (a post ID or WP_Post).
 	 */
 	public static function find( mixed $object ): ?static {

@@ -149,7 +149,6 @@ class Queue_Jobs_Table extends WP_List_Table {
 			)
 			->for_page( $page, $this->per_page );
 
-		// TODO: Refactor with found_posts later.
 		$this->items = $query->get()->map(
 			static function ( Queue_Record $model ): array {
 				$worker = new Queue_Worker_Job( $model );

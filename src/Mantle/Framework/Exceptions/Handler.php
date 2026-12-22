@@ -38,8 +38,6 @@ use function Mantle\Support\Helpers\collect;
  *
  * Provides logging back to the logging service provider for exceptions thrown and
  * graceful handling of errors.
- *
- * @todo Allow for custom handling of errors.
  */
 class Handler implements Contract {
 

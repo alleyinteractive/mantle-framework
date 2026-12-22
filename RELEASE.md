@@ -56,7 +56,7 @@ Publishing the release triggers:
 
 #### Split Monorepo ([`split_monorepo.yml`](.github/workflows/split_monorepo.yml))
 
-Splits each package under `src/mantle/` into its own repository under the [`mantle-framework`](https://github.com/mantle-framework) GitHub organization and applies the release tag (`vX.Y.Z`) to each split repository.
+Splits each package under `src/Mantle/` into its own repository under the [`mantle-framework`](https://github.com/mantle-framework) GitHub organization and applies the release tag (`vX.Y.Z`) to each split repository.
 
 ## Workflow Trigger Summary
 

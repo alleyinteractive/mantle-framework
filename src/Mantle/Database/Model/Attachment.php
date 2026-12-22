@@ -59,7 +59,6 @@ class Attachment extends Post {
 		}
 
 		// For private attachments serve a temporary URL.
-		// todo: allow some permissions to be used.
 		if ( ! empty( $settings['visibility'] ) && 'private' === $settings['visibility'] ) {
 			return $this->get_temporary_url();
 		}

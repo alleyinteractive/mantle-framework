@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.25.0
+
+### Security
+
+- Raise dependency constraint floors to patched releases within the same major so consumers can no longer resolve versions with known advisories: Symfony components to `^7.4.27` (`symfony/yaml` to `^7.4.23`), `league/commonmark` to `^2.10.9`, `league/flysystem` to `^3.35.3`, `nesbot/carbon` to `^3.15.2`, `nette/php-generator` to `^4.2.5` and `vlucas/phpdotenv` to `^5.8.1` ([#1089](https://github.com/alleyinteractive/mantle-framework/pull/1089)).
+- Testing: raise the PHPUnit 12 and 13 floors to `^12.5.22 || ^13.4.4` ([#1089](https://github.com/alleyinteractive/mantle-framework/pull/1089)).
+
+### Changed
+
+- Remove the legacy Composer release commands in favor of the changelog-driven release workflow ([#1087](https://github.com/alleyinteractive/mantle-framework/pull/1087)).
+- `Str::finish()` and `Str::start()` now declare a `string` return type. Subclasses overriding either method must declare a compatible return type ([#1034](https://github.com/alleyinteractive/mantle-framework/pull/1034)).
+
+### Fixed
+
+- Testing: exclude the WordPress test-case shim from the standalone package's classmap for strict PSR-4 autoload generation ([#1087](https://github.com/alleyinteractive/mantle-framework/pull/1087)).
+- Remove the nonexistent Blocks autoload file and correct package maintenance script paths and repository names after the PSR-4 migration ([#1087](https://github.com/alleyinteractive/mantle-framework/pull/1087)).
+
 ## v1.24.1
 
 ### Added
@@ -213,10 +230,11 @@ Completes PHP 8.6 support, which started in 1.23.0 with the move off `spl_object
     `Http_Client`, `rest-api` → `REST_API`).
   - The root autoload was collapsed to a single `"Mantle\\": "src/Mantle/"` PSR-4
     mapping.
-  - The `alleyinteractive/composer-wordpress-autoloader` dependency was removed
-    entirely; classes now resolve through Composer's native PSR-4 autoloader.
+  - The direct `alleyinteractive/composer-wordpress-autoloader` dependency was removed;
+    framework classes now resolve through Composer's native PSR-4 autoloader. The
+    plugin remains allowed for dependencies that still require it transitively.
   - The `App\`-namespaced scaffolding stubs under
-    `framework/resources/application-structure/` are intentionally left as-is (they are
+    `src/Mantle/Framework/resources/application-structure/` are intentionally left as-is (they are
     templates published into new applications, not autoloaded framework code) and remain
     excluded from the classmap.
 

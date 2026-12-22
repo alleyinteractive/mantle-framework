@@ -467,8 +467,6 @@ trait Has_Attributes {
 	/**
 	 * Cast an attribute to a specific value.
 	 *
-	 * @todo Add date, collection cast types.
-	 *
 	 * @param mixed  $value Attribute value.
 	 * @param string $cast_type Cast type.
 	 */

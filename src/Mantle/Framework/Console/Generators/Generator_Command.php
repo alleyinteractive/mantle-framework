@@ -63,8 +63,6 @@ abstract class Generator_Command extends Command {
 
 	/**
 	 * Generator Command.
-	 *
-	 * @todo Replace with a filesystem abstraction.
 	 */
 	public function handle(): int {
 		$this->replacements = new String_Replacements();

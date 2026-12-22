@@ -28,8 +28,6 @@ use function Mantle\Support\Helpers\data_get;
 /**
  * Response object from WordPress HTTP API.
  *
- * @todo Add assertions to the responses.
- *
  * @phpstan-type CoreResponse array{
  *   body?: string,
  *   cookies?: \WP_Http_Cookie[],

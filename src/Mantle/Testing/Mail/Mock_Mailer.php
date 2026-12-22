@@ -10,7 +10,6 @@
 namespace Mantle\Testing\Mail;
 
 if ( ! file_exists( ABSPATH . '/wp-includes/PHPMailer/PHPMailer.php' ) ) {
-	// todo: add link to documentation when it is available.
 	echo 'Core PHPMailer file not found. Is WordPress installed properly at ' . ABSPATH . "?\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	return;
 }
