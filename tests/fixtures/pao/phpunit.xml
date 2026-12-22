@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- A small suite that PaoOutputTest runs in its own process. -->
+<phpunit bootstrap="bootstrap.php" colors="false">
+	<testsuites>
+		<testsuite name="pao">
+			<file>Pao_Fixture.php</file>
+		</testsuite>
+	</testsuites>
+</phpunit>

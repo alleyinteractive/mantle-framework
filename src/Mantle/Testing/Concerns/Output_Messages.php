@@ -7,6 +7,8 @@
 
 namespace Mantle\Testing\Concerns;
 
+use Mantle\Testing\Utils;
+
 use function Termwind\render;
 
 /**
@@ -63,6 +65,24 @@ trait Output_Messages {
 	 */
 	public static function success( string $message, string $prefix = 'Install' ): void {
 		static::message( $prefix, 'lime-600', $message );
+	}
+
+	/**
+	 * Output one of Mantle's own informational messages to the console.
+	 *
+	 * Skipped while Laravel PAO is active, unless debug mode is enabled. Only
+	 * Mantle's own notices use this method: {@see self::info()} always prints,
+	 * so warnings and the output of your tests stay visible.
+	 *
+	 * @param string $message Message to output.
+	 * @param string $prefix Prefix to output.
+	 */
+	public static function internal_info( string $message, string $prefix = 'Install' ): void {
+		if ( Utils::is_pao_active() && ! Utils::is_debug_mode() ) {
+			return;
+		}
+
+		static::info( $message, $prefix );
 	}
 
 	/**

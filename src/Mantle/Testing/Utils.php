@@ -528,14 +528,7 @@ class Utils {
 			)->implode( ' ' ),
 		);
 
-		$retval = 0;
-		$output = static::command( $command, $retval );
-
-		if ( 0 !== $retval ) {
-			static::error( '🚨 Error installing WordPress! Output from installation:', 'Install Rsync' );
-			static::code( $output );
-			exit( 1 );
-		}
+		static::run_install_script( $command, '🚨 Error installing WordPress! Output from installation:' );
 	}
 
 	/**
@@ -575,14 +568,63 @@ class Utils {
 			)->implode( ' ' ),
 		);
 
+		static::run_install_script( $command, "🚨 Error installing plugin <em>{$plugin}</em>! Output from installation:" );
+	}
+
+	/**
+	 * Run an installation script, exiting with its full output if it fails.
+	 *
+	 * Outside of debug mode, stderr is collected so that the progress the
+	 * scripts print there can be dropped. Errors and warnings still print.
+	 *
+	 * @param string $command Shell command that runs the script.
+	 * @param string $error_message Message to show if the script fails.
+	 */
+	protected static function run_install_script( string $command, string $error_message ): void {
+		$log = static::is_debug_mode() ? false : tempnam( sys_get_temp_dir(), 'mantle-install-' ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_tempnam
+
+		if ( $log ) {
+			$command .= ' 2>' . escapeshellarg( $log );
+		}
+
 		$retval = 0;
 		$output = static::command( $command, $retval );
+		$errors = [];
+
+		if ( $log ) {
+			$errors = (array) file( $log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
+
+			unlink( $log ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
+		}
 
 		if ( 0 !== $retval ) {
-			static::error( '🚨 Error installing WordPress! Output from installation:', 'Install Rsync' );
-			static::code( $output );
+			static::error( $error_message );
+			static::code( [ ...$output, ...array_filter( $errors, is_string( ... ) ) ] );
 			exit( 1 );
 		}
+
+		foreach ( static::without_script_progress( array_filter( $errors, is_string( ... ) ) ) as $line ) {
+			fwrite( STDERR, $line . PHP_EOL ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite
+		}
+	}
+
+	/**
+	 * Remove progress from what an installation script printed to stderr.
+	 *
+	 * The `mantle-ci` scripts print both progress and warnings to stderr in
+	 * yellow, so only yellow lines that don't read as a problem are removed.
+	 *
+	 * @param string[] $lines Lines the script printed to stderr.
+	 * @return string[]
+	 */
+	protected static function without_script_progress( array $lines ): array {
+		return array_values(
+			array_filter(
+				$lines,
+				static fn ( string $line ): bool => ! str_starts_with( $line, "\e[33m" )
+					|| 1 === preg_match( '/could not|not found|fail|error|warn|abort/i', $line ),
+			)
+		);
 	}
 
 	/**

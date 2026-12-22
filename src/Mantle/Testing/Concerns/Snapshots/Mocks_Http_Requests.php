@@ -227,7 +227,7 @@ trait Mocks_Http_Requests {
 		$filesystem->ensure_directory_exists( dirname( $this->snapshot_file ) );
 		$filesystem->put_json( $this->snapshot_file, Response::create( $response )->response() );
 
-		Utils::info( 'Snapshot has been created for a mocked HTTP request to: ' . $url, 'HTTP Requests' );
+		Utils::internal_info( 'Snapshot has been created for a mocked HTTP request to: ' . $url, 'HTTP Requests' );
 
 		return $response;
 	}

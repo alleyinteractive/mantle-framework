@@ -312,10 +312,7 @@ trait Rsync_Installation {
 	public function install_plugin( string $plugin, ?string $version_or_url = 'latest' ): static {
 		// Ensure that the plugin slug is not a URL.
 		if ( false !== strpos( $plugin, '://' ) ) {
-			Utils::error(
-				'Plugin slug cannot be a URL. Please provide a plugin slug and specify the URL or the version in the second argument.',
-				'Install Rsync'
-			);
+			Utils::error( 'Plugin slug cannot be a URL. Please provide a plugin slug and specify the URL or the version in the second argument.' );
 
 			exit( 1 );
 		}
@@ -471,37 +468,22 @@ trait Rsync_Installation {
 
 		// Install WordPress at the base installation if it doesn't exist yet.
 		if ( ! is_dir( $base_install_path ) || ! is_file( "{$base_install_path}/wp-load.php" ) ) {
-			Utils::info(
-				"Installing WordPress at <em>{$base_install_path}</em> ...",
-				'Install Rsync'
-			);
+			Utils::internal_info( "Installing WordPress at <em>{$base_install_path}</em> ..." );
 
 			// Create the installation directory.
 			if ( ! is_dir( $base_install_path ) && ! mkdir( $base_install_path, 0777, true ) ) { // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.directory_mkdir
-				Utils::error(
-					"Unable to create the WordPress installation directory at <em>{$base_install_path}</em>",
-					'Install Rsync'
-				);
+				Utils::error( "Unable to create the WordPress installation directory at <em>{$base_install_path}</em>" );
 
 				exit( 1 );
 			}
 
 			Utils::install_wordpress( $base_install_path );
-			Utils::success(
-				"WordPress installed at <em>{$base_install_path}</em>",
-				'Install Rsync'
-			);
+			Utils::debug( "WordPress installed at <em>{$base_install_path}</em>" );
 		} else {
-			Utils::info(
-				"WordPress already installed at <em>{$base_install_path}</em>",
-				'Install Rsync'
-			);
+			Utils::debug( "WordPress already installed at <em>{$base_install_path}</em>" );
 		}
 
-		Utils::info(
-			"Rsyncing <em>{$this->rsync_from}</em> to <em>{$this->rsync_to}</em>...",
-			'Install Rsync'
-		);
+		Utils::debug( "Rsyncing <em>{$this->rsync_from}</em> to <em>{$this->rsync_to}</em>..." );
 
 		if ( ! is_dir( $this->rsync_to ) && ! mkdir( $this->rsync_to, 0777, true ) ) { // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.directory_mkdir
 			Utils::error(
@@ -529,7 +511,7 @@ trait Rsync_Installation {
 		);
 
 		if ( 0 !== $retval ) {
-			Utils::error( '🚨 Error rsyncing! Output from command:', 'Install Rsync' );
+			Utils::error( '🚨 Error rsyncing! Output from command:' );
 			Utils::code( $output );
 			exit( 1 );
 		}
@@ -537,10 +519,7 @@ trait Rsync_Installation {
 		if ( ! chdir( $this->rsync_to . $this->rsync_subdir ) ) {
 			// Fallback to just the rsync_to directory without the subdirectory.
 			if ( ! chdir( $this->rsync_to ) ) {
-				Utils::error(
-					"Unable to change directory to <em>{$this->rsync_to}</em>",
-					'Install Rsync'
-				);
+				Utils::error( "Unable to change directory to <em>{$this->rsync_to}</em>" );
 
 				exit( 1 );
 			}
@@ -556,18 +535,12 @@ trait Rsync_Installation {
 			$after_rsync_callback( $this, $base_install_path );
 		}
 
-		Utils::success(
-			"Finished rsyncing to <em>{$this->rsync_to}</em> and working directory is now <em>{$cwd}</em>",
-			'Install Rsync'
-		);
+		Utils::debug( "Finished rsyncing to <em>{$this->rsync_to}</em> and working directory is now <em>{$cwd}</em>" );
 
 		$command = $this->get_phpunit_command();
 
 		// Proxy to the phpunit instance within the new rsynced WordPress installation.
-		Utils::info(
-			"Running <em>{$command}</em> in <em>{$cwd}</em>",
-			'Install Rsync'
-		);
+		Utils::debug( "Running <em>{$command}</em> in <em>{$cwd}</em>" );
 
 		system( $command, $result_code ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_system
 
@@ -594,10 +567,7 @@ trait Rsync_Installation {
 				$version_or_url = 'latest';
 			}
 
-			Utils::info(
-				"Installing plugin <em>{$plugin}</em> ({$version_or_url})...",
-				'Install Rsync'
-			);
+			Utils::debug( "Installing plugin <em>{$plugin}</em> ({$version_or_url})..." );
 
 			Utils::install_plugin( $dir, $plugin, $version_or_url );
 		}
