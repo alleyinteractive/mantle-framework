@@ -14,10 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Model attribute behavior is configured with class attributes from `Mantle\Database\Attributes`: `#[Guarded( [ 'ID' ] )]` and `#[Unguarded]` for mass assignment, `#[Hidden( [...] )]` and `#[Visible( [...] )]` for serialization, `#[Casts( [ 'count' => 'int' ] )]`, `#[Appends( [...] )]`, the repeatable `#[Alias( 'title', 'post_title' )]`, and `#[With( [...] )]` for relationships eager loaded on every query. Aliases are inherited and merged with a parent's, the child's winning, and hidden attributes add to a parent's; the other attributes are inherited and replaced by a child's. The framework's models use them ([#1054](https://github.com/alleyinteractive/mantle-framework/pull/1054)).
 - Registrable models declare their registration with class attributes from `Mantle\Database\Attributes`: `#[PostType( public: true, ... )]` and `#[Taxonomy( object_types: [ 'post' ], ... )]` take `register_post_type()` / `register_taxonomy()` arguments as named arguments, and `#[ModelRoute( '/news/{slug}' )]` sets a model's permalink route. A `get_registration_args()` method stays available for arguments that can't be constants, such as translated labels, and is merged over the attribute's. The `make:model --registrable` stubs use them ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` properties are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
+- A repeatable `#[Listen( Event::class, Listener::class, priority: 10 )]` attribute (`Mantle\Events\Attributes\Listen`) registers listeners on the application's `Event_Service_Provider`. Attributes on a parent provider are inherited ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 
 ### Fixed
 
 - A taxonomy model's object types can name a registrable model class again; it previously called a `get_registration_name()` method that no longer exists ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
+- A discovered listener method with more than one `#[Action]` attribute is now registered for each of them instead of only the last ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 - Testing: tests run through the rsync installation no longer end with "Premature end of PHP process while the bootstrap script was loaded" and exit code 2 on PHPUnit 13.5+ ([#1058](https://github.com/alleyinteractive/mantle-framework/pull/1058)).
 - `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 
@@ -42,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- **The `$listen` property and `get_listen()` method of `Mantle\Framework\Providers\Event_Service_Provider` have been removed.** Register listeners with the `#[Listen]` attribute on the provider instead, or call `Event::listen()` from its `boot()` method for listeners that can't be written in an attribute, such as closures. A provider that still declares either one triggers a `_doing_it_wrong()` notice ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
 
 ## v1.24.0
