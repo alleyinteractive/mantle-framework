@@ -7,6 +7,7 @@
 
 namespace Mantle\Queue\Jobs;
 
+use Mantle\Events\Call_Queued_Listener;
 use Mantle\Queue\Attributes\RetryBackoff;
 use Mantle\Support\Reflector;
 use Throwable;
@@ -94,6 +95,8 @@ abstract class Job {
 	/**
 	 * Retrieve an attribute from the stored job's class or its nearest parent that declares it.
 	 *
+	 * A queued event listener is configured by the attributes on the listener.
+	 *
 	 * @template TAttribute of object
 	 *
 	 * @param class-string<TAttribute> $attribute Attribute class name.
@@ -106,8 +109,8 @@ abstract class Job {
 			return null;
 		}
 
-		$attributes = Reflector::get_attributes_for_class( $job, $attribute );
+		$class = $job instanceof Call_Queued_Listener ? $job->class : $job::class;
 
-		return [] === $attributes ? null : end( $attributes )->newInstance();
+		return class_exists( $class ) ? Reflector::class_attribute( $class, $attribute ) : null;
 	}
 }
