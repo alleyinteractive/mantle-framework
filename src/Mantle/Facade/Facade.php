@@ -8,6 +8,8 @@
 namespace Mantle\Facade;
 
 use Mantle\Contracts\Application;
+use Mantle\Facade\Attributes\FacadeAccessor;
+use Mantle\Support\Reflector;
 use RuntimeException;
 
 /**
@@ -15,7 +17,8 @@ use RuntimeException;
  *
  * Provides a static interface to classes provided by the application's
  * service container. Provides a simple static interface to core functionality
- * and promotes ease of testability.
+ * and promotes ease of testability. Each facade declares the container binding
+ * it resolves with the #[FacadeAccessor] attribute.
  */
 abstract class Facade {
 	/**
@@ -31,9 +34,19 @@ abstract class Facade {
 	protected static $resolved_instances;
 
 	/**
-	 * Get the name of the Facade Accessor
+	 * Get the container binding the facade resolves, from its #[FacadeAccessor] attribute.
+	 *
+	 * @throws RuntimeException If the facade has no #[FacadeAccessor] attribute.
 	 */
-	abstract protected static function get_facade_accessor(): string;
+	final protected static function facade_accessor(): string {
+		$attribute = Reflector::class_attribute( static::class, FacadeAccessor::class );
+
+		if ( ! $attribute ) {
+			throw new RuntimeException( sprintf( '%s is missing the #[%s] attribute.', static::class, FacadeAccessor::class ) );
+		}
+
+		return $attribute->accessor;
+	}
 
 	/**
 	 * Clear the resolved instances by the Facade.
@@ -73,10 +86,10 @@ abstract class Facade {
 	 * @param mixed $instance Object instance.
 	 */
 	public static function swap( $instance ): void {
-		static::$resolved_instances[ static::get_facade_accessor() ] = $instance;
+		static::$resolved_instances[ self::facade_accessor() ] = $instance;
 
 		if ( isset( static::$app ) ) {
-			static::$app->instance( static::get_facade_accessor(), $instance );
+			static::$app->instance( self::facade_accessor(), $instance );
 		}
 	}
 
@@ -86,7 +99,7 @@ abstract class Facade {
 	 * @return mixed
 	 */
 	protected static function get_facade_root() {
-		return static::resolve_facade_instance( static::get_facade_accessor() );
+		return static::resolve_facade_instance( self::facade_accessor() );
 	}
 
 	/**

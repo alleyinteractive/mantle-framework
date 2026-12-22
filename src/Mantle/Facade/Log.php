@@ -8,6 +8,7 @@
 namespace Mantle\Facade;
 
 use DateTimeImmutable;
+use Mantle\Facade\Attributes\FacadeAccessor;
 use Mantle\Support\Stringable;
 
 /**
@@ -48,11 +49,5 @@ use Mantle\Support\Stringable;
  *
  * @see \Mantle\Log\Logger
  */
-class Log extends Facade {
-	/**
-	 * Get the registered name of the component.
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'log';
-	}
-}
+#[FacadeAccessor( 'log' )]
+class Log extends Facade {}

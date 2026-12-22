@@ -9,6 +9,7 @@ namespace Mantle\Facade;
 
 use Closure;
 use Mantle\Contracts\Console\Kernel;
+use Mantle\Facade\Attributes\FacadeAccessor;
 use SplFileInfo;
 
 /**
@@ -31,11 +32,5 @@ use SplFileInfo;
  *
  * @see \Mantle\Framework\Console\Kernel
  */
-class Console extends Facade {
-	/**
-	 * Facade Accessor
-	 */
-	protected static function get_facade_accessor(): string {
-		return Kernel::class;
-	}
-}
+#[FacadeAccessor( Kernel::class )]
+class Console extends Facade {}

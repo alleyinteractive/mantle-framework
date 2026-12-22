@@ -7,6 +7,8 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\FacadeAccessor;
+
 /**
  * View_Finder Facade
  *
@@ -23,11 +25,5 @@ namespace Mantle\Facade;
  *
  * @see \Mantle\Http\View\View_Finder
  */
-class View_Finder extends Facade {
-	/**
-	 * Get the registered name of the component.
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'view.loader';
-	}
-}
+#[FacadeAccessor( 'view.loader' )]
+class View_Finder extends Facade {}

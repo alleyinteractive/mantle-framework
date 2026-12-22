@@ -7,6 +7,8 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\FacadeAccessor;
+
 /**
  * Schedule Facade
  *
@@ -16,11 +18,5 @@ namespace Mantle\Facade;
  *
  * @see \Mantle\Scheduling\Schedule
  */
-class Schedule extends Facade {
-	/**
-	 * Get the registered name of the component.
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'scheduler';
-	}
-}
+#[FacadeAccessor( 'scheduler' )]
+class Schedule extends Facade {}

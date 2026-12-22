@@ -7,6 +7,7 @@
 
 namespace Mantle\Facade;
 
+use Mantle\Facade\Attributes\FacadeAccessor;
 use Mantle\Facade\Facade;
 use Mantle\Queue\Queue_Fake;
 
@@ -19,6 +20,7 @@ use Mantle\Queue\Queue_Fake;
  *
  * @see \Mantle\Queue\Dispatcher
  */
+#[FacadeAccessor( 'queue' )]
 class Queue extends Facade {
 	/**
 	 * Replace the bound instance with a fake.
@@ -35,12 +37,5 @@ class Queue extends Facade {
 		static::swap( $fake );
 
 		return $fake;
-	}
-
-	/**
-	 * Get the registered name of the component.
-	 */
-	protected static function get_facade_accessor(): string {
-		return 'queue';
 	}
 }
