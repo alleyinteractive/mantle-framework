@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- Allow `voku/portable-ascii` v3 alongside v2. Version 3 changes some transliterations, so `Str::ascii()` and `Str::slug()` can return a different result for some characters (e.g. Ukrainian, Greek or Hindi) once it is installed.
+
 ## v1.25.0
 
 ### Security
