@@ -2,6 +2,8 @@
 namespace Mantle\Tests\Http\Routing;
 
 use Mantle\Contracts\Database\Registrable;
+use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\PostType;
 use Mantle\Database\Model\Concerns\Custom_Post_Permalink;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Post_Type;
@@ -84,9 +86,8 @@ class PostModelRoutingTest extends FrameworkTestCase {
 	}
 }
 
-class Testable_Post_Model extends Post {
-	public static $object_name = 'post';
-}
+#[ObjectName( 'post' )]
+class Testable_Post_Model extends Post {}
 
 class Testable_Post_Model_Controller extends Controller {
 	public function show( string $year, string $month, string $date, Testable_Post_Model $post ): string {
@@ -94,17 +95,10 @@ class Testable_Post_Model_Controller extends Controller {
 	}
 }
 
+#[ObjectName( 'test_cpt_routing' )]
+#[PostType( public: true, has_archive: true )]
 class Testable_Custom_Post_Model extends Post implements Registrable {
 	use Register_Post_Type;
-
-	public static $object_name = 'test_cpt_routing';
-
-	public static function get_registration_args(): array {
-		return [
-			'public'      => true,
-			'has_archive' => true,
-		];
-	}
 }
 
 class Testable_Custom_Post_Model_Controller extends Controller {

@@ -1,6 +1,8 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\Alias;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Permalink_Generator;
 use Mantle\Database\Model\Post;
 use Mantle\Testing\FrameworkTestCase;
@@ -27,14 +29,9 @@ class PermalinkGeneratorTest extends FrameworkTestCase {
 	}
 }
 
-class Testable_Post_Generator extends Post {
-	public static $object_name = 'post';
-}
+#[ObjectName( 'post' )]
+class Testable_Post_Generator extends Post {}
 
-class Testable_Post_Alias extends Post {
-	public static $object_name = 'post';
-
-	protected static $aliases = [
-		'slug_alias' => 'post_name',
-	];
-}
+#[ObjectName( 'post' )]
+#[Alias( 'slug_alias', 'post_name' )]
+class Testable_Post_Alias extends Post {}
