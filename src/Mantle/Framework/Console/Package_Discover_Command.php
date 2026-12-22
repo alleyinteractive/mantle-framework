@@ -7,27 +7,18 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Framework\Manifest\Package_Manifest;
 
 /**
  * Package Discover Command
  */
+#[ConsoleCommand(
+	name: 'package:discover',
+	description: 'Discover package dependencies from Composer',
+)]
 class Package_Discover_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'package:discover';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Discover package dependencies from Composer';
-
 	/**
 	 * Package Manifest.
 	 */

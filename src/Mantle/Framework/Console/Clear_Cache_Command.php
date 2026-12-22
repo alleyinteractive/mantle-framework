@@ -7,34 +7,18 @@
 
 namespace Mantle\Framework\Console;
 
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 use Mantle\Contracts\Application;
 
 /**
  * Clear Cache Command
  */
+#[ConsoleCommand(
+	name: 'cache:clear',
+	description: 'Delete the local Mantle cache (not the WordPress object cache).',
+)]
 class Clear_Cache_Command extends Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'cache:clear';
-
-	/**
-	 * Command Short Description.
-	 *
-	 * @var string
-	 */
-	protected $short_description = 'Delete the local Mantle cache (not the WordPress object cache).';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Delete the local Mantle cache (not the WordPress object cache).';
-
 	/**
 	 * Flush Mantle's local cache.
 	 */

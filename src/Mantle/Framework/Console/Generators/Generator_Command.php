@@ -7,6 +7,7 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Argument;
 use Mantle\Console\Command;
 use Mantle\Support\Str;
 use Mantle\Support\String_Replacements;
@@ -19,14 +20,8 @@ use function Mantle\Support\Helpers\str;
 /**
  * Generator Command
  */
+#[Argument( 'name' )]
 abstract class Generator_Command extends Command {
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name}';
-
 	/**
 	 * The type of class being generated.
 	 *

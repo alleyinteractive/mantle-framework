@@ -16,11 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Database factories declare their model with the `#[FactoryFor( Post::class )]` attribute, and models name their factory with `#[UseFactory( Book_Factory::class )]`. A subclass's `$model` default and a model's `new_factory()` method still work, and whichever is declared nearest to the class wins. The core factories and the `make:factory` stubs use `#[FactoryFor]` ([#1045](https://github.com/alleyinteractive/mantle-framework/pull/1045)).
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue` and `$delay` properties and its `#[Tries]`, `#[RetryBackoff]`, and `#[Timeout]` attributes are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
 - A repeatable `#[Listen( Event::class, Listener::class, priority: 10 )]` attribute (`Mantle\Events\Attributes\Listen`) registers listeners on the application's `Event_Service_Provider`. Attributes on a parent provider are inherited ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
+- Console commands are configured with attributes: `#[ConsoleCommand( name:, description:, help: )]` sets the name and text, and repeatable `#[Argument]` / `#[Option]` attributes declare the command's inputs (required, optional, and array arguments; flags, value options, array options, shortcuts, and defaults). Attributes on a parent class are inherited, and a child can redeclare an input by name. Symfony's `#[AsCommand]` also works on a Mantle command ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 
 ### Fixed
 
 - A taxonomy model's object types can name a registrable model class again; it previously called a `get_registration_name()` method that no longer exists ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
 - A discovered listener method with more than one `#[Action]` attribute is now registered for each of them instead of only the last ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
+- `make:model` no longer uses `: post, term` as the default value of `--model_type`; it is now the option's description ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 - Testing: tests run through the rsync installation no longer end with "Premature end of PHP process while the bootstrap script was loaded" and exit code 2 on PHPUnit 13.5+ ([#1058](https://github.com/alleyinteractive/mantle-framework/pull/1058)).
 - `wp mantle hook-usage` no longer returns `true` from its cache on a second run, handles hooks containing `/`, and skips comments, strings, and method calls such as `$this->add_action()`. It now also finds hooks being removed, checked, or fired, plus Hookable `on_*` / `action__*` / `filter__*` methods and `#[Action]` / `#[Filter]` attributes ([#927](https://github.com/alleyinteractive/mantle-framework/pull/927)).
 
@@ -43,10 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On multisite, a job dispatched inside `switch_to_blog()` is stored in and scheduled on that site, creating its queue table if the site has not booted since the table was added ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
 - A job's `failed()` handler that throws is logged on the job and reported instead of aborting the rest of the worker's batch ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
 - `Database_Query_Builder::where()` with an array value now queries with `IN`, and a where clause that cannot be prepared throws instead of being dropped from the query ([#708](https://github.com/alleyinteractive/mantle-framework/pull/708)).
+- `#[Hide_Console_Isolation_Mode]` on a parent command class now hides its subclasses too ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 
 ### Removed
 
 - **The `$listen` property and `get_listen()` method of `Mantle\Framework\Providers\Event_Service_Provider` have been removed.** Register listeners with the `#[Listen]` attribute on the provider instead, or call `Event::listen()` from its `boot()` method for listeners that can't be written in an attribute, such as closures. A provider that still declares either one triggers a `_doing_it_wrong()` notice ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
+- **`Mantle\Console\Command` no longer reads the `$name`, `$signature`, `$description`, `$short_description`, or `$help` properties.** Move them to `#[ConsoleCommand]`, `#[Argument]`, and `#[Option]` attributes; a command still configured through those properties has no name and fails to register. `make:command` and `make:generator` now generate the attribute style ([#1052](https://github.com/alleyinteractive/mantle-framework/pull/1052)).
 - Removed the deprecated `Mantle\Testing\Concerns\PHPUnit_Upgrade_Warning` trait and `Installation_Manager::silence_phpunit_warning()`. Remove any `silence_phpunit_warning()` calls from your test bootstrap.
 
 ## v1.24.0

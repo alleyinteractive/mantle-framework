@@ -7,25 +7,13 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\ConsoleCommand;
 /**
  * Test Case Generator
  */
+#[ConsoleCommand( name: 'make:test', description: 'Generate a test case.' )]
 class Test_Make_Command extends Stub_Generator_Command {
 	use With_PSR_4_File;
-
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:test';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a test case.';
 
 	/**
 	 * The type of class being generated.
@@ -40,13 +28,6 @@ class Test_Make_Command extends Stub_Generator_Command {
 	 * @var string
 	 */
 	protected $prefix = '';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name}';
 
 	/**
 	 * Get the stub file for the generator.

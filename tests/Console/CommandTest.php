@@ -3,9 +3,14 @@
 namespace Mantle\Tests\Console;
 
 use Mantle\Application\Application;
+use Mantle\Console\Attributes\Argument;
+use Mantle\Console\Attributes\ConsoleCommand;
+use Mantle\Console\Attributes\Hide_Console_Isolation_Mode;
+use Mantle\Console\Attributes\Option;
 use Mantle\Console\Command;
 use Mantle\Container\Container;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
@@ -18,9 +23,7 @@ class CommandTest extends TestCase {
 		$kernel = new \Mantle\Framework\Console\Kernel( $app );
 
 		$kernel->register(
-			new class extends Command {
-				protected $name = 'foo:instance';
-			}
+			new #[ConsoleCommand( 'foo:instance' )] class extends Command {}
 		);
 
 		$console = new \Mantle\Console\Application( $app );
@@ -31,17 +34,20 @@ class CommandTest extends TestCase {
 	}
 
 	public function test_registering_command_with_just_name(): void {
-		$command = new class extends Command {
-			protected $name = 'foo:bar';
-		};
+		$command = new #[ConsoleCommand( 'foo:bar' )] class extends Command {};
 
 		$this->assertSame( 'foo:bar', $command->getName() );
 	}
 
 	public function test_command_argument_and_option_registration(): void {
-		$command = new class extends Command {
-			protected $signature = 'foo:bar {arg1} {arg2?} {--opt1} {--opt2=} {--opt3=*}';
-		};
+		$command = new
+			#[ConsoleCommand( 'foo:bar' )]
+			#[Argument( 'arg1' )]
+			#[Argument( 'arg2', optional: true )]
+			#[Option( 'opt1' )]
+			#[Option( 'opt2', value: true )]
+			#[Option( 'opt3', array: true )]
+			class extends Command {};
 
 		$this->assertSame( 'foo:bar', $command->getName() );
 		$this->assertSame( [ 'arg1', 'arg2' ], array_keys( $command->getDefinition()->getArguments() ) );
@@ -50,9 +56,14 @@ class CommandTest extends TestCase {
 	}
 
 	public function test_command_argument_and_option_reading(): void {
-		$command = new class extends Command {
-			protected $signature = 'foo:bar {arg1} {arg2?} {--opt1} {--opt2=} {--opt3=*}';
-
+		$command = new
+			#[ConsoleCommand( 'foo:bar' )]
+			#[Argument( 'arg1' )]
+			#[Argument( 'arg2', optional: true )]
+			#[Option( 'opt1' )]
+			#[Option( 'opt2', value: true )]
+			#[Option( 'opt3', array: true )]
+			class extends Command {
 			public function __invoke(): void { }
 		};
 
@@ -85,9 +96,7 @@ class CommandTest extends TestCase {
 	public function test_command_invalid_arguments(): void {
 		$this->expectException( \InvalidArgumentException::class );
 
-		$command = new class extends Command {
-			protected $signature = 'foo:bar {arg1}';
-		};
+		$command = new #[ConsoleCommand( 'foo:bar' )] #[Argument( 'arg1' )] class extends Command {};
 
 		$command->set_container( new Application() );
 
@@ -98,9 +107,7 @@ class CommandTest extends TestCase {
 	}
 
 	public function test_command_hidden(): void {
-		$command = new class extends Command {
-			protected $signature = 'foo:bar';
-
+		$command = new #[ConsoleCommand( 'foo:bar' )] class extends Command {
 			public function parentIsHidden(): bool {
 				return parent::isHidden();
 			}
@@ -114,4 +121,62 @@ class CommandTest extends TestCase {
 		$this->assertTrue( $command->isHidden() );
 		$this->assertTrue( $command->parentIsHidden() );
 	}
+
+	public function test_signature_string(): void {
+		$command = new #[ConsoleCommand( name: 'foo:bar', signature: '{arg1} {--opt1}' )] class extends Command {};
+
+		$this->assertSame( 'foo:bar', $command->getName() );
+		$this->assertSame( [ 'arg1' ], array_keys( $command->getDefinition()->getArguments() ) );
+		$this->assertSame( [ 'opt1' ], array_keys( $command->getDefinition()->getOptions() ) );
+	}
+
+	public function test_description_and_help_from_attribute(): void {
+		$command = new #[ConsoleCommand( name: 'foo:bar', description: 'A description.', help: 'Some help.' )] class extends Command {};
+
+		$this->assertSame( 'A description.', $command->getDescription() );
+		$this->assertSame( 'Some help.', $command->getHelp() );
+	}
+
+	public function test_attribute_fields_are_inherited_from_parent_classes(): void {
+		$command = new Child_Command();
+
+		$this->assertSame( 'child:command', $command->getName() );
+		$this->assertSame( 'Parent description.', $command->getDescription() );
+		$this->assertSame( [ 'name' ], array_keys( $command->getDefinition()->getArguments() ) );
+	}
+
+	public function test_child_attribute_fields_override_parent_fields(): void {
+		$command = new Overriding_Child_Command();
+
+		$this->assertSame( 'child:override', $command->getName() );
+		$this->assertSame( 'Child description.', $command->getDescription() );
+	}
+
+	public function test_symfony_as_command_attribute(): void {
+		$command = new #[AsCommand( name: 'symfony:command', description: 'From Symfony.' )] class extends Command {};
+
+		$this->assertSame( 'symfony:command', $command->getName() );
+		$this->assertSame( 'symfony:command', $command->get_name() );
+		$this->assertSame( 'From Symfony.', $command->getDescription() );
+	}
+
+	public function test_hide_console_isolation_mode_is_inherited(): void {
+		$this->assertTrue( ( new Hidden_Child_Command() )->isHidden() );
+	}
 }
+
+#[ConsoleCommand( description: 'Parent description.' )]
+#[Argument( 'name' )]
+abstract class Parent_Command extends Command {}
+
+#[ConsoleCommand( name: 'child:command' )]
+class Child_Command extends Parent_Command {}
+
+#[ConsoleCommand( name: 'child:override', description: 'Child description.' )]
+class Overriding_Child_Command extends Parent_Command {}
+
+#[Hide_Console_Isolation_Mode]
+#[ConsoleCommand( 'hidden:parent' )]
+abstract class Hidden_Parent_Command extends Command {}
+
+class Hidden_Child_Command extends Hidden_Parent_Command {}

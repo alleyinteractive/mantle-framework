@@ -7,39 +7,22 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\Argument;
+use Mantle\Console\Attributes\ConsoleCommand;
 use Mantle\Console\Command;
 
 /**
  * Generator Generator
  */
+#[ConsoleCommand( name: 'make:generator', description: 'Generate a generator.' )]
+#[Argument( 'type' )]
 class Generator_Make_Command extends Stub_Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:generator';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a generator.';
-
 	/**
 	 * The type of class being generated.
 	 *
 	 * @var string
 	 */
 	protected $type = 'Console\Generators';
-
-	/**
-	 * Command signature.
-	 *
-	 * @var string
-	 */
-	protected $signature = '{name} {type}';
 
 	/**
 	 * Generator Command.

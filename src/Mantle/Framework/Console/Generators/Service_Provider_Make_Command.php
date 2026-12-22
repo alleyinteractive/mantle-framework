@@ -7,24 +7,12 @@
 
 namespace Mantle\Framework\Console\Generators;
 
+use Mantle\Console\Attributes\ConsoleCommand;
 /**
  * Service Provider Generator
  */
+#[ConsoleCommand( name: 'make:provider', description: 'Generate a service provider.' )]
 class Service_Provider_Make_Command extends Stub_Generator_Command {
-	/**
-	 * The console command name.
-	 *
-	 * @var string
-	 */
-	protected $name = 'make:provider';
-
-	/**
-	 * Command Description.
-	 *
-	 * @var string
-	 */
-	protected $description = 'Generate a service provider.';
-
 	/**
 	 * The type of class being generated.
 	 *
