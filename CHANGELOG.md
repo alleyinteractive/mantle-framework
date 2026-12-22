@@ -185,6 +185,9 @@ Completes PHP 8.6 support, which started in 1.23.0 with the move off `spl_object
 - After a verb call such as `get()` or `post()`, the HTTP client's `url()` and `method()` no longer return that request's values, and `purge()` with no URL throws instead of purging the previous request. Pass the URL to `purge()`.
 - HTTP client middleware receives a per-request copy of the pending request, so changes it makes (such as a refreshed auth header) no longer carry over to later requests made with the same client.
 - The `guzzlehttp/guzzle` requirement allows `^7.7 || ^8.0` ([#910](https://github.com/alleyinteractive/mantle-framework/pull/910)).
+- **Breaking:** `Mantle\Contracts\Assets\Load_Method` is now a string-backed enum. `Asset_Manager::load_method()`, `Asset_Manager::resolve_load_method()`, and the `$load_method` argument of `Asset`/`asset()->script()`/`asset()->style()` accept a `Load_Method` case instead of a string. Upgrade: keep passing `Load_Method::ASYNC` (now an enum case), replace raw strings such as `'async'` with `Load_Method::from( 'async' )`, and use `Load_Method::ASYNC->value` wherever you need the string.
+- **Breaking:** `Mantle\Contracts\Assets\Load_Hook` is now a string-backed enum. The `$load_hook` argument of `Asset` accepts a `Load_Hook` case or a custom action name. Upgrade: use `Load_Hook::FOOTER->value` wherever you compared against or passed the old constant as a string.
+- **Breaking:** `Mantle\Framework\Bootloader::with_providers()` accepts only service provider class names as variadic arguments and no longer accepts arrays. Upgrade: replace `->with_providers( [ A::class, B::class ] )` with `->with_providers( A::class, B::class )`, or spread an existing array with `->with_providers( ...$providers )`.
 
 ### Deprecated
 
