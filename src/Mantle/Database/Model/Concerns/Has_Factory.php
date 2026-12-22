@@ -8,9 +8,12 @@
 namespace Mantle\Database\Model\Concerns;
 
 use Mantle\Container\Container;
+use Mantle\Database\Attributes\UseFactory;
 use Mantle\Database\Factory\Factory;
 use Mantle\Database\Factory\Post_Factory;
 use Mantle\Database\Factory\Term_Factory;
+use Mantle\Support\Reflector;
+use ReflectionMethod;
 
 /**
  * Trait to add a factory to a model.
@@ -25,7 +28,15 @@ trait Has_Factory {
 	 * @return \Mantle\Database\Factory\Factory<static, TObject, static>
 	 */
 	public static function factory( array|callable|null $state = null ): Factory {
-		$factory = static::new_factory() ?: Factory::factory_for_model( static::class );
+		$attributes      = Reflector::class_attributes( static::class, UseFactory::class );
+		$declaring_class = ( new ReflectionMethod( static::class, 'new_factory' ) )->getDeclaringClass()->getName();
+		$use_attribute   = count( $attributes ) > count( Reflector::class_attributes( $declaring_class, UseFactory::class ) );
+
+		$factory = $use_attribute ? null : static::new_factory();
+
+		if ( ! $factory ) {
+			$factory = isset( $attributes[0] ) ? $attributes[0]->factory : Factory::factory_for_model( static::class );
+		}
 
 		if ( is_string( $factory ) ) {
 			$factory = Container::get_instance()->make( $factory );
@@ -48,9 +59,9 @@ trait Has_Factory {
 	}
 
 	/**
-	 * Create a new factory instance for the model.
+	 * Build the model's factory at runtime, for a factory that can't be named in a #[UseFactory] attribute.
 	 *
-	 * Optional: allows for the model factory to be overridden by application code.
+	 * An override is used unless a class below it has #[UseFactory].
 	 *
 	 * @return Factory<static, TObject, static>|class-string<Factory>|null
 	 */
