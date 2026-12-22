@@ -21,7 +21,7 @@ trait Loads_Classes {
 	 *
 	 * @param string $path Path to load.
 	 * @param string $root_namespace Root namespace for the files.
-	 * @return string[]
+	 * @return class-string[]
 	 */
 	public static function classes_from_path( string $path, string $root_namespace ): array {
 		$classes = [];
@@ -42,6 +42,7 @@ trait Loads_Classes {
 	 *
 	 * @param SplFileInfo $file File instance.
 	 * @param string      $root_namespace Root namespace.
+	 * @return class-string|null
 	 */
 	public static function classname_from_path( SplFileInfo $file, string $root_namespace ): ?string {
 		// Append the relative path as a namespace to the root namespace.
