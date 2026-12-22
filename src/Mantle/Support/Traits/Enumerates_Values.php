@@ -24,6 +24,7 @@ use JsonSerializable;
 use Mantle\Support\Higher_Order_Collection_Proxy;
 use Symfony\Component\VarDumper\VarDumper;
 use Traversable;
+use UnexpectedValueException;
 
 use function Mantle\Support\Helpers\data_get;
 
@@ -642,6 +643,47 @@ trait Enumerates_Values {
 	}
 
 	/**
+	 * Verify that every item in the collection is of the given type or types.
+	 *
+	 * Accepts `string`, `int`, `float`, `bool`, `array`, `null`, or a class or
+	 * interface name.
+	 *
+	 * @param string|array<array-key, string> $type
+	 * @return static
+	 *
+	 * @throws UnexpectedValueException If an item is not of the given type.
+	 */
+	public function ensure( string|array $type ) {
+		$types = (array) $type;
+
+		foreach ( $this as $key => $item ) {
+			foreach ( $types as $allowed ) {
+				if ( static::is_type( $item, $allowed ) ) {
+					continue 2;
+				}
+			}
+
+			throw new UnexpectedValueException(
+				sprintf(
+					'Collection should only include [%s] items, but [%s] was found at key [%s].',
+					implode( ', ', $types ),
+					get_debug_type( $item ),
+					$key,
+				)
+			);
+		}
+
+		return $this;
+	}
+
+	/**
+	 * Determine if a value is of the given type or an instance of the given class.
+	 */
+	protected static function is_type( mixed $value, string $type ): bool {
+		return get_debug_type( $value ) === $type || $value instanceof $type;
+	}
+
+	/**
 	 * Pass the collection to the given callback and return the result.
 	 *
 	 * @template TPipeReturnType
@@ -783,7 +825,7 @@ trait Enumerates_Values {
 	 * Count the number of items in the collection using a given truth test.
 	 *
 	 * @param callable|null $callback
-	 * @return static
+	 * @return static<array-key, int>
 	 */
 	public function count_by( $callback = null ) {
 		$callback ??= static fn ( $value ) => $value;

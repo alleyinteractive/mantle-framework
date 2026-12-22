@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Strict collections: `Mantle\Support\StrictCollection` and its `StringCollection`, `IntCollection`, `FloatCollection`, and `BoolCollection` subclasses check every item's type at runtime and throw an `InvalidArgumentException` when a wrong-typed item is added. A subclass can require a class or interface instead. Methods that can change the item type, such as `map()` or `keys()`, return a plain `Collection` when the result no longer matches ([#1057](https://github.com/alleyinteractive/mantle-framework/pull/1057)).
+- `Collection::ensure()` throws an `UnexpectedValueException` unless every item is one of the given types or classes ([#1057](https://github.com/alleyinteractive/mantle-framework/pull/1057)).
+
 ### Changed
 
 - Allow `voku/portable-ascii` v3 alongside v2. Version 3 changes some transliterations, so `Str::ascii()` and `Str::slug()` can return a different result for some characters (e.g. Ukrainian, Greek or Hindi) once it is installed.
+
+### Fixed
+
+- `only_children()` and `map_to_integers()` no longer throw a `TypeError` on a query results collection; they return a plain `Collection` like `map()` does ([#1057](https://github.com/alleyinteractive/mantle-framework/pull/1057)).
 
 ## v1.25.0
 
