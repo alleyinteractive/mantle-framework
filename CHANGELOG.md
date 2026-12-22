@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Database factories declare their model with the `#[FactoryFor( Post::class )]` attribute, and models name their factory with `#[UseFactory( Book_Factory::class )]`. A subclass's `$model` default and a model's `new_factory()` method still work, and whichever is declared nearest to the class wins. The core factories and the `make:factory` stubs use `#[FactoryFor]` ([#1045](https://github.com/alleyinteractive/mantle-framework/pull/1045)).
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue` and `$delay` properties and its `#[Tries]`, `#[RetryBackoff]`, and `#[Timeout]` attributes are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
 - A repeatable `#[Listen( Event::class, Listener::class, priority: 10 )]` attribute (`Mantle\Events\Attributes\Listen`) registers listeners on the application's `Event_Service_Provider`. Attributes on a parent provider are inherited ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
+- Testing: `mantle-framework/testing` now requires [`laravel/pao`](https://github.com/laravel/pao), so an AI agent that runs your tests gets a JSON summary instead of the usual PHPUnit output ([#1035](https://github.com/alleyinteractive/mantle-framework/issues/1035)).
 
 ### Fixed
 
@@ -29,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Mantle\Contracts\Database\Registrable` no longer requires `get_registration_args()`, since a registrable model can be configured entirely with `#[PostType]` or `#[Taxonomy]` ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
 - **Breaking: requires PHPUnit 12.5.23+ or 13.1.7+.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^12.5.23 || ^13.1.7`. PHPUnit 10 and 11 are no longer supported ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).
-- `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.0`; the older majors only supported PHPUnit 9 and 10.
+- `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.9.3`, the oldest version that works with `laravel/pao`; the older majors only supported PHPUnit 9 and 10.
 - The Mantle test suite now uses PHPUnit attributes exclusively. PHPUnit 12 no longer reads docblock annotations such as `@test`, `@dataProvider`, and `@group`, so convert your own tests to attributes (Rector's `PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES` set does this automatically).
 - The `Makes_Http_Requests_With_Feeds`, `Makes_Http_Requests_With_Sitemaps`, and `Makes_Http_Requests_With_Templates` set-up methods now run through a `#[Before]` attribute after `setUp()` finishes, rather than from inside `TestCase::setUp()`.
 - A trait's `{trait}_set_up()` method that has a `#[Before]` attribute is no longer also called by `TestCase::setUp()`, so it runs once per test instead of twice.
