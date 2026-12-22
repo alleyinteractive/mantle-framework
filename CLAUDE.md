@@ -70,6 +70,7 @@ This is a product in its own right (also shipped as `mantle-framework/testkit`).
 - **Class names are PascalCase_With_Underscores** (`Has_One_Or_Many`, `Service_Provider`); variables/properties snake_case; constants SCREAMING_SNAKE_CASE.
 - In PHPDoc use `@return static`, never `@return $this`. Use generics (`@template`) for collections and typed returns over magic methods.
 - PHP `^8.3` minimum. CI matrix tests PHP 8.3/8.4/8.5 against multiple WordPress versions, single + multisite, and with VIP MU plugins.
+- **Every PR that changes behavior adds a `CHANGELOG.md` entry** under `## Unreleased`, in the matching Keep a Changelog section (`Added`, `Changed`, `Fixed`, `Security`, ...). Link the PR or issue as the existing entries do, and prefix testkit changes with `Testing:`.
 
 ## Stale doc corrections (`.github/copilot-instructions.md`)
 That file predates the PSR-4 migration and some refactors. Where it conflicts with the repo, the repo wins:

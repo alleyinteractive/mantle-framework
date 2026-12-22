@@ -8,6 +8,8 @@
 namespace Mantle\Database\Model\Concerns;
 
 use Closure;
+use Mantle\Database\Attributes\Hidden;
+use Mantle\Database\Attributes\Visible;
 use function Mantle\Support\Helpers\value;
 
 /**
@@ -28,6 +30,23 @@ trait Hides_Attributes {
 	 * @var string[]
 	 */
 	protected $visible = [];
+
+	/**
+	 * Apply the model's Hidden and Visible attributes.
+	 */
+	public function initialize_hides_attributes(): void {
+		$hidden = static::configuration_attributes( Hidden::class, 'hidden' );
+
+		if ( [] !== $hidden ) {
+			$this->hidden = array_values( array_unique( array_merge( ...array_map( fn ( Hidden $hidden ) => $hidden->attributes, $hidden ) ) ) );
+		}
+
+		$visible = static::configuration_attributes( Visible::class, 'visible' )[0] ?? null;
+
+		if ( $visible ) {
+			$this->visible = $visible->attributes;
+		}
+	}
 
 	/**
 	 * Get the hidden attributes for the model.
@@ -87,8 +106,8 @@ trait Hides_Attributes {
 	/**
 	 * Make the given, typically hidden, attributes visible if the given truth test passes.
 	 *
-	 * @param  bool|Closure $condition Condition to check.
-	 * @param  string       ...$attributes Attributes to make visible.
+	 * @param bool|Closure $condition Condition to check.
+	 * @param string       ...$attributes Attributes to make visible.
 	 */
 	public function make_visible_if( mixed $condition, string ...$attributes ): static {
 		$condition = $condition instanceof Closure ? $condition( $this ) : $condition;
@@ -99,7 +118,7 @@ trait Hides_Attributes {
 	/**
 	 * Make the given, typically visible, attributes hidden.
 	 *
-	 * @param  string ...$attributes Attributes to make hidden.
+	 * @param string ...$attributes Attributes to make hidden.
 	 */
 	public function make_hidden( string ...$attributes ): static {
 		$this->hidden = array_merge( $this->hidden, $attributes );
@@ -110,8 +129,8 @@ trait Hides_Attributes {
 	/**
 	 * Make the given, typically visible, attributes hidden if the given truth test passes.
 	 *
-	 * @param  bool|Closure $condition Condition to check.
-	 * @param  string       ...$attributes Attributes to make hidden.
+	 * @param bool|Closure $condition Condition to check.
+	 * @param string       ...$attributes Attributes to make hidden.
 	 */
 	public function make_hidden_if( mixed $condition, string ...$attributes ): static {
 		$condition = $condition instanceof Closure ? $condition( $this ) : $condition;

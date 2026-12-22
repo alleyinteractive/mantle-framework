@@ -2,12 +2,13 @@
 namespace Mantle\Tests\Database\Model\Registration;
 
 use Mantle\Contracts\Database\Registrable_Meta;
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Post;
 use Mantle\Database\Model\Registration\Register_Meta;
 use Mantle\Testing\FrameworkTestCase;
 
 class RegisterMetaTest extends FrameworkTestCase {
-	public function test_register_meta() {
+	public function test_register_meta(): void {
 		$this->expectApplied( 'mantle_register_meta_default_args' )->once()->andReturn(
 			[
 				'object_subtype' => 'post',
@@ -29,12 +30,11 @@ class RegisterMetaTest extends FrameworkTestCase {
 	}
 }
 
+#[ObjectName( 'post' )]
 class Testable_Post_Model_Meta extends Post implements Registrable_Meta {
 	use Register_Meta;
 
-	public static $object_name = 'post';
-
-	protected static function boot() {
+	protected static function boot(): void {
 		static::register_meta( 'test_meta' );
 	}
 }

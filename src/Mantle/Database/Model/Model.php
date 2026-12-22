@@ -13,10 +13,17 @@ use Mantle\Contracts\Database\Updatable;
 use Mantle\Contracts\Http\Routing\Url_Routable;
 use Mantle\Contracts\Support\Arrayable;
 use Mantle\Contracts\Support\Jsonable;
+use Mantle\Database\Attributes\ModelRoute;
+use Mantle\Database\Attributes\ObjectName;
+use Mantle\Database\Attributes\PrimaryKey;
+use Mantle\Database\Attributes\QueryBuilder;
+use Mantle\Database\Attributes\With;
 use Mantle\Database\Query\Builder;
 use Mantle\Support\Collection;
 use Mantle\Support\Forward_Calls;
+use Mantle\Support\Reflector;
 use Mantle\Support\Str;
+use ReflectionProperty;
 
 use function Mantle\Support\Helpers\class_basename;
 use function Mantle\Support\Helpers\class_uses_recursive;
@@ -38,8 +45,8 @@ use function Mantle\Support\Helpers\tap;
  * @method static boolean chunk_by_id(int $count, callable $callback)
  * @method static boolean each(callable $callback, int $count = 100)
  * @method static boolean each_by_id(callable $callback, int $count = 100, string $attribute = 'id')
- * @method static \Mantle\Contracts\Paginator\Paginator simple_paginate(int $per_page = 20, int $current_page = null)
- * @method static \Mantle\Contracts\Paginator\Paginator paginate(int $per_page = 20, int $current_page = null)
+ * @method static \Mantle\Database\Pagination\Paginator<static> simple_paginate(int $per_page = 20, ?int $current_page = null)
+ * @method static \Mantle\Database\Pagination\Length_Aware_Paginator<static> paginate(int $per_page = 20, ?int $current_page = null)
  */
 abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializable, Url_Routable {
 	use Forward_Calls;
@@ -66,14 +73,14 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	protected static $trait_initializers = [];
 
 	/**
-	 * An object's registerable name (post type, taxonomy, etc.).
+	 * @internal
 	 *
 	 * @var string
 	 */
 	public static $object_name;
 
 	/**
-	 * The primary key for the model.
+	 * @internal
 	 */
 	protected static string $primary_key = 'id';
 
@@ -98,6 +105,13 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	 */
 	public function __construct( $object = [] ) {
 		static::boot_if_not_booted();
+
+		$with = static::configuration_attributes( With::class, 'with' )[0] ?? null;
+
+		if ( $with ) {
+			$this->with = $with->relations;
+		}
+
 		$this->initialize_traits();
 
 		$this->set_attributes( (array) $object );
@@ -127,12 +141,12 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	}
 
 	/**
-	 * Query builder class to use.
+	 * Query builder class to use, from the model's QueryBuilder attribute.
 	 *
 	 * @return class-string<\Mantle\Database\Query\Builder>|null
 	 */
 	public static function get_query_builder_class(): ?string {
-		return null;
+		return Reflector::class_attribute( static::class, QueryBuilder::class )?->builder;
 	}
 
 	/**
@@ -198,7 +212,7 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	public static function instance( Model $instance ) {
 		return tap(
 			( new static() )->set_raw_attributes( $instance->get_raw_attributes() ),
-			fn ( Model $model ) => $model->exists = true,
+			static fn ( Model $model ) => $model->exists = true,
 		);
 	}
 
@@ -328,10 +342,15 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	protected static function boot() { }
 
 	/**
-	 * Infer the object type for the model.
+	 * Get the object type for the model from its ObjectName attribute, or infer it from the class name.
 	 */
 	public static function get_object_name(): ?string {
-		// Use the model's object name if it exists.
+		$attribute = static::configuration_attributes( ObjectName::class, 'object_name' )[0] ?? null;
+
+		if ( $attribute ) {
+			return $attribute->name;
+		}
+
 		if ( ! empty( static::$object_name ) ) {
 			return (string) static::$object_name;
 		}
@@ -487,7 +506,42 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	 * Get the primary key for the model.
 	 */
 	public function get_key_name(): string {
-		return static::$primary_key;
+		return static::get_primary_key();
+	}
+
+	/**
+	 * Get the primary key column from the model's PrimaryKey attribute, defaulting to `id`.
+	 */
+	public static function get_primary_key(): string {
+		return static::configuration_attributes( PrimaryKey::class, 'primary_key' )[0]->name ?? static::$primary_key;
+	}
+
+	/**
+	 * Get a configuration attribute's instances on the model, child first.
+	 *
+	 * Attributes above a class that redeclares the property they configure are
+	 * skipped, so that class's property value is not overridden by a parent's attribute.
+	 *
+	 * @template T of object
+	 *
+	 * @param class-string<T> $attribute Attribute class.
+	 * @param string          $property  Property the attribute configures.
+	 * @return list<T>
+	 */
+	protected static function configuration_attributes( string $attribute, string $property ): array {
+		$attributes = Reflector::class_attributes( static::class, $attribute );
+
+		if ( [] === $attributes || ! property_exists( static::class, $property ) ) {
+			return $attributes;
+		}
+
+		$parent = ( new ReflectionProperty( static::class, $property ) )->getDeclaringClass()->getParentClass();
+
+		if ( false === $parent ) {
+			return $attributes;
+		}
+
+		return array_slice( $attributes, 0, count( $attributes ) - count( Reflector::class_attributes( $parent->getName(), $attribute ) ) );
 	}
 
 	/**
@@ -514,12 +568,18 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	}
 
 	/**
-	 * Get the registerable route for the model. By default this is set relative
+	 * Get the route for the model from its ModelRoute attribute. By default this is set relative
 	 * the object's archive route with the object's slug.
 	 *
 	 *     /object_name/object_slug/
 	 */
 	public static function get_route(): ?string {
+		$attribute = Reflector::class_attribute( static::class, ModelRoute::class );
+
+		if ( $attribute ) {
+			return $attribute->route;
+		}
+
 		return static::get_archive_route() . '/{slug}';
 	}
 
@@ -544,7 +604,7 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 		$key = $field ?? $this->get_route_key_name();
 
 		// If the key is the same as the primary key, use the find method to help with some caching.
-		if ( $key === static::$primary_key ) {
+		if ( $key === static::get_primary_key() ) {
 			return static::find( $value );
 		}
 
@@ -619,7 +679,7 @@ abstract class Model implements ArrayAccess, Arrayable, Jsonable, JsonSerializab
 	public static function update_or_create( array $attributes, array $values = [] ): static {
 		return tap(
 			static::first_or_new( $attributes ),
-			fn ( $instance ) => $instance->fill( $values )->save(),
+			static fn ( $instance ) => $instance->fill( $values )->save(),
 		);
 	}
 

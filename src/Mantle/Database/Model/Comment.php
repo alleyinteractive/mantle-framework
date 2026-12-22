@@ -8,6 +8,8 @@
 namespace Mantle\Database\Model;
 
 use Mantle\Contracts;
+use Mantle\Database\Attributes\Alias;
+use Mantle\Database\Attributes\Guarded;
 use Mantle\Support\Helpers;
 
 /**
@@ -17,30 +19,14 @@ use Mantle\Support\Helpers;
  *
  * @method static \Mantle\Database\Factory\Comment_Factory<static, \WP_Comment, static> factory( array<mixed>|callable|null $state = null )
  */
+#[Guarded( [ 'comment_ID' ] )]
+#[Alias( 'description', 'comment_content' )]
+#[Alias( 'id', 'comment_ID' )]
+#[Alias( 'name', 'comment_author' )]
+#[Alias( 'title', 'comment_author' )]
 class Comment extends Model implements Contracts\Database\Core_Object, Contracts\Database\Model_Meta, Contracts\Database\Updatable {
 	use Meta\Model_Meta;
 	use Meta\Comment_Meta;
-
-	/**
-	 * Attributes for the model from the object
-	 *
-	 * @var array<string, string>
-	 */
-	protected static $aliases = [
-		'description' => 'comment_content',
-		'id'          => 'comment_ID',
-		'name'        => 'comment_author',
-		'title'       => 'comment_author',
-	];
-
-	/**
-	 * Attributes that are guarded.
-	 *
-	 * @var array<string>
-	 */
-	protected $guarded_attributes = [
-		'comment_ID',
-	];
 
 	/**
 	 * Constructor.

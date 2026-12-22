@@ -10,16 +10,18 @@
 namespace Mantle\Events;
 
 use Closure;
+use DateTimeInterface;
 use Mantle\Contracts\Container;
 use Mantle\Contracts\Events\Dispatcher as Dispatcher_Contract;
+use Mantle\Contracts\Queue\Can_Queue;
+use Mantle\Contracts\Queue\Dispatcher as Queue_Dispatcher;
 use Mantle\Support\Arr;
 use Mantle\Support\Str;
 use RuntimeException;
+use Throwable;
 
 /**
  * Event Dispatcher
- *
- * @todo Add queued event listeners.
  */
 class Dispatcher implements Dispatcher_Contract {
 	use WordPress_Action;
@@ -76,7 +78,7 @@ class Dispatcher implements Dispatcher_Contract {
 	 * @param string|string[] $events Event(s) to listen to.
 	 * @param string|callable        $listener Listener to register.
 	 * @param int          $priority Event priority.
-	 * @param  \Closure|string $listener Listener callback.
+	 * @param \Closure|string $listener Listener callback.
 	 */
 	public function listen( string|array $events, string|callable $listener, int $priority = 10 ): void {
 		foreach ( (array) $events as $event ) {
@@ -120,7 +122,7 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Determine if a given event has listeners.
 	 *
-	 * @param  string $event_name Event name.
+	 * @param string $event_name Event name.
 	 */
 	public function has_listeners( string $event_name ): bool {
 		return has_filter( $event_name ) || $this->has_wildcard_listeners( $event_name );
@@ -129,7 +131,7 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Determine if a given event has wildcard listeners.
 	 *
-	 * @param  string $event_name Event name.
+	 * @param string $event_name Event name.
 	 */
 	public function has_wildcard_listeners( string $event_name ): bool {
 		return ! empty( $this->get_wildcard_listeners( $event_name ) );
@@ -138,7 +140,7 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Register an event subscriber with the dispatcher.
 	 *
-	 * @param  object|string $subscriber
+	 * @param object|string $subscriber
 	 */
 	public function subscribe( object|string $subscriber ): void {
 		$subscriber = $this->resolve_subscriber( $subscriber );
@@ -149,7 +151,7 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Resolve the subscriber instance.
 	 *
-	 * @param  object|string $subscriber
+	 * @param object|string $subscriber
 	 * @return mixed
 	 */
 	protected function resolve_subscriber( object|string $subscriber ) {
@@ -165,8 +167,8 @@ class Dispatcher implements Dispatcher_Contract {
 	 *
 	 * @throws RuntimeException Thrown if the event is an object and payload is passed.
 	 *
-	 * @param  string|object $event Event name.
-	 * @param  mixed         ...$payload Event payload.
+	 * @param string|object $event Event name.
+	 * @param mixed         ...$payload Event payload.
 	 */
 	public function dispatch( string|object $event, mixed ...$payload ): mixed {
 		if ( is_object( $event ) && ! empty( $payload ) ) {
@@ -192,8 +194,8 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Parse the given event and payload and prepare them for dispatching.
 	 *
-	 * @param  string|object $event
-	 * @param  mixed $payload
+	 * @param string|object $event
+	 * @param mixed $payload
 	 * @return array{0: string, 1: mixed}
 	 */
 	protected function parse_event_and_payload( string|object $event, mixed $payload ): array {
@@ -207,7 +209,7 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Get all of the wildcard listeners for a given event name.
 	 *
-	 * @param  string $event_name
+	 * @param string $event_name
 	 * @return array<string|callable>
 	 */
 	public function get_wildcard_listeners( string $event_name ): array {
@@ -231,8 +233,8 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Add the listeners for the event's interfaces to the given array.
 	 *
-	 * @param  string $event_name
-	 * @param  array<mixed>  $listeners
+	 * @param string $event_name
+	 * @param array<mixed>  $listeners
 	 * @return array<mixed>
 	 */
 	protected function add_interface_listeners( string $event_name, array $listeners = [] ): array {
@@ -259,8 +261,8 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Register an event listener with the dispatcher.
 	 *
-	 * @param  callable|string $listener
-	 * @param  bool            $object_event Whether the listener is for an object (class name) event.
+	 * @param callable|string $listener
+	 * @param bool            $object_event Whether the listener is for an object (class name) event.
 	 */
 	public function make_listener( callable|string $listener, bool $object_event = false ): Closure {
 		if ( is_string( $listener ) ) {
@@ -276,11 +278,19 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Create a class based listener using the IoC container.
 	 *
-	 * @param  string $listener
-	 * @param  bool   $object_event Whether the listener is for an object (class name) event.
+	 * @param string $listener
+	 * @param bool   $object_event Whether the listener is for an object (class name) event.
 	 */
 	public function create_class_listener( string $listener, bool $object_event = false ): Closure {
 		return function ( ...$payload ) use ( $listener, $object_event ) {
+			[ $class, $method ] = $this->parse_class_callable( $listener );
+
+			if ( $this->handler_should_be_queued( $class ) ) {
+				$this->queue_handler( $class, $method ?? 'handle', array_values( $payload ) );
+
+				return $payload[0] ?? null;
+			}
+
 			$callable = $this->create_action_callback(
 				// @phpstan-ignore argument.type
 				$this->create_class_callable( $listener ),
@@ -294,21 +304,69 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Create the class based event callable.
 	 *
-	 * @param  string $listener
+	 * @param string $listener
 	 * @return array{0: object, 1: string|null}
 	 */
 	protected function create_class_callable( string $listener ): array {
 		[ $class, $method ] = $this->parse_class_callable( $listener );
 
-		// todo: add queued callback support.
-
 		return [ $this->container->make( $class ), $method ];
+	}
+
+	/**
+	 * Determine if the listener class should be pushed to the queue.
+	 *
+	 * @phpstan-assert-if-true class-string<Can_Queue> $class
+	 *
+	 * @param string $class Listener class name.
+	 */
+	protected function handler_should_be_queued( string $class ): bool {
+		return class_exists( $class ) && is_subclass_of( $class, Can_Queue::class );
+	}
+
+	/**
+	 * Push a queued listener onto the queue.
+	 *
+	 * A listener can opt out per event with a `should_queue()` method, set the
+	 * job's `$queue` and `$delay` with properties of the same name, and use the
+	 * `#[Tries]`, `#[RetryBackoff]`, and `#[Timeout]` queue attributes.
+	 *
+	 * @throws RuntimeException If no queue dispatcher is bound to the container.
+	 *
+	 * @param class-string<Can_Queue> $class Listener class name.
+	 * @param string                  $method Listener method.
+	 * @param array<mixed>            $payload Event payload.
+	 */
+	protected function queue_handler( string $class, string $method, array $payload ): void {
+		$listener = $this->container->make( $class );
+
+		if ( is_object( $listener ) && method_exists( $listener, 'should_queue' ) && ! $this->create_action_callback( [ $listener, 'should_queue' ] )( ...$payload ) ) {
+			return;
+		}
+
+		$job = new Call_Queued_Listener( $class, $method, $payload );
+
+		if ( isset( $listener->queue ) && is_string( $listener->queue ) ) {
+			$job->queue = $listener->queue;
+		}
+
+		if ( isset( $listener->delay ) && ( is_int( $listener->delay ) || $listener->delay instanceof DateTimeInterface ) ) {
+			$job->delay = $listener->delay;
+		}
+
+		try {
+			$dispatcher = $this->container->make( Queue_Dispatcher::class );
+		} catch ( Throwable $e ) {
+			throw new RuntimeException( "Unable to queue the [{$class}] event listener: no queue dispatcher is available.", 0, $e );
+		}
+
+		$dispatcher->dispatch( $job );
 	}
 
 	/**
 	 * Parse the class listener into class and method.
 	 *
-	 * @param  string $listener
+	 * @param string $listener
 	 * @return array{0: string, 1: string|null}
 	 */
 	protected function parse_class_callable( string $listener ): array {
@@ -378,7 +436,7 @@ class Dispatcher implements Dispatcher_Contract {
 
 		$this->wildcard_listeners[ $event ] = array_filter(
 			$this->wildcard_listeners[ $event ],
-			fn ( callable|string $value ) => $value !== $listener,
+			static fn ( callable|string $value ) => $value !== $listener,
 		);
 
 		if ( empty( $this->wildcard_listeners[ $event ] ) ) {

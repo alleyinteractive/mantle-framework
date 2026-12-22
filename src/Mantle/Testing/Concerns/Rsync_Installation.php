@@ -14,6 +14,7 @@ use Mantle\Support\Str;
 use Mantle\Support\Traits\Conditionable;
 use Mantle\Testing\Installation_Manager;
 use Mantle\Testing\Utils;
+use PHPUnit\Runner\ShutdownHandler;
 
 use function Mantle\Support\Helpers\collect;
 
@@ -410,7 +411,7 @@ trait Rsync_Installation {
 	 */
 	public function remove_exclusion( string $exclusion ): static {
 		$this->rsync_exclusions = collect( $this->rsync_exclusions )
-			->filter( fn ( $item ) => $item !== $exclusion )
+			->filter( static fn ( $item ) => $item !== $exclusion )
 			->unique()
 			->values()
 			->all();
@@ -520,7 +521,7 @@ trait Rsync_Installation {
 		$output = Utils::command(
 			[
 				'rsync -aWq',
-				collect( $this->rsync_exclusions )->map( fn ( $exclusion ) => "--exclude '{$exclusion}'" )->implode( ' ' ),
+				collect( $this->rsync_exclusions )->map( static fn ( $exclusion ) => "--exclude '{$exclusion}'" )->implode( ' ' ),
 				'--delete',
 				"{$this->rsync_from} {$this->rsync_to}",
 			],
@@ -569,6 +570,13 @@ trait Rsync_Installation {
 		);
 
 		system( $command, $result_code ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_system
+
+		// PHPUnit 13.5+ reports an exit() during bootstrap as a crash and replaces the exit code with 2.
+		$do_not_report_premature_end = [ ShutdownHandler::class, 'doNotReportPrematureEnd' ];
+
+		if ( is_callable( $do_not_report_premature_end ) ) { // @phpstan-ignore function.impossibleType, function.alreadyNarrowedType (depends on the installed PHPUnit version)
+			$do_not_report_premature_end();
+		}
 
 		exit( $result_code ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}

@@ -12,11 +12,14 @@ namespace Mantle\Database\Factory;
 use Closure;
 use Faker\Generator;
 use Mantle\Contracts\Database\Core_Object;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Model\Model;
 use Mantle\Support\Collection;
 use Mantle\Support\Pipeline;
+use Mantle\Support\Reflector;
 use Mantle\Support\Traits\Conditionable;
 use Mantle\Support\Traits\Macroable;
+use ReflectionProperty;
 
 use function Mantle\Support\Helpers\collect;
 use function Mantle\Support\Helpers\tap;
@@ -28,7 +31,7 @@ use function Mantle\Support\Helpers\tap;
  * @template TObject = object
  * @template TReturnValue = mixed
  *
- * @method \Mantle\Database\Factory\Fluent_Factory<TModel, TObject, TReturnValue> count(int $count)
+ * @method \Mantle\Database\Factory\Fluent_Factory<TModel, TObject, TReturnValue, static> count(int $count)
  */
 abstract class Factory {
 	use Concerns\Resolves_Factories;
@@ -50,7 +53,9 @@ abstract class Factory {
 	public Collection $middleware;
 
 	/**
-	 * Model to use when creating objects.
+	 * Model to use when creating objects, set from the #[FactoryFor] attribute or `with_model()`.
+	 *
+	 * A default value set by a subclass is used unless a class below it has #[FactoryFor].
 	 *
 	 * @var class-string
 	 */
@@ -69,6 +74,18 @@ abstract class Factory {
 	 */
 	public function __construct( protected Generator $faker ) {
 		$this->middleware = new Collection();
+
+		$attributes = Reflector::class_attributes( $this, FactoryFor::class );
+
+		if ( [] === $attributes ) {
+			return;
+		}
+
+		$declaring_class = ( new ReflectionProperty( $this, 'model' ) )->getDeclaringClass()->getName();
+
+		if ( ! isset( $this->model ) || count( $attributes ) > count( Reflector::class_attributes( $declaring_class, FactoryFor::class ) ) ) {
+			$this->model = $attributes[0]->model;
+		}
 	}
 
 	/**
@@ -146,7 +163,7 @@ abstract class Factory {
 	public function as_models() {
 		return tap(
 			clone $this,
-			fn ( Factory $factory ) => $factory->as_models = true,
+			static fn ( Factory $factory ) => $factory->as_models = true,
 		);
 	}
 
@@ -158,7 +175,7 @@ abstract class Factory {
 	public function as_objects() {
 		return tap(
 			clone $this,
-			fn ( Factory $factory ) => $factory->as_models = false,
+			static fn ( Factory $factory ) => $factory->as_models = false,
 		);
 	}
 
@@ -202,7 +219,7 @@ abstract class Factory {
 	public function without_middleware() {
 		return tap(
 			clone $this,
-			fn ( Factory $factory ) => $factory->middleware = new Collection(),
+			static fn ( Factory $factory ) => $factory->middleware = new Collection(),
 		);
 	}
 
@@ -224,7 +241,7 @@ abstract class Factory {
 
 		return tap(
 			clone $this,
-			fn ( Factory $factory ) => $factory->model = $model,
+			static fn ( Factory $factory ) => $factory->model = $model,
 		);
 	}
 
@@ -245,7 +262,7 @@ abstract class Factory {
 	public function slash( bool $value = true ): static {
 		return tap(
 			clone $this,
-			fn ( Factory $factory ) => $factory->slash = $value,
+			static fn ( Factory $factory ) => $factory->slash = $value,
 		);
 	}
 
@@ -257,7 +274,7 @@ abstract class Factory {
 	 */
 	public function state( array|callable $state ): static {
 		return $this->with_middleware(
-			function ( array $args, Closure $next ) use ( $state ) {
+			static function ( array $args, Closure $next ) use ( $state ) {
 				$args = array_merge(
 					$args,
 					is_callable( $state ) ? $state( $args ) : $state,

@@ -9,11 +9,13 @@ namespace Mantle\Framework\Providers;
 
 use Mantle\Contracts\Application;
 use Mantle\Contracts\Support\Isolated_Service_Provider;
+use Mantle\Events\Attributes\Listen;
 use Mantle\Events\Dispatcher;
 use Mantle\Support\Service_Provider;
 use Mantle\Facade\Event;
 use Mantle\Framework\Events\Discover_Events;
 use Mantle\Framework\Events\Events_Manifest;
+use Mantle\Support\Reflector;
 
 use function Mantle\Support\Helpers\collect;
 
@@ -24,19 +26,14 @@ use function Mantle\Support\Helpers\collect;
  */
 abstract class Event_Service_Provider extends Service_Provider implements Isolated_Service_Provider {
 	/**
-	 * The event listener mappings for the application.
-	 *
-	 * @var array<string, class-string[]>
-	 */
-	protected $listen = [];
-
-	/**
 	 * Register the application's event listeners.
 	 */
 	public function register(): void {
+		$this->report_removed_listen_support();
+
 		$this->app->singleton(
 			Events_Manifest::class,
-			fn ( Application $app ) => new Events_Manifest( $app->get_cached_events_path() ),
+			static fn ( Application $app ) => new Events_Manifest( $app->get_cached_events_path() ),
 		);
 
 		$this->app->booting(
@@ -56,6 +53,24 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 	}
 
 	/**
+	 * Report a `$listen` property or `get_listen()` method, which stopped registering listeners in 2.0.
+	 */
+	private function report_removed_listen_support(): void {
+		$removed = array_filter( [
+			property_exists( $this, 'listen' ) ? '$listen' : null,
+			method_exists( $this, 'get_listen' ) ? 'get_listen()' : null,
+		] );
+
+		foreach ( $removed as $member ) {
+			_doing_it_wrong(
+				esc_html( static::class . "::{$member}" ),
+				esc_html( 'Its listeners are not registered. Use the #[' . Listen::class . '] attribute on the provider instead.' ),
+				'2.0.0',
+			);
+		}
+	}
+
+	/**
 	 * Get discovered events and listeners for the application.
 	 *
 	 * @return array<string, array<string|array<string>>>
@@ -69,7 +84,7 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 
 		return array_merge_recursive(
 			$this->get_discovered_events(),
-			$this->get_listen(),
+			$this->get_attribute_listeners(),
 		);
 	}
 
@@ -91,7 +106,7 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 	 */
 	protected function discover_events(): array {
 		return collect( $this->discover_events_within() )
-			->reject( fn ( $dir ) => ! is_dir( $dir ) )
+			->reject( static fn ( $dir ) => ! is_dir( $dir ) )
 			->reduce(
 				fn ( array $discovered, string $directory ) => array_merge_recursive(
 					$discovered,
@@ -102,12 +117,18 @@ abstract class Event_Service_Provider extends Service_Provider implements Isolat
 	}
 
 	/**
-	 * Get event events and handlers.
+	 * Get the listeners registered with #[Listen] on the provider and its parents.
 	 *
-	 * @return array<string, array<string|array<string>>>
+	 * @return array<string, list<array{0: string|array{0: class-string, 1: string}, 1: int}>>
 	 */
-	protected function get_listen(): array {
-		return $this->listen;
+	private function get_attribute_listeners(): array {
+		$listeners = [];
+
+		foreach ( Reflector::class_attributes( $this, Listen::class ) as $listen ) {
+			$listeners[ $listen->event ][] = [ $listen->listener, $listen->priority ];
+		}
+
+		return $listeners;
 	}
 
 	/**

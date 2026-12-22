@@ -8,6 +8,8 @@
 namespace Mantle\Database\Model\Concerns;
 
 use LogicException;
+use Mantle\Database\Attributes\Appends;
+use Mantle\Database\Attributes\Casts;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Relations\Relation;
 
@@ -72,6 +74,32 @@ trait Has_Attributes {
 	];
 
 	/**
+	 * Apply the model's Casts and Appends attributes.
+	 */
+	public function initialize_has_attributes(): void {
+		$casts = static::configuration_attributes( Casts::class, 'casts' )[0] ?? null;
+
+		if ( $casts ) {
+			$this->casts = $casts->casts;
+		}
+
+		$appends = static::configuration_attributes( Appends::class, 'appends' )[0] ?? null;
+
+		if ( $appends ) {
+			$this->appends = $appends->attributes;
+		}
+	}
+
+	/**
+	 * Check if the model has an attribute.
+	 *
+	 * @param string $attribute Attribute name.
+	 */
+	public function has_attribute( string $attribute ): bool {
+		return array_key_exists( $attribute, $this->attributes ) || $this->has_get_mutator( $attribute );
+	}
+
+	/**
 	 * Get an attribute from the model.
 	 *
 	 * @param string $attribute Attribute name.
@@ -128,7 +156,7 @@ trait Has_Attributes {
 		static $methods = null;
 
 		$methods ??= array_map(
-			fn ( \ReflectionMethod $reflection ) => $reflection->getName(),
+			static fn ( \ReflectionMethod $reflection ) => $reflection->getName(),
 			( new \ReflectionClass( \Mantle\Contracts\Database\Core_Object::class ) )->getMethods(),
 		);
 
@@ -564,10 +592,14 @@ trait Has_Attributes {
 	/**
 	 * Decode the given JSON back into an array or object.
 	 *
-	 * @param string $value Value to convert.
-	 * @param bool   $as_object Flag as an object.
+	 * @param string|null $value Value to convert.
+	 * @param bool        $as_object Flag as an object.
 	 */
-	public function from_json( string $value, bool $as_object = false ): mixed {
+	public function from_json( string|null $value, bool $as_object = false ): mixed {
+		if ( null === $value ) {
+			return $as_object ? new \stdClass() : [];
+		}
+
 		return json_decode( $value, ! $as_object, 512, JSON_THROW_ON_ERROR );
 	}
 
