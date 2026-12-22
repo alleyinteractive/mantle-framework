@@ -8,31 +8,18 @@
 namespace App\Providers;
 
 use Mantle\Framework\Providers\Event_Service_Provider as Service_Provider;
+use Mantle\Events\Attributes\Listen;
 use Mantle\Facade\Event;
 
 /**
  * Event Service Provider
+ *
+ * Listen to WordPress or Mantle events with the #[Listen] attribute:
+ *
+ *   #[Listen( 'init', \App\Listeners\On_Boot::class )]
+ *   #[Listen( Example_Event::class, \App\Listeners\Example_Listener::class, priority: 20 )]
  */
 class Event_Service_Provider extends Service_Provider {
-	/**
-	 * The event listener mappings for the application.
-	 *
-	 * @var array<string, class-string[]>
-	 */
-	protected $listen = [
-		/**
-		 * Listen to specific WordPress or Mantle Events.
-		 *
-		 * 'init' => [
-		 *   \App\Listeners\On_Boot::class,
-		 * ],
-		 *
-		 * Example_Event::class => [
-		 *   \App\Listeners\Example_Listener::class,
-		 * ],
-		 */
-	];
-
 	/**
 	 * Register any other events for your application.
 	 */
