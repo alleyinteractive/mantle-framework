@@ -14,6 +14,9 @@ namespace Mantle\Types;
  *
  * Used to define attributes that require validation. Implementations should
  * provide logic to determine if the attribute meets specific criteria.
+ *
+ * Instances are cached for the whole process, so read the environment, config,
+ * or request in `validate()` and not in the constructor.
  */
 interface Validator {
 	/**

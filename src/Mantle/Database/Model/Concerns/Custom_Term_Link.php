@@ -38,6 +38,6 @@ trait Custom_Term_Link {
 			return $term_link;
 		}
 
-		return Permalink_Generator::create( (string) static::get_route(), static::find_or_fail( $term->term_id ) );
+		return Permalink_Generator::create( (string) static::get_route(), static::find_or_fail( $term->term_id ) )->permalink();
 	}
 }
