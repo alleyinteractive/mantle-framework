@@ -8,11 +8,17 @@
 namespace Mantle\Database\Model\Registration;
 
 use Mantle\Contracts\Database\Registrable as Registrable_Contract;
+use Mantle\Database\Attributes\Taxonomy;
 use Mantle\Database\Model\Concerns\Custom_Term_Link;
+use Mantle\Database\Model\Model;
 use Mantle\Database\Model\Model_Exception;
+use Mantle\Support\Reflector;
 
 /**
  * Model Trait to allow a taxonomy to be registered for a model.
+ *
+ * The taxonomy is registered with the model's Taxonomy attribute, merged
+ * with a `get_registration_args()` method for arguments that can't be constants.
  *
  * @mixin \Mantle\Database\Model\Term
  * @mixin \Mantle\Contracts\Database\Registrable
@@ -43,35 +49,53 @@ trait Register_Taxonomy {
 			throw new Model_Exception( 'Unable to register taxonomy (taxonomy already exists): ' . $taxonomy );
 		}
 
-		\register_taxonomy( $taxonomy, static::get_taxonomy_object_types(), static::get_registration_args() );
+		\register_taxonomy( $taxonomy, static::get_taxonomy_object_types(), static::get_taxonomy_registration_args() );
 	}
 
 	/**
-	 * Get the object types for the model.
+	 * Get the object types for the model from its Taxonomy attribute.
 	 * Supports WordPress object names or the Mantle Model class name.
 	 *
 	 * @return string[]
 	 * @throws Model_Exception Thrown on invalid class name being passed to object types.
 	 */
 	protected static function get_taxonomy_object_types(): array {
-		if ( empty( static::$object_types ) || ! is_array( static::$object_types ) ) { // @phpstan-ignore-line
+		$attribute    = static::configuration_attributes( Taxonomy::class, 'object_types' )[0] ?? null;
+		$object_types = $attribute ? $attribute->object_types : static::$object_types;
+
+		if ( empty( $object_types ) || ! is_array( $object_types ) ) { // @phpstan-ignore-line
 			return [];
 		}
 
-		foreach ( static::$object_types as $key => $object_type ) {
+		foreach ( $object_types as $key => $object_type ) {
 			// Detect a class name being used.
-			if ( false !== strpos( (string) $object_type, '\\' ) && class_exists( $object_type ) ) {
+			if ( str_contains( (string) $object_type, '\\' ) && class_exists( $object_type ) ) {
 				// Ensure the class name uses the Registrable Contract.
-				if ( ! in_array( Registrable_Contract::class, class_implements( $object_type ), true ) ) {
+				if ( ! in_array( Registrable_Contract::class, class_implements( $object_type ), true ) || ! is_subclass_of( $object_type, Model::class ) ) {
 					throw new Model_Exception( 'Unknown object type class provided: ' . $object_type );
 				}
 
 				// Convert the object type to the object's registration name.
-				static::$object_types[ $key ] = $object_type::get_registration_name();
+				$object_types[ $key ] = (string) $object_type::get_object_name();
 			}
 		}
 
-		return static::$object_types;
+		return array_values( $object_types );
+	}
+
+	/**
+	 * Get the arguments to register the taxonomy with.
+	 *
+	 * @return array<mixed>
+	 */
+	protected static function get_taxonomy_registration_args(): array {
+		$args = Reflector::class_attribute( static::class, Taxonomy::class )->args ?? [];
+
+		if ( method_exists( static::class, 'get_registration_args' ) ) {
+			$args = array_merge( $args, static::get_registration_args() );
+		}
+
+		return $args;
 	}
 
 	/**

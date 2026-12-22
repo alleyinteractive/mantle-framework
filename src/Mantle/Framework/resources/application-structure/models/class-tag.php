@@ -7,20 +7,15 @@
 
 namespace App\Models;
 
+use Mantle\Database\Attributes\ObjectName;
 use Mantle\Database\Model\Relations\Has_Many;
 use Mantle\Database\Model\Term;
 
 /**
  * Tag Model.
  */
+#[ObjectName( 'post_tag' )]
 class Tag extends Term {
-	/**
-	 * Taxonomy Name
-	 *
-	 * @var string
-	 */
-	public static $object_name = 'post_tag';
-
 	/**
 	 * Retrieve the tag's posts.
 	 */

@@ -10,6 +10,9 @@
 
 namespace Mantle\Database\Model\Concerns;
 
+use Mantle\Database\Attributes\Guarded;
+use Mantle\Database\Attributes\Unguarded;
+
 /**
  * Guard Specific Attributes from being set.
  */
@@ -34,6 +37,21 @@ trait Has_Guarded_Attributes {
 	 * @var bool
 	 */
 	protected static $unguarded = false;
+
+	/**
+	 * Apply the model's Guarded and Unguarded attributes.
+	 */
+	public function initialize_has_guarded_attributes(): void {
+		$guarded = static::configuration_attributes( Guarded::class, 'guarded_attributes' )[0] ?? null;
+
+		if ( $guarded ) {
+			$this->guarded_attributes = $guarded->attributes;
+		}
+
+		if ( [] !== static::configuration_attributes( Unguarded::class, 'guarded' ) ) {
+			$this->guarded = false;
+		}
+	}
 
 	/**
 	 * Check if the model is guarded.
