@@ -151,12 +151,8 @@ class QueuedListenerTest extends \Mockery\Adapter\Phpunit\MockeryTestCase {
 
 		$this->assertSame( 'listeners', $delayed->queue );
 		$this->assertSame( 60, $delayed->delay );
-		$this->assertSame( 3, $delayed->tries );
-		$this->assertSame( 30, $delayed->retry_backoff );
-		$this->assertSame( 120, $delayed->timeout );
 		$this->assertFalse( isset( $default->queue ) );
 		$this->assertFalse( isset( $default->delay ) );
-		$this->assertFalse( isset( $default->tries ) );
 	}
 
 	public function test_queued_listener_without_a_queue_throws(): void {
@@ -220,12 +216,6 @@ class Delayed_Listener implements Can_Queue {
 	public string $queue = 'listeners';
 
 	public int $delay = 60;
-
-	public int $tries = 3;
-
-	public int $retry_backoff = 30;
-
-	public int $timeout = 120;
 
 	public function handle( mixed ...$args ): void {
 		$_SERVER['__queued_listener'][] = [ 'delayed', ...$args ];
