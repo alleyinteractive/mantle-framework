@@ -8,6 +8,7 @@
 namespace Mantle\Database\Factory\Plugins;
 
 use InvalidArgumentException;
+use Mantle\Database\Attributes\FactoryFor;
 use Mantle\Database\Factory\Concerns\With_Meta;
 use Mantle\Database\Factory\Factory;
 use Mantle\Database\Model\Model_Exception;
@@ -27,6 +28,7 @@ use function Mantle\Support\Helpers\stringable;
  *
  * @extends Factory<TModel, TObject, TReturnValue>
  */
+#[FactoryFor( Post::class )]
 class Co_Authors_Plus_Factory extends Factory {
 	use With_Meta;
 
@@ -34,13 +36,6 @@ class Co_Authors_Plus_Factory extends Factory {
 	 * Post type to use.
 	 */
 	public const POST_TYPE = 'guest-author';
-
-	/**
-	 * Model to use when creating objects.
-	 *
-	 * @var class-string<TModel>
-	 */
-	protected string $model = Post::class;
 
 	/**
 	 * Pass along a user ID to associate with the guest author.

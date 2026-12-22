@@ -8,6 +8,8 @@
 namespace Mantle\Database\Model\Concerns;
 
 use LogicException;
+use Mantle\Database\Attributes\Appends;
+use Mantle\Database\Attributes\Casts;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Database\Model\Relations\Relation;
 
@@ -70,6 +72,23 @@ trait Has_Attributes {
 		'string',
 		'timestamp',
 	];
+
+	/**
+	 * Apply the model's Casts and Appends attributes.
+	 */
+	public function initialize_has_attributes(): void {
+		$casts = static::configuration_attributes( Casts::class, 'casts' )[0] ?? null;
+
+		if ( $casts ) {
+			$this->casts = $casts->casts;
+		}
+
+		$appends = static::configuration_attributes( Appends::class, 'appends' )[0] ?? null;
+
+		if ( $appends ) {
+			$this->appends = $appends->attributes;
+		}
+	}
 
 	/**
 	 * Check if the model has an attribute.
