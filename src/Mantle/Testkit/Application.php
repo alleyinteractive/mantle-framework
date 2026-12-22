@@ -260,6 +260,13 @@ class Application extends Container implements Application_Contract {
 	}
 
 	/**
+	 * Retrieve the path to the cache of routes discovered from controller attributes.
+	 */
+	public function get_cached_routes_path(): string {
+		return '';
+	}
+
+	/**
 	 * Get the path to the application configuration files.
 	 */
 	public function get_config_path(): string {

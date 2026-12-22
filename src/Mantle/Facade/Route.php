@@ -19,6 +19,7 @@ namespace Mantle\Facade;
  * @method static \Mantle\Http\Routing\Route|null any(string $uri, mixed $action = '')
  * @method static \Mantle\Http\Routing\Route|null add_route(array $methods, string $uri, mixed $action)
  * @method static \Symfony\Component\Routing\RouteCollection get_routes()
+ * @method static \Symfony\Component\Routing\RouteCollection get_rest_routes()
  * @method static \Mantle\Contracts\Container get_container()
  * @method static \Symfony\Component\HttpFoundation\Response|null dispatch(\Mantle\Http\Request $request)
  * @method static \Symfony\Component\HttpFoundation\Response to_response(\Mantle\Http\Request $request, mixed $response)

@@ -294,6 +294,13 @@ class Router implements Router_Contract {
 	}
 
 	/**
+	 * Get registered REST API routes, keyed by "{namespace}.{name}".
+	 */
+	public function get_rest_routes(): RouteCollection {
+		return $this->rest_routes;
+	}
+
+	/**
 	 * Retrieve the container/application instance.
 	 */
 	public function get_container(): Container {

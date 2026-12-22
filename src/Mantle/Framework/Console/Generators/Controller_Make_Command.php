@@ -8,6 +8,7 @@
 namespace Mantle\Framework\Console\Generators;
 
 use Mantle\Database\Model\Model;
+use Mantle\Http\Attributes\Get;
 use Mantle\Http\Controller;
 use Mantle\Http\Request;
 use Mantle\Support\Str;
@@ -70,12 +71,14 @@ class Controller_Make_Command extends Generator_Command {
 			->setExtends( Controller::class );
 
 		if ( $this->option( 'invokable' ) ) {
+			$namespace->addUse( Get::class );
 			$namespace->addUse( Request::class );
 			$class
 				->addMethod( '__invoke' )
 				->addComment( 'Handle the incoming request.' )
 				->addComment( '' )
 				->addComment( '@param Request $request Request object.' )
+				->addAttribute( Get::class, [ $this->get_route_uri( $class_name ) ] )
 				->setBody( '//' )
 				->setVisibility( 'public' )
 				->addParameter( 'request' )
@@ -101,9 +104,26 @@ class Controller_Make_Command extends Generator_Command {
 				->addComment( 'Handle the index request.' )
 				->setBody( '//' )
 				->setVisibility( 'public' );
+		} else {
+			$namespace->addUse( Get::class );
+			$class
+				->addMethod( 'index' )
+				->addComment( 'Handle the index request.' )
+				->addAttribute( Get::class, [ $this->get_route_uri( $class_name ) ] )
+				->setBody( '//' )
+				->setVisibility( 'public' );
 		}
 
 		return ( new Printer() )->printFile( $file );
+	}
+
+	/**
+	 * Get the route URI for a controller, such as "/featured-book" for "Featured_Book_Controller".
+	 *
+	 * @param string $class_name Controller class name.
+	 */
+	protected function get_route_uri( string $class_name ): string {
+		return '/' . str_replace( '_', '-', strtolower( Str::before_last( $class_name, '_Controller' ) ) );
 	}
 
 	/**

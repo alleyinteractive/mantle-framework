@@ -321,6 +321,13 @@ class Application extends Container implements \Mantle\Contracts\Application {
 	}
 
 	/**
+	 * Retrieve the path to the cache of routes discovered from controller attributes.
+	 */
+	public function get_cached_routes_path(): string {
+		return $this->get_bootstrap_path() . '/' . Environment::get_mixed( 'APP_ROUTES_CACHE', 'cache/routes.php' )->string();
+	}
+
+	/**
 	 * Get the path to the application configuration files.
 	 */
 	public function get_config_path(): string {
