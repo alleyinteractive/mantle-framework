@@ -327,9 +327,9 @@ class Dispatcher implements Dispatcher_Contract {
 	/**
 	 * Push a queued listener onto the queue.
 	 *
-	 * A listener can opt out per event with a `should_queue()` method and set the
-	 * job's `$queue`, `$delay`, `$tries`, `$retry_backoff`, and `$timeout` with
-	 * properties of the same name.
+	 * A listener can opt out per event with a `should_queue()` method, set the
+	 * job's `$queue` and `$delay` with properties of the same name, and use the
+	 * `#[Tries]`, `#[RetryBackoff]`, and `#[Timeout]` queue attributes.
 	 *
 	 * @throws RuntimeException If no queue dispatcher is bound to the container.
 	 *
@@ -352,12 +352,6 @@ class Dispatcher implements Dispatcher_Contract {
 
 		if ( isset( $listener->delay ) && ( is_int( $listener->delay ) || $listener->delay instanceof DateTimeInterface ) ) {
 			$job->delay = $listener->delay;
-		}
-
-		foreach ( [ 'tries', 'retry_backoff', 'timeout' ] as $property ) {
-			if ( isset( $listener->{$property} ) && is_int( $listener->{$property} ) ) {
-				$job->{$property} = $listener->{$property};
-			}
 		}
 
 		try {

@@ -1,6 +1,8 @@
 <?php
 namespace Mantle\Tests\Database\Model;
 
+use Mantle\Database\Attributes\Casts;
+use Mantle\Database\Attributes\Table;
 use Mantle\Database\Model\Database_Table_Model;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Testing\FrameworkTestCase;
@@ -223,13 +225,12 @@ class DatabaseTableModelTest extends FrameworkTestCase {
  * @property bool|null $boolean_value
  * @property float|null $float_value
  */
-class TestableDatabaseModel extends Database_Table_Model {
-	protected array $casts = [
-		'json_data' => 'array',
-		'boolean_value' => 'boolean',
-		'float_value' => 'float',
-	];
-}
+#[Casts( [
+	'json_data'     => 'array',
+	'boolean_value' => 'boolean',
+	'float_value'   => 'float',
+] )]
+class TestableDatabaseModel extends Database_Table_Model {}
 
 enum ExampleEnum: string {
 	case VALUE_ONE = 'value_one';
@@ -241,11 +242,9 @@ enum ExampleEnum: string {
  * @property int|null $id
  * @property ExampleEnum|null $example_enum
  */
+#[Table( 'testable_database_model' )]
+#[Casts( [ 'example_enum' => ExampleEnum::class ] )]
 class TestableDatabaseModelWithEnum extends Database_Table_Model {
-	protected array $casts = [
-		'example_enum' => ExampleEnum::class,
-	];
-
 	/**
 	 * @return array<string, class-string<ExampleEnum>>
 	 */
@@ -253,9 +252,5 @@ class TestableDatabaseModelWithEnum extends Database_Table_Model {
 		return [
 			'example_enum' => ExampleEnum::class,
 		];
-	}
-
-	public static function get_table_name(): string {
-		return TestableDatabaseModel::get_table_name();
 	}
 }
