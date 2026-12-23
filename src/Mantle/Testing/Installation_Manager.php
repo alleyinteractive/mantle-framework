@@ -307,6 +307,10 @@ class Installation_Manager {
 			return $this;
 		}
 
+		if ( $this->use_project_core_dir && ! Utils::is_ci() && ! $this->is_within_wordpress_install() ) {
+			putenv( 'WP_CORE_DIR=' . $this->get_installation_path() ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv
+		}
+
 		foreach ( $this->before_install_callbacks as $before_install_callback ) {
 			$before_install_callback();
 		}
