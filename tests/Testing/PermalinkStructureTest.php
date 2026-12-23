@@ -4,6 +4,8 @@ namespace Mantle\Tests\Testing;
 use Mantle\Testing\Attributes\PermalinkStructure;
 use Mantle\Testing\FrameworkTestCase;
 use Mantle\Testing\Utils;
+use WP_Post_Type;
+use WP_Taxonomy;
 
 class PermalinkStructureTest extends FrameworkTestCase {
 	protected function setUp(): void {
@@ -99,5 +101,51 @@ class PermalinkStructureTest extends FrameworkTestCase {
 			->assertOk()
 			->assertQueriedObject( $post )
 			->assertQueryTrue( 'is_single', 'is_singular' );
+	}
+
+	/**
+	 * A post type and taxonomy registered on 'init' (see tests/bootstrap.php)
+	 * only get their rewrites when the permalink structure is set before 'init'.
+	 */
+	public function test_types_registered_on_init_have_rewrites(): void {
+		$post_type = get_post_type_object( 'mantle_init_type' );
+
+		$this->assertInstanceOf( WP_Post_Type::class, $post_type );
+		$this->assertIsArray( $post_type->rewrite );
+		$this->assertArrayHasKey( 'with_front', $post_type->rewrite );
+
+		$taxonomy = get_taxonomy( 'mantle_init_tax' );
+
+		$this->assertInstanceOf( WP_Taxonomy::class, $taxonomy );
+		$this->assertIsArray( $taxonomy->rewrite );
+		$this->assertArrayHasKey( 'with_front', $taxonomy->rewrite );
+	}
+
+	public function test_post_type_archive_registered_on_init(): void {
+		$this->assertSame(
+			home_url( '/mantle-init-type/' ),
+			get_post_type_archive_link( 'mantle_init_type' ),
+		);
+
+		static::factory()->post->create( [ 'post_type' => 'mantle_init_type' ] );
+
+		$this->get( get_post_type_archive_link( 'mantle_init_type' ) )
+			->assertOk()
+			->assertQueryTrue( 'is_post_type_archive', 'is_archive' );
+	}
+
+	public function test_term_archive_registered_on_init(): void {
+		$term_id = static::factory()->term->create( [ 'taxonomy' => 'mantle_init_tax' ] );
+
+		$this->assertIsInt( $term_id );
+
+		$link = get_term_link( $term_id, 'mantle_init_tax' );
+
+		$this->assertIsString( $link );
+		$this->assertStringContainsString( '/mantle-init-tax/', $link );
+
+		$this->get( $link )
+			->assertOk()
+			->assertQueryTrue( 'is_tax', 'is_archive' );
 	}
 }
