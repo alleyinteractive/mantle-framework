@@ -45,6 +45,43 @@ class StrTest extends TestCase {
 		$this->assertSame( "<b>Hi</b>\n", Str::limit( "<b>Hi</b>\n", 100, preserve_words: true ) );
 	}
 
+	public function testChopStartAndEnd(): void {
+		$this->assertSame( 'example.com', Str::chop_start( 'www.example.com', 'www.' ) );
+		$this->assertSame( 'www.example.com', Str::chop_start( 'www.www.example.com', 'www.' ) );
+		$this->assertSame( 'x-cap-joe', Str::chop_start( 'x-cap-joe', 'cap-' ) );
+		$this->assertSame( 'wörld', Str::chop_start( 'Héllo wörld', 'Héllo ' ) );
+		$this->assertSame( 'dividend up', Str::chop_start( 'dividend up', 'div>' ) );
+		$this->assertSame( 'bar', Str::chop_start( 'foobar', [ '', 'nope', 'foo', 'fo' ] ) );
+		$this->assertSame( 'foo', Str::chop_start( 'foo', '' ) );
+		$this->assertSame( 'foo', Str::chop_start( 'foo', [] ) );
+		$this->assertSame( '', Str::chop_start( '', 'foo' ) );
+
+		$this->assertSame( '/news', Str::chop_end( '/news/amp/', [ '/amp/', '/amp' ] ) );
+		$this->assertSame( 'photo.jpg', Str::chop_end( 'photo.jpg.jpg', '.jpg' ) );
+		$this->assertSame( 'cap-x', Str::chop_end( 'cap-x', 'cap-' ) );
+		$this->assertSame( 'Héllo', Str::chop_end( 'Héllo wörld', ' wörld' ) );
+		$this->assertSame( 'foo', Str::chop_end( 'foobar', [ '', 'nope', 'bar', 'ar' ] ) );
+		$this->assertSame( 'foo', Str::chop_end( 'foo', '' ) );
+		$this->assertSame( '', Str::chop_end( '', 'foo' ) );
+	}
+
+	public function testReplaceStartAndEnd(): void {
+		$this->assertSame( 'https://a.com', Str::replace_start( 'http://', 'https://', 'http://a.com' ) );
+		$this->assertSame( 'see http://a.com', Str::replace_start( 'http://', 'https://', 'see http://a.com' ) );
+		$this->assertSame( 'xxfoofoo', Str::replace_start( 'foo', 'xx', 'foofoofoo' ) );
+		$this->assertSame( 'Hallo wörld', Str::replace_start( 'Héllo', 'Hallo', 'Héllo wörld' ) );
+		$this->assertSame( 'foo', Str::replace_start( '', 'xx', 'foo' ) );
+		$this->assertSame( 'oo', Str::replace_start( 'f', '', 'foo' ) );
+		$this->assertSame( '', Str::replace_start( 'f', 'x', '' ) );
+
+		$this->assertSame( 'photo.webp', Str::replace_end( '.jpg', '.webp', 'photo.jpg' ) );
+		$this->assertSame( 'photo.jpg.bak', Str::replace_end( '.jpg', '.webp', 'photo.jpg.bak' ) );
+		$this->assertSame( 'foofooxx', Str::replace_end( 'foo', 'xx', 'foofoofoo' ) );
+		$this->assertSame( 'Héllo welt', Str::replace_end( 'wörld', 'welt', 'Héllo wörld' ) );
+		$this->assertSame( 'foo', Str::replace_end( '', 'xx', 'foo' ) );
+		$this->assertSame( '', Str::replace_end( 'f', 'x', '' ) );
+	}
+
 	public function testStringTitle(): void {
 		$this->assertSame( 'Jefferson Costella', Str::title( 'jefferson costella' ) );
 		$this->assertSame( 'Jefferson Costella', Str::title( 'jefFErson coSTella' ) );

@@ -133,6 +133,13 @@ class StringableTest extends TestCase {
 		$this->assertSame( 'The quick...', (string) $this->stringable( 'The quick brown fox' )->limit( 12, preserve_words: true ) );
 	}
 
+	public function testChopAndReplaceStartAndEnd(): void {
+		$this->assertSame( 'example.com', (string) $this->stringable( 'www.example.com' )->chop_start( 'www.' ) );
+		$this->assertSame( '/news', (string) $this->stringable( '/news/amp/' )->chop_end( [ '/amp/', '/amp' ] ) );
+		$this->assertSame( 'https://a.com', (string) $this->stringable( 'http://a.com' )->replace_start( 'http://', 'https://' ) );
+		$this->assertSame( 'photo.webp', (string) $this->stringable( 'photo.jpg' )->replace_end( '.jpg', '.webp' ) );
+	}
+
 	public function testUnless(): void {
 		$this->assertSame(
 			'unless false',
