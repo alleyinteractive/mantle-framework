@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Testing: add `with_project_core_dir()` to the installation manager to install WordPress to a persistent directory for each project (`~/.cache/mantle/<project>-<hash>`) instead of sharing the temporary directory. `WP_CORE_DIR` takes precedence and CI continues to use the temporary directory.
+
+### Fixed
+
+- Testing: install WordPress again when the default installation is missing files, such as `wp-tests-config.php` after macOS clears out old temporary files, or when it isn't set up for SQLite and `MANTLE_USE_SQLITE` is enabled. A custom `WP_CORE_DIR` is never removed and logs an error instead.
+
 ### Changed
 
 - Allow `voku/portable-ascii` v3 alongside v2. Version 3 changes some transliterations, so `Str::ascii()` and `Str::slug()` can return a different result for some characters (e.g. Ukrainian, Greek or Hindi) once it is installed.

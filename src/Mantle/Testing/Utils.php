@@ -448,6 +448,31 @@ class Utils {
 	}
 
 	/**
+	 * Retrieve the required files that are missing from a WordPress installation.
+	 *
+	 * @param string $directory Directory of the WordPress installation.
+	 * @param bool   $use_sqlite Whether the installation should be using SQLite.
+	 * @return string[] Paths relative to the installation.
+	 */
+	public static function missing_installation_files( string $directory, bool $use_sqlite = false ): array {
+		$missing = array_filter(
+			[ 'wp-load.php', 'wp-settings.php', 'wp-tests-config.php' ],
+			static fn ( string $file ) => ! is_file( "{$directory}/{$file}" ),
+		);
+
+		if ( $use_sqlite ) {
+			$drop_in = "{$directory}/wp-content/db.php";
+
+			// The installer adds a MySQL db.php when SQLite isn't used.
+			if ( ! is_file( $drop_in ) || false === stripos( (string) file_get_contents( $drop_in ), 'sqlite' ) ) { // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown
+				$missing[] = 'wp-content/db.php';
+			}
+		}
+
+		return array_values( $missing );
+	}
+
+	/**
 	 * Install a WordPress codebase through a shell script.
 	 *
 	 * This installs the WordPress codebase in the specified directory. It does
