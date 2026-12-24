@@ -15,6 +15,7 @@
     ],
     "require": {
         "php": "^8.3",
+        "laravel/pao": "^1.1.7",
         "mantle-framework/contracts": "^1.0",
         "mantle-framework/database": "^1.0",
         "mantle-framework/faker": "^1.0",

@@ -7,6 +7,7 @@
 
 namespace Mantle\Testing;
 
+use Laravel\Pao\Execution;
 use Mantle\Support\Collection;
 use Mantle\Support\Str;
 use Mantle\Testing\Doubles\Spy_REST_Server;
@@ -618,6 +619,18 @@ class Utils {
 		if ( static::is_debug_mode() ) {
 			static::info( $message, $prefix );
 		}
+	}
+
+	/**
+	 * Check if Laravel PAO is replacing the output of the current run.
+	 *
+	 * PAO starts while Composer loads its autoload files, before Mantle's, so
+	 * this is settled by the time Mantle prints anything. PAO is a dependency
+	 * of this package; `Execution` is marked internal but is the only way to
+	 * ask it.
+	 */
+	public static function is_pao_active(): bool {
+		return Execution::running();
 	}
 
 	/**
