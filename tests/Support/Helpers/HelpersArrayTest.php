@@ -14,6 +14,12 @@ class HelpersArrayTest extends TestCase {
 		} ) );
 	}
 
+	public function testValuePassesArgumentsToClosures(): void {
+		$this->assertSame( 'a-b', value( static fn ( string $first, string $second ): string => "{$first}-{$second}", 'a', 'b' ) );
+		$this->assertSame( 'foo', value( 'foo', 'ignored' ) );
+		$this->assertSame( 'strtoupper', value( 'strtoupper', 'ignored' ) );
+	}
+
 	public function testDataGet(): void {
 		$object      = (object) [ 'users' => [ 'name' => [ 'Taylor', 'Otwell' ] ] ];
 		$array       = [ (object) [ 'users' => [ (object) [ 'name' => 'Taylor' ] ] ] ];

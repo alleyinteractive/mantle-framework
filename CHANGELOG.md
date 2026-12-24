@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `is()` takes `$ignore_case`, `is_uuid()` takes `$version`, `plural()` takes `$prepend_count`, `Str::password()` takes `$spaces`, and `markdown()` and `inline_markdown()` take `$extensions`.
   - `Collection::pop()` and `shift()` take `$count`, and `Collection::chunk()`, `Collection::random()` and `Arr::random()` take `$preserve_keys`.
   - `Arr::dot()` takes `$depth`, and `Arr::sort_recursive()` takes `$options` and `$descending`.
+- `rescue()` helper to run a callback, report anything it throws and return a default instead. `value()` now passes extra arguments to the closure it is given ([#1103](https://github.com/alleyinteractive/mantle-framework/issues/1103)).
 
 ### Changed
 
