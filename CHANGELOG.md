@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Class-based event listeners that implement `Can_Queue` are now pushed to the queue instead of running inline. The listener's `$queue` and `$delay` properties and its `#[Tries]`, `#[RetryBackoff]`, and `#[Timeout]` attributes are applied to the job, an optional `should_queue()` method can skip queueing per event, and a `failed()` method on the listener is called when the job fails ([#948](https://github.com/alleyinteractive/mantle-framework/pull/948)).
 - A repeatable `#[Listen( Event::class, Listener::class, priority: 10 )]` attribute (`Mantle\Events\Attributes\Listen`) registers listeners on the application's `Event_Service_Provider`. Attributes on a parent provider are inherited ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
 - Testing: `mantle-framework/testing` now requires [`laravel/pao`](https://github.com/laravel/pao), so an AI agent that runs your tests gets a JSON summary instead of the usual PHPUnit output ([#1035](https://github.com/alleyinteractive/mantle-framework/issues/1035)).
+- Testing: While Laravel PAO is active, Mantle skips its own informational messages, such as installer progress and snapshot notices; warnings, errors, and messages you print with `Utils::info()` still show ([#1035](https://github.com/alleyinteractive/mantle-framework/issues/1035)).
 
 ### Fixed
 
@@ -28,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Testing: The installer prints one summary line, such as `WordPress 7.1.5 · single site · 2 active plugins`. Progress details print only in debug mode or when an install script fails ([#1035](https://github.com/alleyinteractive/mantle-framework/issues/1035)).
 - `Mantle\Contracts\Database\Registrable` no longer requires `get_registration_args()`, since a registrable model can be configured entirely with `#[PostType]` or `#[Taxonomy]` ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
 - **Breaking: requires PHPUnit 12.5.23+ or 13.1.7+.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^12.5.23 || ^13.1.7`. PHPUnit 10 and 11 are no longer supported ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).
 - `spatie/phpunit-snapshot-assertions` now requires `^5.1` and `nunomaduro/collision` now requires `^8.9.3`, the oldest version that works with `laravel/pao`; the older majors only supported PHPUnit 9 and 10.

@@ -43,7 +43,7 @@ if ( defined( 'WP_TESTS_CONFIG_FILE_PATH' ) && ! empty( WP_TESTS_CONFIG_FILE_PAT
 	if ( getenv( 'WP_CORE_DIR' ) && ! defined( 'WP_TESTS_INSTALL_PATH' ) && is_readable( getenv( 'WP_CORE_DIR' ) . '/wp-load.php' ) ) {
 		define( 'WP_TESTS_INSTALL_PATH', getenv( 'WP_CORE_DIR' ) );
 
-		Utils::info( 'Using the WP_CORE_DIR environment variable: ' . WP_TESTS_INSTALL_PATH );
+		Utils::debug( 'Using the WP_CORE_DIR environment variable: ' . WP_TESTS_INSTALL_PATH );
 
 		$config_file_path = WP_TESTS_INSTALL_PATH . '/wp-tests-config.php';
 	} else {
@@ -62,7 +62,7 @@ if ( defined( 'WP_TESTS_CONFIG_FILE_PATH' ) && ! empty( WP_TESTS_CONFIG_FILE_PAT
 
 		// Install WordPress if we're not in the sub-process that installs WordPress.
 		if ( ! defined( 'WP_INSTALLING' ) || ! WP_INSTALLING ) {
-			Utils::info(
+			Utils::internal_info(
 				'WordPress installation not found, installing in temporary directory: <em>' . WP_TESTS_INSTALL_PATH . '</em>'
 			);
 
@@ -82,11 +82,11 @@ if ( defined( 'WP_TESTS_CONFIG_FILE_PATH' ) && ! empty( WP_TESTS_CONFIG_FILE_PAT
 }
 
 if ( is_readable( $config_file_path ) ) {
-	Utils::info( "Using configuration file: <em>{$config_file_path}</em>" );
+	Utils::debug( "Using configuration file: <em>{$config_file_path}</em>" );
 
 	require_once $config_file_path;
 } elseif ( ! defined( 'WP_INSTALLING' ) || ! WP_INSTALLING ) {
-	Utils::info( 'No wp-tests-config.php file found, using default configuration.' );
+	Utils::debug( 'No wp-tests-config.php file found, using default configuration.' );
 }
 
 Utils::setup_configuration();
@@ -156,9 +156,7 @@ $installing_wp        = defined( 'WP_INSTALLING' ) && WP_INSTALLING;
 if ( Utils::is_parallel_bootstrap() ) {
 	$installing_wp = false;
 
-	if ( Utils::is_debug_mode() ) {
-		Utils::info( 'Skipping WordPress installation in parallel bootstrap process.' );
-	}
+	Utils::debug( 'Skipping WordPress installation in parallel bootstrap process.' );
 }
 
 if ( ! $installing_wp && '1' !== getenv( 'WP_TESTS_SKIP_INSTALL' ) ) {
@@ -184,9 +182,7 @@ if ( ! $installing_wp && '1' !== getenv( 'WP_TESTS_SKIP_INSTALL' ) ) {
 		exit( $retval );
 	}
 
-	if ( Utils::is_debug_mode() ) {
-		Utils::info( 'WordPress installation complete.' );
-	}
+	Utils::debug( 'WordPress installation complete.' );
 }
 
 // Ensure that the shutdown function is registered when installing WordPress.
@@ -195,12 +191,12 @@ if ( $installing_wp ) {
 }
 
 if ( $multisite && ! $installing_wp ) {
-	Utils::info( 'Running as multisite...' );
+	Utils::debug( 'Running as multisite...' );
 	defined( 'MULTISITE' ) || define( 'MULTISITE', true );
 	defined( 'SUBDOMAIN_INSTALL' ) || define( 'SUBDOMAIN_INSTALL', false );
 	$GLOBALS['base'] = '/';
 } elseif ( ! $installing_wp ) {
-	Utils::info( "Running as single site...\n<br>ℹ️ To run multisite, call <span class=\"text-orange-500\">with_multisite()</span> on the installation manager." );
+	Utils::debug( "Running as single site...\n<br>ℹ️ To run multisite, call <span class=\"text-orange-500\">with_multisite()</span> on the installation manager." );
 }
 
 unset( $multisite );
@@ -228,9 +224,7 @@ tests_add_filter( 'vip_mu_plugins_loaded', static function (): void {
 // environment variable is set.
 tests_add_filter( 'enable_loading_object_cache_dropin', static function ( $enable_object_cache ) {
 	if ( Utils::env_bool( 'MANTLE_SKIP_LOCAL_OBJECT_CACHE', false ) && ! Utils::is_ci() ) {
-		if ( Utils::is_debug_mode() ) {
-			Utils::info( 'Skipping local object cache drop-in.' );
-		}
+		Utils::debug( 'Skipping local object cache drop-in.' );
 
 		return false;
 	}
@@ -245,7 +239,23 @@ EarlyIncorrectUsageHandler::register();
 require_once ABSPATH . '/wp-settings.php';
 
 if ( isset( $GLOBALS['wp_version'] ) ) {
-	Utils::info( 'Running WordPress version ' . $GLOBALS['wp_version'] . ( is_multisite() ? ' multisite' : ' single site' ) );
+	$active_plugins = count( wp_get_active_and_valid_plugins() ) + ( is_multisite() ? count( wp_get_active_network_plugins() ) : 0 );
+
+	// Print one summary line of the environment the tests run against.
+	Utils::internal_info(
+		implode(
+			' · ',
+			array_filter(
+				[
+					'WordPress ' . $GLOBALS['wp_version'],
+					is_multisite() ? 'multisite' : 'single site',
+					$active_plugins ? sprintf( '%d active %s', $active_plugins, 1 === $active_plugins ? 'plugin' : 'plugins' ) : '',
+				]
+			)
+		)
+	);
+
+	unset( $active_plugins );
 } else {
 	Utils::error( '🚨 WordPress version not detected!' );
 }

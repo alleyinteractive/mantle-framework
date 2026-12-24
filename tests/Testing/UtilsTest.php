@@ -95,4 +95,37 @@ class UtilsTest extends FrameworkTestCase {
 			putenv( 'WP_CONTENT_DIR_NAME' );
 		}
 	}
+
+	public function test_install_script_progress_is_filtered_but_warnings_are_not(): void {
+		$yellow = static fn ( string $line ): string => "\e[33m{$line}\e[m";
+		$red    = static fn ( string $line ): string => "\e[31m{$line}\e[m";
+
+		$warnings = [
+			$red( 'mu-plugins already exists and is not a Git clone, aborting' ),
+			$yellow( 'Could not find the latest release of WordPress 9.9, installing 9.9' ),
+			'mysqladmin: [Warning] Using a password on the command line interface can be insecure.',
+			'cp: db.copy: No such file or directory',
+		];
+
+		$utils = new class() extends Utils {
+			/**
+			 * @param string[] $lines Lines the script printed to stderr.
+			 * @return string[]
+			 */
+			public function filter( array $lines ): array {
+				return static::without_script_progress( $lines );
+			}
+		};
+
+		$this->assertSame(
+			$warnings,
+			$utils->filter(
+				[
+					$yellow( 'The plugin logger is already installed.' ),
+					$yellow( 'Downloading logger plugin from https://example.org/logger.zip' ),
+					...$warnings,
+				]
+			),
+		);
+	}
 }
