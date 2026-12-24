@@ -625,11 +625,7 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	 * @param int             $limit
 	 */
 	public function replace_matches( $pattern, $replace, $limit = -1 ): static {
-		if ( $replace instanceof Closure ) {
-			return new static( preg_replace_callback( $pattern, $replace, $this->value, $limit ) );
-		}
-
-		return new static( preg_replace( $pattern, $replace, $this->value, $limit ) );
+		return new static( Str::replace_matches( $pattern, $replace, $this->value, $limit ) );
 	}
 
 	/**
@@ -796,7 +792,7 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	 * @param string $characters
 	 */
 	public function trim( $characters = null ): static {
-		return new static( trim( ...array_merge( [ $this->value ], func_get_args() ) ) );
+		return new static( Str::trim( $this->value, $characters ) );
 	}
 
 	/**
@@ -805,7 +801,7 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	 * @param string $characters
 	 */
 	public function ltrim( $characters = null ): static {
-		return new static( ltrim( ...array_merge( [ $this->value ], func_get_args() ) ) );
+		return new static( Str::ltrim( $this->value, $characters ) );
 	}
 
 	/**
@@ -814,7 +810,7 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	 * @param string $characters
 	 */
 	public function rtrim( $characters = null ): static {
-		return new static( rtrim( ...array_merge( [ $this->value ], func_get_args() ) ) );
+		return new static( Str::rtrim( $this->value, $characters ) );
 	}
 
 	/**

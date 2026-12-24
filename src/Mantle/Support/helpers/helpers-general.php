@@ -419,7 +419,7 @@ function classname( ...$args ): string {
 		}
 	}
 
-	return collect( $classes )->filter()->implode_str( ' ' )->trim();
+	return trim( collect( $classes )->filter()->implode( ' ' ) );
 }
 
 /**

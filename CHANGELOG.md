@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+These three change the result for some strings, to match Laravel ([#1102](https://github.com/alleyinteractive/mantle-framework/issues/1102)):
+
+- `Str::camel()`, `Str::studly()` and `Str::headline()` treat line breaks, tabs and Unicode spaces as word separators instead of keeping them, so `"spaced \n text"` becomes `spacedText`. `headline()` also ignores leading and trailing spaces when it decides how to split, so `' helloWorld '` becomes `Hello World` instead of `Helloworld`.
+- `Str::squish()` removes invisible characters, such as a zero-width space, from the ends.
+- `Stringable::trim()`, `ltrim()` and `rtrim()` remove non-breaking spaces and invisible characters when no characters are given.
+
+Other fixes:
+
 - Testing: keep the default permalink structure after installing WordPress, so post types and taxonomies registered on `init` get their pretty-permalink rewrites without setting `permalink_structure` in the bootstrap. `get_option( 'permalink_structure' )` is now the default structure when `init` fires, so a `with_option( 'permalink_structure', … )` workaround for the default can be removed. This matches WordPress core's tests ([#1091](https://github.com/alleyinteractive/mantle-framework/issues/1091)).
 
 ## v1.25.0

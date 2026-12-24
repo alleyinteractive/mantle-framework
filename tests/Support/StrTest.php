@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
+use function Mantle\Support\Helpers\classname;
 use function Mantle\Support\Helpers\with;
 
 class StrTest extends TestCase {
@@ -80,6 +81,43 @@ class StrTest extends TestCase {
 		$this->assertSame( 'Héllo welt', Str::replace_end( 'wörld', 'welt', 'Héllo wörld' ) );
 		$this->assertSame( 'foo', Str::replace_end( '', 'xx', 'foo' ) );
 		$this->assertSame( '', Str::replace_end( 'f', 'x', '' ) );
+	}
+
+	public function testCasingHelpersDropLineBreaksAndUnicodeSpaces(): void {
+		$this->assertSame( 'spacedText', Str::camel( "spaced \n text" ) );
+		$this->assertSame( 'SpacedText', Str::studly( "spaced\ttext" ) );
+		$this->assertSame( 'SpacedText', Str::studly( "\u{00A0}spaced\u{00A0}text" ) );
+		$this->assertSame( 'Spaced Text', Str::headline( "spaced \n text" ) );
+		$this->assertSame( 'Spaced Text', Str::headline( "\u{00A0}spacedText\n" ) );
+		$this->assertSame( '', Str::studly( " \n " ) );
+		$this->assertSame( '', Str::headline( " \n " ) );
+	}
+
+	public function testSquishRemovesInvisibleCharactersAtTheEnds(): void {
+		$this->assertSame( 'laravel php', Str::squish( "\u{200B}laravel   php\u{200B}" ) );
+		$this->assertSame( '', Str::squish( "\xff" ) );
+	}
+
+	public function testTrim(): void {
+		$value = "\u{00A0}\u{200B} foo bar \u{FEFF}\n";
+
+		$this->assertSame( 'foo bar', Str::trim( $value ) );
+		$this->assertSame( "foo bar \u{FEFF}\n", Str::ltrim( $value ) );
+		$this->assertSame( "\u{00A0}\u{200B} foo bar", Str::rtrim( $value ) );
+		$this->assertSame( ' foo ', Str::trim( '/ foo /', '/' ) );
+		$this->assertSame( 'foo/', Str::ltrim( '/foo/', '/' ) );
+		$this->assertSame( '/foo', Str::rtrim( '/foo/', '/' ) );
+		$this->assertSame( "\xff", Str::trim( " \xff " ) );
+	}
+
+	public function testReplaceMatches(): void {
+		$this->assertSame( 'f00', Str::replace_matches( '/o/', '0', 'foo' ) );
+		$this->assertSame( 'f0o', Str::replace_matches( '/o/', '0', 'foo', 1 ) );
+		$this->assertSame( 'fOO', Str::replace_matches( '/o/', static fn ( array $matches ): string => strtoupper( $matches[0] ), 'foo' ) );
+	}
+
+	public function testClassnameKeepsItsResult(): void {
+		$this->assertSame( "\u{00A0}foo", classname( "\u{00A0}foo" ) );
 	}
 
 	public function testStringTitle(): void {

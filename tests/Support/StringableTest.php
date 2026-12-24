@@ -140,6 +140,15 @@ class StringableTest extends TestCase {
 		$this->assertSame( 'photo.webp', (string) $this->stringable( 'photo.jpg' )->replace_end( '.jpg', '.webp' ) );
 	}
 
+	public function testTrimRemovesUnicodeSpacesAndInvisibleCharacters(): void {
+		$value = "\u{00A0}\u{200B} foo \u{FEFF}";
+
+		$this->assertSame( 'foo', (string) $this->stringable( $value )->trim() );
+		$this->assertSame( "foo \u{FEFF}", (string) $this->stringable( $value )->ltrim() );
+		$this->assertSame( "\u{00A0}\u{200B} foo", (string) $this->stringable( $value )->rtrim() );
+		$this->assertSame( 'foo', (string) $this->stringable( '/foo/' )->trim( '/' ) );
+	}
+
 	public function testUnless(): void {
 		$this->assertSame(
 			'unless false',
