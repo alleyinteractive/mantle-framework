@@ -8,7 +8,7 @@
 namespace Mantle\Tests\Framework\Helpers;
 
 use Error;
-use Mantle\Framework\Exceptions\Handler;
+use Mantle\Contracts\Exceptions\Handler;
 use Mantle\Testing\FrameworkTestCase;
 use Mockery as m;
 use PHPUnit\Framework\Attributes\Group;
