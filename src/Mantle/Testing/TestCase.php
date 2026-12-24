@@ -238,7 +238,10 @@ abstract class TestCase extends BaseTestCase {
 	 */
 	#[After]
 	protected function reset_sleep_fake(): void {
-		Sleep::fake( false );
+		// The packages are released together, but can be updated separately.
+		if ( class_exists( Sleep::class ) ) {
+			Sleep::fake( false );
+		}
 	}
 
 	/**
