@@ -129,6 +129,10 @@ class StringableTest extends TestCase {
 		$this->assertSame( 'Taylor Otwell', (string) $this->stringable( 'Taylor Otwell' )->words( 3 ) );
 	}
 
+	public function testLimitCanPreserveWords(): void {
+		$this->assertSame( 'The quick...', (string) $this->stringable( 'The quick brown fox' )->limit( 12, preserve_words: true ) );
+	}
+
 	public function testUnless(): void {
 		$this->assertSame(
 			'unless false',

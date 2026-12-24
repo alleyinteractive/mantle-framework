@@ -357,9 +357,10 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	 *
 	 * @param int    $limit
 	 * @param string $end
+	 * @param bool   $preserve_words Stop at the last whole word. See `Str::limit()`.
 	 */
-	public function limit( $limit = 100, string $end = '...' ): static {
-		return new static( Str::limit( $this->value, $limit, $end ) );
+	public function limit( $limit = 100, string $end = '...', bool $preserve_words = false ): static {
+		return new static( Str::limit( $this->value, $limit, $end, $preserve_words ) );
 	}
 
 	/**

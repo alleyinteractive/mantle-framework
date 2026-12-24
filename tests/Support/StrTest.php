@@ -30,6 +30,21 @@ class StrTest extends TestCase {
 		$this->assertSame( ' Taylor...', Str::words( ' Taylor Otwell ', 1 ) );
 	}
 
+	public function testLimitCanPreserveWords(): void {
+		$this->assertSame( 'The quick br...', Str::limit( 'The quick brown fox', 12 ) );
+		$this->assertSame( 'The quick...', Str::limit( 'The quick brown fox', 12, preserve_words: true ) );
+		$this->assertSame( 'The quick___', Str::limit( 'The quick brown fox', 9, '___', true ) );
+		$this->assertSame( 'Héllo wörld...', Str::limit( 'Héllo wörld again', 14, preserve_words: true ) );
+		$this->assertSame( 'The quick brown...', Str::limit( "The quick\nbrown\r\nfox jumps", 17, preserve_words: true ) );
+		$this->assertSame( 'The quick...', Str::limit( '<p>The <strong>quick</strong> brown fox</p>', 12, preserve_words: true ) );
+		$this->assertSame( 'Super...', Str::limit( 'Supercalifragilistic word', 5, preserve_words: true ) );
+	}
+
+	public function testLimitPreservingWordsReturnsShortTextUnchanged(): void {
+		$this->assertSame( 'Héllo wörld', Str::limit( 'Héllo wörld', 11, preserve_words: true ) );
+		$this->assertSame( "<b>Hi</b>\n", Str::limit( "<b>Hi</b>\n", 100, preserve_words: true ) );
+	}
+
 	public function testStringTitle(): void {
 		$this->assertSame( 'Jefferson Costella', Str::title( 'jefferson costella' ) );
 		$this->assertSame( 'Jefferson Costella', Str::title( 'jefFErson coSTella' ) );
