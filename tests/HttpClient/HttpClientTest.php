@@ -16,6 +16,7 @@ use Mantle\Http_Client\Pending_Request;
 use Mantle\Http_Client\Pool;
 use Mantle\Http_Client\Request;
 use Mantle\Http_Client\Response;
+use Mantle\Support\Sleep;
 use Mantle\Testing\FrameworkTestCase;
 use Mantle\Testing\Mock_Http_Response;
 
@@ -401,6 +402,19 @@ class HttpClientTest extends FrameworkTestCase {
 		$this->http_factory
 			->throw_exception()
 			->get( 'https://example.com/' );
+	}
+
+	public function test_retry_delay_can_be_faked(): void {
+		$this->fake_request( static fn () => Mock_Http_Response::create()->with_status( 500 ) );
+
+		Sleep::fake();
+
+		$this->http_factory
+			->retry( 3, 5000 )
+			->get( 'https://example.com/retry-delay/' );
+
+		$this->assertRequestSent( 'https://example.com/retry-delay/', 3 );
+		Sleep::assert_sequence( [ Sleep::for( 5 )->seconds(), Sleep::for( 5 )->seconds() ] );
 	}
 
 	public function test_retry_exception_on_error(): void {

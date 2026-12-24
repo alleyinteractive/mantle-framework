@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Collection::pop()` and `shift()` take `$count`, and `Collection::chunk()`, `Collection::random()` and `Arr::random()` take `$preserve_keys`.
   - `Arr::dot()` takes `$depth`, and `Arr::sort_recursive()` takes `$options` and `$descending`.
 - `rescue()` helper to run a callback, report anything it throws and return a default instead. `value()` now passes extra arguments to the closure it is given ([#1103](https://github.com/alleyinteractive/mantle-framework/issues/1103)).
+- `Mantle\Support\Sleep` to wait in a way tests can fake with `Sleep::fake()` and assert on. `retry()` uses it, so faking also skips HTTP client retry delays. Testing: faking ends after each test ([#1104](https://github.com/alleyinteractive/mantle-framework/issues/1104)).
 
 ### Changed
 
