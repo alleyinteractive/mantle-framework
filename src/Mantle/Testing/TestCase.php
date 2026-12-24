@@ -188,6 +188,9 @@ abstract class TestCase extends BaseTestCase {
 	 * Runs the routine before each test is executed.
 	 */
 	protected function setUp(): void {
+		// PHPUnit before 12.5.40 still calls setUp() after a #[Before] hook skips.
+		$this->require_multisite_for_super_admin();
+
 		$this->set_up_started = true;
 
 		set_time_limit( 0 );
@@ -361,9 +364,8 @@ abstract class TestCase extends BaseTestCase {
 	/**
 	 * Get an array of priority traits.
 	 *
-	 * When the project fully upgrades to PHPUnit 11, these can be converted to
-	 * use BeforeClass, Before, and AfterClass attributes with priorities instead
-	 * of this method.
+	 * These could be converted to BeforeClass, Before, and AfterClass attributes
+	 * with priorities instead of this method.
 	 *
 	 * @return array<class-string>
 	 */

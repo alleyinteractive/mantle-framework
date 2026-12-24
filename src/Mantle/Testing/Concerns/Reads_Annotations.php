@@ -10,35 +10,14 @@ declare(strict_types=1);
 namespace Mantle\Testing\Concerns;
 
 use Mantle\Support\Reflector;
-use PHPUnit\Metadata\Annotation\Parser\DocBlock;
-use PHPUnit\Metadata\Annotation\Parser\Registry;
 use ReflectionClass;
 
 /**
- * Read annotations for testing that supports multiple versions of PHPUnit.
+ * Read the attributes of the current test case and method.
  *
  * @mixin \PHPUnit\Framework\TestCase
  */
 trait Reads_Annotations {
-	/**
-	 * Read docblock annotations for the current test case and method.
-	 *
-	 * Remove this method and all usage when PHPUnit 11.x support is dropped.
-	 */
-	public function get_annotations_for_method(): array {
-		// The annotation parser only exists in PHPUnit 11.
-		if ( class_exists( Registry::class ) && class_exists( DocBlock::class ) ) {
-			$registry = Registry::getInstance();
-
-			return [
-				'class'  => $registry->forClassName( static::class )->symbolAnnotations(),
-				'method' => $registry->forMethod( static::class, $this->name() )->symbolAnnotations(),
-			];
-		}
-
-		return [];
-	}
-
 	/**
 	 * Read the attributes for the current test case and method.
 	 *
@@ -55,17 +34,7 @@ trait Reads_Annotations {
 	public function get_attributes_for_method( ?string $name = null, int $flags = 0, bool $inherit = true ): array {
 		$class = new ReflectionClass( $this );
 
-		if ( method_exists( $this, 'name' ) ) { // @phpstan-ignore-line function.alreadyNarrowedType
-			$method = $class->getMethod( $this->name() );
-		} elseif ( isset( $this->name ) ) {
-			$method = $class->getMethod( $this->name );
-		} else {
-			trigger_error( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
-				'Unable to read attributes for test method. Please file an issue with https://github.com/alleyinteractive/mantle-framework',
-			);
-
-			return [];
-		}
+		$method = $class->getMethod( $this->name() );
 
 		return [
 			...Reflector::get_attributes_for_class( $this, $name, $flags, $inherit ),

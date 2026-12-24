@@ -4,9 +4,6 @@ namespace Mantle\Tests\Concerns;
 use Mantle\Testing\FrameworkTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group testing
- */
 #[Group( 'testing' )]
 class InteractsWithCronTest extends FrameworkTestCase {
 	public function test_cron_event_count_assertions(): void {

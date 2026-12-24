@@ -4,6 +4,7 @@ namespace Mantle\Tests\Concerns;
 use Mantle\Testing\Attributes\Acting_As;
 use Mantle\Testing\Attributes\Acting_As_Super_Admin;
 use Mantle\Testing\FrameworkTestCase;
+use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group( 'testing' )]
@@ -63,13 +64,9 @@ class WordPressAuthenticationTest extends FrameworkTestCase {
 
 	/**
 	 * Assert the super admin grant was cleaned up by the framework tear down.
-	 *
-	 * Uses `tearDown()` instead of `#[After( -10 )]`: the priority argument is
-	 * not supported on PHPUnit 10.
 	 */
-	protected function tearDown(): void {
-		parent::tearDown();
-
+	#[After( -10 )]
+	protected function assert_super_admin_cleaned_up(): void {
 		if ( null !== $this->super_admin_login ) {
 			$this->assertTrue( $this->super_admin_revoked );
 			$this->assertNotContains( $this->super_admin_login, get_super_admins() );

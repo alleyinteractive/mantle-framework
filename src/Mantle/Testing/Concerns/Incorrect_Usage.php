@@ -65,14 +65,6 @@ trait Incorrect_Usage {
 	public function incorrect_usage_set_up(): void {
 		EarlyIncorrectUsageHandler::unregister();
 
-		$annotations = $this->get_annotations_for_method();
-
-		foreach ( [ 'class', 'method' ] as $depth ) {
-			if ( ! empty( $annotations[ $depth ]['expectedIncorrectUsage'] ) ) {
-				$this->expected_doing_it_wrong = array_merge( $this->expected_doing_it_wrong, $annotations[ $depth ]['expectedIncorrectUsage'] );
-			}
-		}
-
 		add_action( 'doing_it_wrong_run', [ $this, 'doing_it_wrong_run' ] ); // @phpstan-ignore-line Action callback returns false
 		add_action( 'doing_it_wrong_trigger_error', '__return_false' ); // @phpstan-ignore-line Action callback returns false
 
