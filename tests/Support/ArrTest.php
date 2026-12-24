@@ -13,6 +13,41 @@ use stdClass;
 
 class ArrTest extends TestCase {
 
+	public function testDotCanLimitTheDepth(): void {
+		$array = [
+			'a' => [ 'b' => [ 'c' => 1 ] ],
+			'd' => 2,
+		];
+
+		$this->assertSame( [ 'a.b.c' => 1, 'd' => 2 ], Arr::dot( $array ) );
+		$this->assertSame( $array, Arr::dot( $array, depth: 0 ) );
+		$this->assertSame( [ 'a.b' => [ 'c' => 1 ], 'd' => 2 ], Arr::dot( $array, depth: 1 ) );
+		$this->assertSame( [ 'x.a.b.c' => 1, 'x.d' => 2 ], Arr::dot( $array, 'x.', 2 ) );
+	}
+
+	public function testRandomCanPreserveKeys(): void {
+		$array = [
+			'a' => 1,
+			'b' => 2,
+		];
+
+		$this->assertSame( $array, Arr::random( $array, 2, true ) );
+		$this->assertSame( [ 1, 2 ], Arr::random( $array, 2 ) );
+		$this->assertSame( [], Arr::random( $array, 0, true ) );
+	}
+
+	public function testSortRecursiveCanSortDescending(): void {
+		$array = [
+			'a' => [ 1, 3, 2 ],
+			'b' => 0,
+		];
+
+		$this->assertSame( [ 'a' => [ 1, 2, 3 ], 'b' => 0 ], Arr::sort_recursive( $array ) );
+		$this->assertSame( [ 'b' => 0, 'a' => [ 3, 2, 1 ] ], Arr::sort_recursive( $array, descending: true ) );
+		$this->assertSame( [ '9', '10' ], Arr::sort_recursive( [ '10', '9' ] ) );
+		$this->assertSame( [ '10', '9' ], Arr::sort_recursive( [ '9', '10' ], SORT_STRING ) );
+	}
+
 	public function testAccessible(): void {
 		$this->assertTrue( Arr::accessible( [] ) );
 		$this->assertTrue( Arr::accessible( [ 1, 2 ] ) );

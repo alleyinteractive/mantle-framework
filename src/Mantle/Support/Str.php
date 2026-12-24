@@ -12,11 +12,14 @@ namespace Mantle\Support;
 use Closure;
 use JsonException;
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\ExtensionInterface;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 use League\CommonMark\MarkdownConverter;
 use Mantle\Support\Traits\Macroable;
+use Ramsey\Uuid\Exception\InvalidUuidStringException;
+use Ramsey\Uuid\Rfc4122\FieldsInterface;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidFactory;
 use Ramsey\Uuid\UuidInterface;
@@ -382,8 +385,10 @@ class Str {
 	 *
 	 * @param string|iterable<string> $pattern
 	 * @param string                  $value
+	 * @param bool                    $ignore_case Ignore upper and lower case. The
+	 *                                             wildcard then also matches line breaks.
 	 */
-	public static function is( string|iterable $pattern, ?string $value ): bool {
+	public static function is( string|iterable $pattern, ?string $value, bool $ignore_case = false ): bool {
 		if ( ! is_iterable( $pattern ) ) {
 			$pattern = [ $pattern ];
 		}
@@ -397,6 +402,11 @@ class Str {
 			}
 
 			$pattern = (string) $pattern;
+
+			if ( $ignore_case && mb_strtolower( $pattern ) === mb_strtolower( (string) $value ) ) {
+				return true;
+			}
+
 			$pattern = preg_quote( $pattern, '#' );
 
 			// Asterisks are translated into zero-or-more regular expression wildcards
@@ -404,7 +414,7 @@ class Str {
 			// pattern such as "library/*", making any string check convenient.
 			$pattern = str_replace( '\*', '.*', $pattern );
 
-			if ( preg_match( '#^' . $pattern . '\z#u', (string) $value ) === 1 ) {
+			if ( preg_match( '#^' . $pattern . '\z#' . ( $ignore_case ? 'isu' : 'u' ), (string) $value ) === 1 ) {
 				return true;
 			}
 		}
@@ -443,14 +453,34 @@ class Str {
 	/**
 	 * Determine if a given string is a valid UUID.
 	 *
-	 * @param string $value
+	 * @param string          $value
+	 * @param int|string|null $version Also require this UUID version. Use 0 or
+	 *                                 'nil' for the nil UUID and 'max' for the max UUID.
 	 */
-	public static function is_uuid( $value ): bool {
-		if ( ! is_string( $value ) ) {
+	public static function is_uuid( $value, int|string|null $version = null ): bool {
+		if ( ! is_string( $value ) || ! preg_match( '/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iD', $value ) ) {
 			return false;
 		}
 
-		return preg_match( '/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iD', $value ) > 0;
+		if ( null === $version ) {
+			return true;
+		}
+
+		try {
+			$fields = ( new UuidFactory() )->fromString( $value )->getFields();
+		} catch ( InvalidUuidStringException ) {
+			return false;
+		}
+
+		if ( ! $fields instanceof FieldsInterface ) {
+			return false;
+		}
+
+		return match ( $version ) {
+			0, 'nil' => $fields->isNil(),
+			'max'    => 'ffffffff-ffff-ffff-ffff-ffffffffffff' === strtolower( $value ),
+			default  => $fields->getVersion() === $version,
+		};
 	}
 
 	/**
@@ -534,11 +564,16 @@ class Str {
 	/**
 	 * Converts GitHub flavored Markdown into HTML.
 	 *
-	 * @param string       $string
-	 * @param array<mixed> $options Options for the Markdown environment.
+	 * @param string               $string
+	 * @param array<mixed>         $options Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Extra CommonMark extensions.
 	 */
-	public static function markdown( string $string, array $options = [] ): string {
+	public static function markdown( string $string, array $options = [], array $extensions = [] ): string {
 		$converter = new GithubFlavoredMarkdownConverter( $options );
+
+		foreach ( $extensions as $extension ) {
+			$converter->getEnvironment()->addExtension( $extension );
+		}
 
 		return (string) $converter->convert( $string );
 	}
@@ -546,14 +581,19 @@ class Str {
 	/**
 	 * Converts inline Markdown into HTML.
 	 *
-	 * @param string       $string
-	 * @param array<mixed> $options Options for the Markdown environment.
+	 * @param string               $string
+	 * @param array<mixed>         $options Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Extra CommonMark extensions.
 	 */
-	public static function inline_markdown( string $string, array $options = [] ): string {
+	public static function inline_markdown( string $string, array $options = [], array $extensions = [] ): string {
 		$environment = new Environment( $options );
 
 		$environment->addExtension( new GithubFlavoredMarkdownExtension() );
 		$environment->addExtension( new InlinesOnlyExtension() );
+
+		foreach ( $extensions as $extension ) {
+			$environment->addExtension( $extension );
+		}
 
 		$converter = new MarkdownConverter( $environment );
 
@@ -710,9 +750,20 @@ class Str {
 	 *
 	 * @param string                      $value
 	 * @param int|array<mixed>|\Countable $count
+	 * @param bool                        $prepend_count Start the result with the count, e.g. `3 posts`.
 	 */
-	public static function plural( string $value, int|array|\Countable $count = 2 ): string {
-		return Pluralizer::plural( $value, $count );
+	public static function plural( string $value, int|array|\Countable $count = 2, bool $prepend_count = false ): string {
+		if ( ! $prepend_count ) {
+			return Pluralizer::plural( $value, $count );
+		}
+
+		if ( is_countable( $count ) ) {
+			$count = count( $count );
+		}
+
+		$number = function_exists( 'number_format_i18n' ) ? number_format_i18n( $count ) : number_format( $count );
+
+		return $number . ' ' . Pluralizer::plural( $value, $count );
 	}
 
 	/**
@@ -738,9 +789,28 @@ class Str {
 	 * @param bool $letters
 	 * @param bool $numbers
 	 * @param bool $symbols
+	 * @param bool $spaces Allow spaces. Passwords longer than one character get at least one.
 	 */
-	public static function password( $length = 32, $letters = true, $numbers = true, $symbols = true ): string {
-		return wp_generate_password( $length, $symbols, false );
+	public static function password( $length = 32, $letters = true, $numbers = true, $symbols = true, bool $spaces = false ): string {
+		$password = wp_generate_password( $length, $symbols, false );
+
+		if ( ! $spaces ) {
+			return $password;
+		}
+
+		$characters = strlen( $password );
+		$guaranteed = $characters > 1 ? random_int( 0, $characters - 1 ) : -1;
+
+		// Give a space the same odds as each character wp_generate_password() picks from.
+		$pool = $symbols ? 72 : 62;
+
+		for ( $i = 0; $i < $characters; $i++ ) {
+			if ( $i === $guaranteed || 0 === random_int( 0, $pool ) ) {
+				$password[ $i ] = ' ';
+			}
+		}
+
+		return $password;
 	}
 
 	/**
@@ -1167,7 +1237,7 @@ class Str {
 	 * @return string|string[]|null Null on a regex error.
 	 * @phpstan-return ($subject is string ? string|null : array<string>|null)
 	 */
-	public static function replace_matches( $pattern, $replace, $subject, $limit = -1 ) {
+	public static function replace_matches( $pattern, $replace, $subject, $limit = -1 ): string|array|null {
 		if ( $replace instanceof Closure ) {
 			return preg_replace_callback( $pattern, $replace, $subject, $limit );
 		}
