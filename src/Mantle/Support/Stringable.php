@@ -355,11 +355,12 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	/**
 	 * Limit the number of characters in a string.
 	 *
-	 * @param int    $limit
-	 * @param string $end
+	 * @param int    $limit Optional. Maximum width, not counting the ending.
+	 * @param string $end Optional. Text to add when the string is cut.
+	 * @param bool   $preserve_words Optional. Stop at the last whole word. See `Str::limit()`.
 	 */
-	public function limit( $limit = 100, string $end = '...' ): static {
-		return new static( Str::limit( $this->value, $limit, $end ) );
+	public function limit( $limit = 100, string $end = '...', bool $preserve_words = false ): static {
+		return new static( Str::limit( $this->value, $limit, $end, $preserve_words ) );
 	}
 
 	/**

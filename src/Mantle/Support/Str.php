@@ -437,17 +437,32 @@ class Str {
 	/**
 	 * Limit the number of characters in a string.
 	 *
-	 * @param string $value
-	 * @param int    $limit
-	 * @param string $end
+	 * @param string $value String to limit.
+	 * @param int    $limit Optional. Maximum width, not counting the ending.
+	 * @param string $end Optional. Text to add when the string is cut.
+	 * @param bool   $preserve_words Optional. Stop at the last whole word. Also removes HTML
+	 *                               tags and turns line breaks into spaces. A first
+	 *                               word longer than the limit is still cut.
 	 * @return string
 	 */
-	public static function limit( $value, $limit = 100, string $end = '...' ) {
+	public static function limit( $value, $limit = 100, string $end = '...', bool $preserve_words = false ) {
 		if ( mb_strwidth( $value, 'UTF-8' ) <= $limit ) {
 			return $value;
 		}
 
-		return rtrim( mb_strimwidth( $value, 0, $limit, '', 'UTF-8' ) ) . $end;
+		if ( ! $preserve_words ) {
+			return rtrim( mb_strimwidth( $value, 0, $limit, '', 'UTF-8' ) ) . $end;
+		}
+
+		$value = trim( (string) preg_replace( '/[\n\r]+/', ' ', strip_tags( $value ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags
+
+		$trimmed = rtrim( mb_strimwidth( $value, 0, $limit, '', 'UTF-8' ) );
+
+		if ( mb_substr( $value, $limit, 1, 'UTF-8' ) === ' ' ) {
+			return $trimmed . $end;
+		}
+
+		return preg_replace( '/(.*)\s.*/', '$1', $trimmed ) . $end;
 	}
 
 	/**
