@@ -15,6 +15,7 @@ use Mantle\Facade\Facade;
 use Mantle\Framework\Alias_Loader;
 use Mantle\Support\Collection;
 use Mantle\Support\Memoize;
+use Mantle\Support\Sleep;
 use Mantle\Testing\Concerns\Admin_Screen;
 use Mantle\Testing\Concerns\Assertions;
 use Mantle\Testing\Concerns\Core_Shim;
@@ -39,6 +40,7 @@ use Mantle\Testing\Concerns\Reads_Annotations;
 use Mantle\Testing\Concerns\Refresh_Database;
 use Mantle\Testing\Concerns\WordPress_Authentication;
 use Mantle\Testing\Concerns\WordPress_State;
+use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 use Spatie\Snapshots\MatchesSnapshots;
 use WP;
@@ -226,6 +228,19 @@ abstract class TestCase extends BaseTestCase {
 		// Call the PHPUnit 8 'set_up' method if it exists.
 		if ( method_exists( $this, 'set_up' ) ) {
 			$this->set_up();
+		}
+	}
+
+	/**
+	 * Stop faking sleeps, so it can't carry over to the next test.
+	 *
+	 * Runs after `tearDown()`, even when that fails.
+	 */
+	#[After]
+	protected function reset_sleep_fake(): void {
+		// The packages are released together, but can be updated separately.
+		if ( class_exists( Sleep::class ) ) {
+			Sleep::fake( false );
 		}
 	}
 

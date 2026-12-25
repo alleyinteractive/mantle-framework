@@ -25,6 +25,7 @@ use Mantle\Support\Collection;
 use Mantle\Support\Enumerable;
 use Mantle\Support\Higher_Order_Tap_Proxy;
 use Mantle\Support\HTML;
+use Mantle\Support\Sleep;
 use Mantle\Support\Str;
 use Mantle\Support\Stringable;
 use Mantle\Support\Uri;
@@ -241,7 +242,7 @@ function retry( $times, callable $callback, $sleep = 0, $when = null ) {
 		}
 
 		if ( $sleep ) {
-			usleep( $sleep * 1000 );
+			Sleep::usleep( $sleep * 1000 );
 		}
 
 		// phpcs:ignore Generic.PHP.DiscourageGoto.Found
