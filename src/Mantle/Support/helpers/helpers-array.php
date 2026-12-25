@@ -13,7 +13,7 @@ use Mantle\Support;
  * Return the default value of the given value.
  *
  * @param mixed $value Value to check.
- * @param mixed ...$args Arguments passed to the value when it is a closure.
+ * @param mixed ...$args Optional. Arguments passed to the value when it is a closure.
  */
 function value( mixed $value, mixed ...$args ): mixed {
 	return $value instanceof \Closure ? $value( ...$args ) : $value;

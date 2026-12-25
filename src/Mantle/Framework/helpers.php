@@ -41,9 +41,9 @@ if ( ! function_exists( 'rescue' ) ) {
 	 * @template TFallback
 	 *
 	 * @param callable(): TValue                             $callback Callback to run.
-	 * @param (\Closure(\Throwable): TFallback)|TFallback    $rescue Value to return if the callback
+	 * @param (\Closure(\Throwable): TFallback)|TFallback    $rescue Optional. Value to return if the callback
 	 *                                                                 throws. A closure receives the exception.
-	 * @param bool|(\Closure(\Throwable): bool)              $report Whether to report the exception.
+	 * @param bool|(\Closure(\Throwable): bool)              $report Optional. Whether to report the exception.
 	 *                                                                 A closure receives it and decides.
 	 * @return TValue|TFallback
 	 */

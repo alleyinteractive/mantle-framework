@@ -1,10 +1,4 @@
 <?php
-/**
- * RescueTest class file
- *
- * @package Mantle
- */
-
 namespace Mantle\Tests\Framework\Helpers;
 
 use Error;
@@ -17,11 +11,7 @@ use Throwable;
 
 #[Group( 'helpers' )]
 class RescueTest extends FrameworkTestCase {
-	/**
-	 * Exceptions passed to the exception handler.
-	 *
-	 * @var Throwable[]
-	 */
+	/** @var Throwable[] */
 	protected array $reported = [];
 
 	protected function setUp(): void {
@@ -39,11 +29,6 @@ class RescueTest extends FrameworkTestCase {
 		app()->instance( Handler::class, $handler );
 	}
 
-	/**
-	 * A callback that throws the given exception.
-	 *
-	 * @return callable(): mixed
-	 */
 	protected function throwing( Throwable $e ): callable {
 		return static fn () => throw $e;
 	}
