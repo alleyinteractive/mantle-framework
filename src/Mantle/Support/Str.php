@@ -437,10 +437,10 @@ class Str {
 	/**
 	 * Limit the number of characters in a string.
 	 *
-	 * @param string $value
-	 * @param int    $limit
-	 * @param string $end
-	 * @param bool   $preserve_words Stop at the last whole word. Also removes HTML
+	 * @param string $value String to limit.
+	 * @param int    $limit Optional. Maximum width, not counting the ending.
+	 * @param string $end Optional. Text to add when the string is cut.
+	 * @param bool   $preserve_words Optional. Stop at the last whole word. Also removes HTML
 	 *                               tags and turns line breaks into spaces. A first
 	 *                               word longer than the limit is still cut.
 	 * @return string
