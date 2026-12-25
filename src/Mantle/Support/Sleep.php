@@ -265,8 +265,8 @@ class Sleep {
 	 *
 	 * Mantle's test case turns faking off again after each test.
 	 *
-	 * @param bool $value Whether to fake.
-	 * @param bool $sync_with_carbon Move Carbon's test "now" forward on each sleep.
+	 * @param bool $value Optional. Whether to fake.
+	 * @param bool $sync_with_carbon Optional. Move Carbon's test "now" forward on each sleep.
 	 */
 	public static function fake( bool $value = true, bool $sync_with_carbon = false ): void {
 		static::$fake = $value;
@@ -280,7 +280,7 @@ class Sleep {
 	/**
 	 * Throw an exception on any sleep that isn't faked.
 	 *
-	 * @param bool $prevent Whether to prevent.
+	 * @param bool $prevent Optional. Whether to prevent.
 	 */
 	public static function prevent_stray_sleeping( bool $prevent = true ): void {
 		static::$prevent_stray_sleeping = $prevent;
@@ -305,7 +305,7 @@ class Sleep {
 	/**
 	 * Move Carbon's "now" forward on each faked sleep.
 	 *
-	 * @param bool $value Whether to sync.
+	 * @param bool $value Optional. Whether to sync.
 	 */
 	public static function sync_with_carbon( bool $value = true ): void {
 		static::$sync_with_carbon = $value;
@@ -315,7 +315,7 @@ class Sleep {
 	 * Assert that a matching sleep happened a number of times.
 	 *
 	 * @param Closure(CarbonInterval): bool $expected Matches a sleep.
-	 * @param int                           $times Expected number of matches.
+	 * @param int                           $times Optional. Expected number of matches.
 	 */
 	public static function assert_slept( Closure $expected, int $times = 1 ): void {
 		$count = count( array_filter( static::$sequence, $expected ) );

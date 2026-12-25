@@ -1,10 +1,4 @@
 <?php
-/**
- * SleepTest class file
- *
- * @package Mantle
- */
-
 namespace Mantle\Tests\Support;
 
 use Carbon\CarbonInterval;
