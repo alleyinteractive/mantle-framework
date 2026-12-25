@@ -3,12 +3,14 @@
 namespace Mantle\Tests\Support;
 
 use Exception;
+use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use Mantle\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
+use function Mantle\Support\Helpers\classname;
 use function Mantle\Support\Helpers\with;
 
 class StrTest extends TestCase {
@@ -80,6 +82,100 @@ class StrTest extends TestCase {
 		$this->assertSame( 'Héllo welt', Str::replace_end( 'wörld', 'welt', 'Héllo wörld' ) );
 		$this->assertSame( 'foo', Str::replace_end( '', 'xx', 'foo' ) );
 		$this->assertSame( '', Str::replace_end( 'f', 'x', '' ) );
+	}
+
+	public function testCasingHelpersDropLineBreaksAndUnicodeSpaces(): void {
+		$this->assertSame( 'spacedText', Str::camel( "spaced \n text" ) );
+		$this->assertSame( 'SpacedText', Str::studly( "spaced\ttext" ) );
+		$this->assertSame( 'SpacedText', Str::studly( "\u{00A0}spaced\u{00A0}text" ) );
+		$this->assertSame( 'Spaced Text', Str::headline( "spaced \n text" ) );
+		$this->assertSame( 'Spaced Text', Str::headline( "\u{00A0}spacedText\n" ) );
+		$this->assertSame( '', Str::studly( " \n " ) );
+		$this->assertSame( '', Str::headline( " \n " ) );
+	}
+
+	public function testSquishRemovesInvisibleCharactersAtTheEnds(): void {
+		$this->assertSame( 'laravel php', Str::squish( "\u{200B}laravel   php\u{200B}" ) );
+		$this->assertSame( '', Str::squish( "\xff" ) );
+	}
+
+	public function testTrim(): void {
+		$value = "\u{00A0}\u{200B} foo bar \u{FEFF}\n";
+
+		$this->assertSame( 'foo bar', Str::trim( $value ) );
+		$this->assertSame( "foo bar \u{FEFF}\n", Str::ltrim( $value ) );
+		$this->assertSame( "\u{00A0}\u{200B} foo bar", Str::rtrim( $value ) );
+		$this->assertSame( ' foo ', Str::trim( '/ foo /', '/' ) );
+		$this->assertSame( 'foo/', Str::ltrim( '/foo/', '/' ) );
+		$this->assertSame( '/foo', Str::rtrim( '/foo/', '/' ) );
+		$this->assertSame( "\xff", Str::trim( " \xff " ) );
+	}
+
+	public function testReplaceMatches(): void {
+		$this->assertSame( 'f00', Str::replace_matches( '/o/', '0', 'foo' ) );
+		$this->assertSame( 'f0o', Str::replace_matches( '/o/', '0', 'foo', 1 ) );
+		$this->assertSame( 'fOO', Str::replace_matches( '/o/', static fn ( array $matches ): string => strtoupper( $matches[0] ), 'foo' ) );
+	}
+
+	public function testClassnameKeepsItsResult(): void {
+		$this->assertSame( "\u{00A0}foo", classname( "\u{00A0}foo" ) );
+	}
+
+	public function testIsCanIgnoreCase(): void {
+		$this->assertFalse( Str::is( 'FOO*', 'foobar' ) );
+		$this->assertTrue( Str::is( 'FOO*', 'foobar', true ) );
+		$this->assertTrue( Str::is( [ 'nope', 'ÉCOLE' ], 'école', true ) );
+		$this->assertFalse( Str::is( 'baz', 'foobar', true ) );
+
+		// Line breaks only match the wildcard when ignoring case, as in Laravel.
+		$this->assertFalse( Str::is( 'foo*', "foo\nbar" ) );
+		$this->assertTrue( Str::is( 'foo*', "foo\nbar", true ) );
+	}
+
+	public function testIsUuidCanCheckTheVersion(): void {
+		$v4 = '2cdc7039-65a6-4ac7-8e5d-d554a98e7b15';
+		$v7 = '01890a5d-ac96-774b-bcce-b302099a8057';
+
+		$this->assertTrue( Str::is_uuid( $v4 ) );
+		$this->assertTrue( Str::is_uuid( $v4, 4 ) );
+		$this->assertFalse( Str::is_uuid( $v4, 7 ) );
+		$this->assertTrue( Str::is_uuid( $v7, 7 ) );
+		$this->assertTrue( Str::is_uuid( '00000000-0000-0000-0000-000000000000', 'nil' ) );
+		$this->assertTrue( Str::is_uuid( '00000000-0000-0000-0000-000000000000', 0 ) );
+		$this->assertTrue( Str::is_uuid( 'ffffffff-ffff-ffff-ffff-ffffffffffff', 'max' ) );
+		$this->assertFalse( Str::is_uuid( $v4, 'max' ) );
+		$this->assertFalse( Str::is_uuid( 'nope', 4 ) );
+	}
+
+	public function testPluralCanPrependTheCount(): void {
+		$this->assertSame( 'posts', Str::plural( 'post', 3 ) );
+		$this->assertSame( '3 posts', Str::plural( 'post', 3, true ) );
+		$this->assertSame( '1 post', Str::plural( 'post', 1, true ) );
+		$this->assertSame( '0 posts', Str::plural( 'post', 0, true ) );
+		$this->assertSame( '1,000 posts', Str::plural( 'post', 1000, true ) );
+		$this->assertSame( '2 posts', Str::plural( 'post', [ 'a', 'b' ], true ) );
+	}
+
+	public function testPasswordCanContainSpaces(): void {
+		$this->assertStringNotContainsString( ' ', Str::password( 64 ) );
+
+		foreach ( range( 1, 20 ) as $attempt ) {
+			$password = Str::password( 8, spaces: true );
+
+			$this->assertSame( 8, strlen( $password ) );
+			$this->assertStringContainsString( ' ', $password );
+		}
+
+		$this->assertSame( 1, strlen( Str::password( 1, spaces: true ) ) );
+	}
+
+	public function testMarkdownAcceptsExtensions(): void {
+		$extensions = [ new SmartPunctExtension() ];
+
+		$this->assertSame( "<p>Wait...</p>\n", Str::markdown( 'Wait...' ) );
+		$this->assertSame( "<p>Wait…</p>\n", Str::markdown( 'Wait...', [], $extensions ) );
+		$this->assertSame( "Wait...\n", Str::inline_markdown( 'Wait...' ) );
+		$this->assertSame( "Wait…\n", Str::inline_markdown( 'Wait...', [], $extensions ) );
 	}
 
 	public function testStringTitle(): void {

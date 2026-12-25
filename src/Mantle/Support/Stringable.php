@@ -8,11 +8,11 @@
 namespace Mantle\Support;
 
 use ArrayAccess;
-use Closure;
 use Carbon\Carbon as Date;
 use Mantle\Support\Traits\Conditionable;
 use Mantle\Support\Traits\Macroable;
 use JsonSerializable;
+use League\CommonMark\Extension\ExtensionInterface;
 use Mantle\Support\Traits\Makeable;
 use Mantle\Support\Traits\Tappable;
 use Symfony\Component\VarDumper\VarDumper;
@@ -114,6 +114,16 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	 */
 	public function class_basename(): static {
 		return new static( class_basename( $this->value ) );
+	}
+
+	/**
+	 * Transliterate the string to its closest ASCII representation.
+	 *
+	 * @param string|null $unknown Optional. Replacement for characters with no ASCII equivalent.
+	 * @param bool        $strict Optional. Use PHP's own transliterator when it's available.
+	 */
+	public function transliterate( ?string $unknown = '?', bool $strict = false ): static {
+		return new static( Str::transliterate( $this->value, $unknown, $strict ) );
 	}
 
 	/**
@@ -313,10 +323,11 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	/**
 	 * Determine if a given string matches a given pattern.
 	 *
-	 * @param string|iterable<string> $pattern
+	 * @param string|iterable<string> $pattern Pattern or patterns, where `*` matches anything.
+	 * @param bool                    $ignore_case Optional. Ignore upper and lower case.
 	 */
-	public function is( string|iterable $pattern ): bool {
-		return Str::is( $pattern, $this->value );
+	public function is( string|iterable $pattern, bool $ignore_case = false ): bool {
+		return Str::is( $pattern, $this->value, $ignore_case );
 	}
 
 	/**
@@ -335,9 +346,11 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 
 	/**
 	 * Determine if a given string is a valid UUID.
+	 *
+	 * @param int|string|null $version Optional. Also require this UUID version.
 	 */
-	public function is_uuid(): bool {
-		return Str::is_uuid( $this->value );
+	public function is_uuid( int|string|null $version = null ): bool {
+		return Str::is_uuid( $this->value, $version );
 	}
 
 	/**
@@ -391,19 +404,21 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	/**
 	 * Convert GitHub flavored Markdown into HTML.
 	 *
-	 * @param array<mixed> $options
+	 * @param array<mixed>         $options Optional. Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Optional. Extra CommonMark extensions.
 	 */
-	public function markdown( array $options = [] ): static {
-		return new static( Str::markdown( $this->value, $options ) );
+	public function markdown( array $options = [], array $extensions = [] ): static {
+		return new static( Str::markdown( $this->value, $options, $extensions ) );
 	}
 
 	/**
 	 * Convert inline Markdown into HTML.
 	 *
-	 * @param array<mixed> $options
+	 * @param array<mixed>         $options Optional. Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Optional. Extra CommonMark extensions.
 	 */
-	public function inline_markdown( array $options = [] ): static {
-		return new static( Str::inline_markdown( $this->value, $options ) );
+	public function inline_markdown( array $options = [], array $extensions = [] ): static {
+		return new static( Str::inline_markdown( $this->value, $options, $extensions ) );
 	}
 
 	/**
@@ -506,10 +521,11 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	/**
 	 * Get the plural form of an English word.
 	 *
-	 * @param int|array<mixed>|\Countable $count
+	 * @param int|array<mixed>|\Countable $count Optional. Number that decides between singular and plural.
+	 * @param bool                        $prepend_count Optional. Start the result with the count.
 	 */
-	public function plural( int|array|\Countable $count = 2 ): static {
-		return new static( Str::plural( $this->value, $count ) );
+	public function plural( int|array|\Countable $count = 2, bool $prepend_count = false ): static {
+		return new static( Str::plural( $this->value, $count, $prepend_count ) );
 	}
 
 	/**
@@ -620,16 +636,12 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	/**
 	 * Replace the patterns matching the given regular expression.
 	 *
-	 * @param string          $pattern
-	 * @param \Closure|string $replace
-	 * @param int             $limit
+	 * @param string|string[]          $pattern Regular expression or expressions.
+	 * @param \Closure|string|string[] $replace Replacement, or a closure that receives the matches and returns it.
+	 * @param int                      $limit Optional. Maximum replacements per pattern, or -1 for no limit.
 	 */
 	public function replace_matches( $pattern, $replace, $limit = -1 ): static {
-		if ( $replace instanceof Closure ) {
-			return new static( preg_replace_callback( $pattern, $replace, $this->value, $limit ) );
-		}
-
-		return new static( preg_replace( $pattern, $replace, $this->value, $limit ) );
+		return new static( Str::replace_matches( $pattern, $replace, $this->value, $limit ) );
 	}
 
 	/**
@@ -793,28 +805,28 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	/**
 	 * Trim the string of the given characters.
 	 *
-	 * @param string $characters
+	 * @param string|null $characters Optional. Characters to strip. See `Str::trim()` for the default.
 	 */
 	public function trim( $characters = null ): static {
-		return new static( trim( ...array_merge( [ $this->value ], func_get_args() ) ) );
+		return new static( Str::trim( $this->value, $characters ) );
 	}
 
 	/**
 	 * Left trim the string of the given characters.
 	 *
-	 * @param string $characters
+	 * @param string|null $characters Optional. Characters to strip. See `Str::trim()` for the default.
 	 */
 	public function ltrim( $characters = null ): static {
-		return new static( ltrim( ...array_merge( [ $this->value ], func_get_args() ) ) );
+		return new static( Str::ltrim( $this->value, $characters ) );
 	}
 
 	/**
 	 * Right trim the string of the given characters.
 	 *
-	 * @param string $characters
+	 * @param string|null $characters Optional. Characters to strip. See `Str::trim()` for the default.
 	 */
 	public function rtrim( $characters = null ): static {
-		return new static( rtrim( ...array_merge( [ $this->value ], func_get_args() ) ) );
+		return new static( Str::rtrim( $this->value, $characters ) );
 	}
 
 	/**

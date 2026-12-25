@@ -3,6 +3,7 @@
 namespace Mantle\Tests\Support;
 
 use Carbon\Carbon;
+use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use Mantle\Support\Collection;
 use Mantle\Support\Stringable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -138,6 +139,27 @@ class StringableTest extends TestCase {
 		$this->assertSame( '/news', (string) $this->stringable( '/news/amp/' )->chop_end( [ '/amp/', '/amp' ] ) );
 		$this->assertSame( 'https://a.com', (string) $this->stringable( 'http://a.com' )->replace_start( 'http://', 'https://' ) );
 		$this->assertSame( 'photo.webp', (string) $this->stringable( 'photo.jpg' )->replace_end( '.jpg', '.webp' ) );
+	}
+
+	public function testTrimRemovesUnicodeSpacesAndInvisibleCharacters(): void {
+		$value = "\u{00A0}\u{200B} foo \u{FEFF}";
+
+		$this->assertSame( 'foo', (string) $this->stringable( $value )->trim() );
+		$this->assertSame( "foo \u{FEFF}", (string) $this->stringable( $value )->ltrim() );
+		$this->assertSame( "\u{00A0}\u{200B} foo", (string) $this->stringable( $value )->rtrim() );
+		$this->assertSame( 'foo', (string) $this->stringable( '/foo/' )->trim( '/' ) );
+	}
+
+	public function testNewStringOptions(): void {
+		$extensions = [ new SmartPunctExtension() ];
+
+		$this->assertSame( 'u', (string) $this->stringable( 'ü' )->transliterate() );
+		$this->assertTrue( $this->stringable( 'foobar' )->is( 'FOO*', true ) );
+		$this->assertTrue( $this->stringable( '2cdc7039-65a6-4ac7-8e5d-d554a98e7b15' )->is_uuid( 4 ) );
+		$this->assertFalse( $this->stringable( '2cdc7039-65a6-4ac7-8e5d-d554a98e7b15' )->is_uuid( 7 ) );
+		$this->assertSame( '3 posts', (string) $this->stringable( 'post' )->plural( 3, true ) );
+		$this->assertSame( "<p>Wait…</p>\n", (string) $this->stringable( 'Wait...' )->markdown( [], $extensions ) );
+		$this->assertSame( "Wait…\n", (string) $this->stringable( 'Wait...' )->inline_markdown( [], $extensions ) );
 	}
 
 	public function testUnless(): void {

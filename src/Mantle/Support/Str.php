@@ -9,13 +9,17 @@
 
 namespace Mantle\Support;
 
+use Closure;
 use JsonException;
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\ExtensionInterface;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 use League\CommonMark\MarkdownConverter;
 use Mantle\Support\Traits\Macroable;
+use Ramsey\Uuid\Exception\InvalidUuidStringException;
+use Ramsey\Uuid\Rfc4122\FieldsInterface;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidFactory;
 use Ramsey\Uuid\UuidInterface;
@@ -29,6 +33,12 @@ use function Mantle\Support\Helpers\collect;
  */
 class Str {
 	use Macroable;
+
+	/**
+	 * Unicode spaces and invisible characters that are trimmed by default, for use
+	 * inside a regular expression character class.
+	 */
+	public const string INVISIBLE_CHARACTERS = '\x{0009}\x{0020}\x{00A0}\x{00AD}\x{034F}\x{061C}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180E}\x{2000}\x{2001}\x{2002}\x{2003}\x{2004}\x{2005}\x{2006}\x{2007}\x{2008}\x{2009}\x{200A}\x{200B}\x{200C}\x{200D}\x{200E}\x{200F}\x{202F}\x{205F}\x{2060}\x{2061}\x{2062}\x{2063}\x{2064}\x{2065}\x{206A}\x{206B}\x{206C}\x{206D}\x{206E}\x{206F}\x{3000}\x{2800}\x{3164}\x{FEFF}\x{FFA0}\x{1D159}\x{1D173}\x{1D174}\x{1D175}\x{1D176}\x{1D177}\x{1D178}\x{1D179}\x{1D17A}\x{E0020}';
 
 	/**
 	 * The cache of snake-cased words.
@@ -373,10 +383,12 @@ class Str {
 	/**
 	 * Determine if a given string matches a given pattern.
 	 *
-	 * @param string|iterable<string> $pattern
-	 * @param string                  $value
+	 * @param string|iterable<string> $pattern Pattern or patterns, where `*` matches anything.
+	 * @param string|null             $value String to check.
+	 * @param bool                    $ignore_case Optional. Ignore upper and lower case. The
+	 *                                             wildcard then also matches line breaks.
 	 */
-	public static function is( string|iterable $pattern, ?string $value ): bool {
+	public static function is( string|iterable $pattern, ?string $value, bool $ignore_case = false ): bool {
 		if ( ! is_iterable( $pattern ) ) {
 			$pattern = [ $pattern ];
 		}
@@ -390,6 +402,11 @@ class Str {
 			}
 
 			$pattern = (string) $pattern;
+
+			if ( $ignore_case && mb_strtolower( $pattern ) === mb_strtolower( (string) $value ) ) {
+				return true;
+			}
+
 			$pattern = preg_quote( $pattern, '#' );
 
 			// Asterisks are translated into zero-or-more regular expression wildcards
@@ -397,7 +414,7 @@ class Str {
 			// pattern such as "library/*", making any string check convenient.
 			$pattern = str_replace( '\*', '.*', $pattern );
 
-			if ( preg_match( '#^' . $pattern . '\z#u', (string) $value ) === 1 ) {
+			if ( preg_match( '#^' . $pattern . '\z#' . ( $ignore_case ? 'isu' : 'u' ), (string) $value ) === 1 ) {
 				return true;
 			}
 		}
@@ -436,14 +453,34 @@ class Str {
 	/**
 	 * Determine if a given string is a valid UUID.
 	 *
-	 * @param string $value
+	 * @param string          $value String to check.
+	 * @param int|string|null $version Optional. Also require this UUID version. Use 0 or
+	 *                                 'nil' for the nil UUID and 'max' for the max UUID.
 	 */
-	public static function is_uuid( $value ): bool {
-		if ( ! is_string( $value ) ) {
+	public static function is_uuid( $value, int|string|null $version = null ): bool {
+		if ( ! is_string( $value ) || ! preg_match( '/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iD', $value ) ) {
 			return false;
 		}
 
-		return preg_match( '/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iD', $value ) > 0;
+		if ( null === $version ) {
+			return true;
+		}
+
+		try {
+			$fields = ( new UuidFactory() )->fromString( $value )->getFields();
+		} catch ( InvalidUuidStringException ) {
+			return false;
+		}
+
+		if ( ! $fields instanceof FieldsInterface ) {
+			return false;
+		}
+
+		return match ( $version ) {
+			0, 'nil' => $fields->isNil(),
+			'max'    => 'ffffffff-ffff-ffff-ffff-ffffffffffff' === strtolower( $value ),
+			default  => $fields->getVersion() === $version,
+		};
 	}
 
 	/**
@@ -527,11 +564,16 @@ class Str {
 	/**
 	 * Converts GitHub flavored Markdown into HTML.
 	 *
-	 * @param string       $string
-	 * @param array<mixed> $options Options for the Markdown environment.
+	 * @param string               $string Markdown to convert.
+	 * @param array<mixed>         $options Optional. Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Optional. Extra CommonMark extensions.
 	 */
-	public static function markdown( string $string, array $options = [] ): string {
+	public static function markdown( string $string, array $options = [], array $extensions = [] ): string {
 		$converter = new GithubFlavoredMarkdownConverter( $options );
+
+		foreach ( $extensions as $extension ) {
+			$converter->getEnvironment()->addExtension( $extension );
+		}
 
 		return (string) $converter->convert( $string );
 	}
@@ -539,14 +581,19 @@ class Str {
 	/**
 	 * Converts inline Markdown into HTML.
 	 *
-	 * @param string       $string
-	 * @param array<mixed> $options Options for the Markdown environment.
+	 * @param string               $string Markdown to convert.
+	 * @param array<mixed>         $options Optional. Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Optional. Extra CommonMark extensions.
 	 */
-	public static function inline_markdown( string $string, array $options = [] ): string {
+	public static function inline_markdown( string $string, array $options = [], array $extensions = [] ): string {
 		$environment = new Environment( $options );
 
 		$environment->addExtension( new GithubFlavoredMarkdownExtension() );
 		$environment->addExtension( new InlinesOnlyExtension() );
+
+		foreach ( $extensions as $extension ) {
+			$environment->addExtension( $extension );
+		}
 
 		$converter = new MarkdownConverter( $environment );
 
@@ -701,11 +748,22 @@ class Str {
 	/**
 	 * Get the plural form of an English word.
 	 *
-	 * @param string                      $value
-	 * @param int|array<mixed>|\Countable $count
+	 * @param string                      $value Word to pluralize.
+	 * @param int|array<mixed>|\Countable $count Optional. Number that decides between singular and plural.
+	 * @param bool                        $prepend_count Optional. Start the result with the count, e.g. `3 posts`.
 	 */
-	public static function plural( string $value, int|array|\Countable $count = 2 ): string {
-		return Pluralizer::plural( $value, $count );
+	public static function plural( string $value, int|array|\Countable $count = 2, bool $prepend_count = false ): string {
+		if ( ! $prepend_count ) {
+			return Pluralizer::plural( $value, $count );
+		}
+
+		if ( is_countable( $count ) ) {
+			$count = count( $count );
+		}
+
+		$number = function_exists( 'number_format_i18n' ) ? number_format_i18n( $count ) : number_format( $count );
+
+		return $number . ' ' . Pluralizer::plural( $value, $count );
 	}
 
 	/**
@@ -727,13 +785,32 @@ class Str {
 	 *
 	 * @deprecated Use wp_generate_password() instead.
 	 *
-	 * @param int  $length
-	 * @param bool $letters
-	 * @param bool $numbers
-	 * @param bool $symbols
+	 * @param int  $length Optional. Number of characters.
+	 * @param bool $letters Optional. Not used: passwords always have letters.
+	 * @param bool $numbers Optional. Not used: passwords always allow numbers.
+	 * @param bool $symbols Optional. Allow symbols.
+	 * @param bool $spaces Optional. Allow spaces. Passwords longer than one character get at least one.
 	 */
-	public static function password( $length = 32, $letters = true, $numbers = true, $symbols = true ): string {
-		return wp_generate_password( $length, $symbols, false );
+	public static function password( $length = 32, $letters = true, $numbers = true, $symbols = true, bool $spaces = false ): string {
+		$password = wp_generate_password( $length, $symbols, false );
+
+		if ( ! $spaces ) {
+			return $password;
+		}
+
+		$characters = strlen( $password );
+		$guaranteed = $characters > 1 ? random_int( 0, $characters - 1 ) : -1;
+
+		// Give a space the same odds as each character wp_generate_password() picks from.
+		$pool = $symbols ? 72 : 62;
+
+		for ( $i = 0; $i < $characters; $i++ ) {
+			if ( $i === $guaranteed || 0 === random_int( 0, $pool ) ) {
+				$password[ $i ] = ' ';
+			}
+		}
+
+		return $password;
 	}
 
 	/**
@@ -1011,7 +1088,12 @@ class Str {
 	 * @param string $value
 	 */
 	public static function headline( string $value ): string {
-		$parts = explode( ' ', $value );
+		$parts = preg_split( '/\s+/u', $value, -1, PREG_SPLIT_NO_EMPTY );
+
+		// Invalid UTF-8 can't be matched: split on plain spaces.
+		if ( false === $parts ) {
+			$parts = explode( ' ', $value );
+		}
 
 		$parts = count( $parts ) > 1
 			? array_map( [ static::class, 'title' ], $parts )
@@ -1093,7 +1175,74 @@ class Str {
 	 * @return string
 	 */
 	public static function squish( $value ): ?string {
-		return preg_replace( '~(\s|\x{3164}|\x{1160})+~u', ' ', (string) preg_replace( '~^[\s\x{FEFF}]+|[\s\x{FEFF}]+$~u', '', $value ) );
+		return (string) preg_replace( '~(\s|\x{3164}|\x{1160})+~u', ' ', static::trim( (string) $value ) );
+	}
+
+	/**
+	 * Strip characters from both ends of the string.
+	 *
+	 * @param string      $value String to strip.
+	 * @param string|null $characters Optional. Characters to strip. Defaults to whitespace,
+	 *                                including Unicode spaces and invisible characters.
+	 */
+	public static function trim( string $value, ?string $characters = null ): string {
+		if ( null !== $characters ) {
+			return trim( $value, $characters );
+		}
+
+		$space = '[\s' . self::INVISIBLE_CHARACTERS . " \n\r\t\v\0]";
+
+		// The trailing match only starts at the first character of a run, which keeps it linear.
+		return preg_replace( '~^' . $space . '+|' . $space . '(?<!' . $space . $space . ')' . $space . '*+$~u', '', $value ) ?? trim( $value );
+	}
+
+	/**
+	 * Strip characters from the start of the string.
+	 *
+	 * @param string      $value String to strip.
+	 * @param string|null $characters Optional. Characters to strip. See `trim()` for the default.
+	 */
+	public static function ltrim( string $value, ?string $characters = null ): string {
+		if ( null !== $characters ) {
+			return ltrim( $value, $characters );
+		}
+
+		return preg_replace( '~^[\s' . self::INVISIBLE_CHARACTERS . " \n\r\t\v\0]+~u", '', $value ) ?? ltrim( $value );
+	}
+
+	/**
+	 * Strip characters from the end of the string.
+	 *
+	 * @param string      $value String to strip.
+	 * @param string|null $characters Optional. Characters to strip. See `trim()` for the default.
+	 */
+	public static function rtrim( string $value, ?string $characters = null ): string {
+		if ( null !== $characters ) {
+			return rtrim( $value, $characters );
+		}
+
+		$space = '[\s' . self::INVISIBLE_CHARACTERS . " \n\r\t\v\0]";
+
+		// The match only starts at the first character of a run, which keeps it linear.
+		return preg_replace( '~' . $space . '(?<!' . $space . $space . ')' . $space . '*+$~u', '', $value ) ?? rtrim( $value );
+	}
+
+	/**
+	 * Replace the patterns matching the given regular expression.
+	 *
+	 * @param string|string[]          $pattern Regular expression or expressions.
+	 * @param \Closure|string|string[] $replace Replacement, or a closure that receives the matches and returns it.
+	 * @param string|string[]          $subject String or strings to change.
+	 * @param int                      $limit Optional. Maximum replacements per pattern, or -1 for no limit.
+	 * @return string|string[]|null Null on a regex error.
+	 * @phpstan-return ($subject is string ? string|null : array<string>|null)
+	 */
+	public static function replace_matches( string|array $pattern, Closure|string|array $replace, string|array $subject, int $limit = -1 ): string|array|null {
+		if ( $replace instanceof Closure ) {
+			return preg_replace_callback( $pattern, $replace, $subject, $limit );
+		}
+
+		return preg_replace( $pattern, $replace, $subject, $limit );
 	}
 
 	/**
@@ -1129,7 +1278,13 @@ class Str {
 			return static::$studly_cache[ $key ];
 		}
 
-		$words = explode( ' ', static::replace( [ '-', '_' ], ' ', $value ) );
+		$spaced = static::replace( [ '-', '_' ], ' ', $value );
+		$words  = preg_split( '/\s+/u', $spaced, -1, PREG_SPLIT_NO_EMPTY );
+
+		// Invalid UTF-8 can't be matched: split on plain spaces.
+		if ( false === $words ) {
+			$words = explode( ' ', $spaced );
+		}
 
 		$study_words = array_map( static::ucfirst( ... ), $words );
 

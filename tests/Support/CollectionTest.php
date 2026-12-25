@@ -24,6 +24,49 @@ use function Mantle\Support\Helpers\collect;
 use function Mantle\Support\Helpers\with;
 
 class CollectionTest extends FrameworkTestCase {
+	public function test_pop_and_shift_can_take_several_items(): void {
+		$collection = new Collection( [ 1, 2, 3, 4 ] );
+
+		$this->assertSame( [ 4, 3 ], $collection->pop( 2 )->all() );
+		$this->assertSame( [ 1, 2 ], $collection->all() );
+		$this->assertSame( [ 1, 2 ], $collection->shift( 5 )->all() );
+		$this->assertSame( [], $collection->all() );
+		$this->assertSame( [], $collection->pop( 2 )->all() );
+		$this->assertSame( [], $collection->shift( 2 )->all() );
+		$this->assertNull( $collection->pop() );
+		$this->assertNull( $collection->shift() );
+
+		$collection = new Collection( [ 1, 2 ] );
+
+		$this->assertSame( [], $collection->pop( 0 )->all() );
+		$this->assertSame( [], $collection->shift( 0 )->all() );
+		$this->assertSame( 2, $collection->pop() );
+		$this->assertSame( 1, $collection->shift() );
+	}
+
+	public function test_shift_rejects_a_negative_count(): void {
+		$this->expectException( InvalidArgumentException::class );
+
+		( new Collection( [ 1 ] ) )->shift( -1 );
+	}
+
+	public function test_chunk_can_drop_keys(): void {
+		$collection = new Collection( [ 1, 2, 3 ] );
+
+		$this->assertSame( [ [ 0 => 1, 1 => 2 ], [ 2 => 3 ] ], $collection->chunk( 2 )->to_array() );
+		$this->assertSame( [ [ 1, 2 ], [ 3 ] ], $collection->chunk( 2, false )->to_array() );
+	}
+
+	public function test_random_can_preserve_keys(): void {
+		$items = [
+			'a' => 1,
+			'b' => 2,
+		];
+
+		$this->assertSame( $items, ( new Collection( $items ) )->random( 2, true )->all() );
+		$this->assertSame( [ 1, 2 ], ( new Collection( $items ) )->random( 2 )->all() );
+	}
+
 	/**
 	 * @dataProvider collectionClassProvider
 	 *

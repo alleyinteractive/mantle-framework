@@ -105,15 +105,16 @@ class Arr {
 	 * Flatten a multi-dimensional associative array with dots.
 	 *
 	 * @param iterable<mixed> $array Array to process.
-	 * @param string          $prepend String to prepend, optional.
+	 * @param string          $prepend Optional. String to prepend.
+	 * @param int|float       $depth Optional. How many levels to flatten, all by default.
 	 * @return array<mixed>
 	 */
-	public static function dot( $array, string $prepend = '' ): array {
+	public static function dot( $array, string $prepend = '', int|float $depth = INF ): array {
 		$results = [];
 
 		foreach ( $array as $key => $value ) {
-			if ( is_array( $value ) && ! empty( $value ) ) {
-				$results = array_merge( $results, static::dot( $value, $prepend . $key . '.' ) );
+			if ( is_array( $value ) && ! empty( $value ) && $depth > 0 ) {
+				$results = array_merge( $results, static::dot( $value, $prepend . $key . '.', $depth - 1 ) );
 			} else {
 				$results[ $prepend . $key ] = $value;
 			}
@@ -474,13 +475,14 @@ class Arr {
 	 * Get one or a specified number of random values from an array.
 	 *
 	 * @param array<mixed> $array Array to process.
-	 * @param int|null     $number Number to pull.
+	 * @param int|null     $number Optional. Number to pull.
+	 * @param bool         $preserve_keys Optional. Keep the original keys when pulling a number of items.
 	 * @return mixed
 	 *
 	 * @throws InvalidArgumentException Thrown when the requested number of items is greater
 	 *                                   than the length of the array.
 	 */
-	public static function random( array $array, ?int $number = null ) {
+	public static function random( array $array, ?int $number = null, bool $preserve_keys = false ) {
 		$requested = $number ?? 1;
 
 		$count = count( $array );
@@ -504,7 +506,11 @@ class Arr {
 		$results = [];
 
 		foreach ( (array) $keys as $key ) {
-			$results[] = $array[ $key ];
+			if ( $preserve_keys ) {
+				$results[ $key ] = $array[ $key ];
+			} else {
+				$results[] = $array[ $key ];
+			}
 		}
 
 		return $results;
@@ -584,19 +590,21 @@ class Arr {
 	 * Recursively sort an array by keys and values.
 	 *
 	 * @param array<mixed> $array Array to process.
+	 * @param int          $options Optional. Sort flags, as for `sort()`.
+	 * @param bool         $descending Optional. Sort in descending order.
 	 * @return array<mixed>
 	 */
-	public static function sort_recursive( $array ) {
+	public static function sort_recursive( $array, int $options = SORT_REGULAR, bool $descending = false ) {
 		foreach ( $array as &$value ) {
 			if ( is_array( $value ) ) {
-				$value = static::sort_recursive( $value );
+				$value = static::sort_recursive( $value, $options, $descending );
 			}
 		}
 
 		if ( static::is_assoc( $array ) ) {
-			ksort( $array );
+			$descending ? krsort( $array, $options ) : ksort( $array, $options );
 		} else {
-			sort( $array );
+			$descending ? rsort( $array, $options ) : sort( $array, $options );
 		}
 
 		return $array;

@@ -11,6 +11,7 @@ namespace Mantle\Support;
 
 use ArrayAccess;
 use ArrayIterator;
+use InvalidArgumentException;
 use JsonSerializable;
 use Mantle\Contracts\Support\Arrayable;
 use Mantle\Contracts\Support\Jsonable;
@@ -1011,12 +1012,23 @@ class Collection implements ArrayAccess, Enumerable {
 	}
 
 	/**
-	 * Get and remove the last item from the collection.
+	 * Get and remove the last item or items from the collection.
 	 *
-	 * @return static<int, TValue>|TValue|null
+	 * @param int $count Optional. Number of items. More than one returns them as a collection.
+	 * @return ($count is 1 ? TValue|null : static<int, TValue>)
 	 */
-	public function pop(): mixed {
-		return array_pop( $this->items );
+	public function pop( int $count = 1 ): mixed {
+		if ( 1 === $count ) {
+			return array_pop( $this->items );
+		}
+
+		$results = [];
+
+		while ( $count-- > 0 && ! empty( $this->items ) ) {
+			$results[] = array_pop( $this->items );
+		}
+
+		return new static( $results );
 	}
 
 	/**
@@ -1102,18 +1114,19 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Get one or a specified number of items randomly from the collection.
 	 *
-	 * @param (callable(self<TKey, TValue>): int)|int|numeric-string|null $number
+	 * @param (callable(self<TKey, TValue>): int)|int|numeric-string|null $number Optional. Number of items, or a callback that returns it.
+	 * @param bool                                                        $preserve_keys Optional. Keep the original keys.
 	 * @return static<int, TValue>|TValue
-	 * @phpstan-return ($number is null ? TValue : static<int, TValue>)
+	 * @phpstan-return ($number is null ? TValue : ($preserve_keys is true ? static<TKey, TValue> : static<int, TValue>))
 	 *
 	 * @throws \InvalidArgumentException Throws on number larger than collection length.
 	 */
-	public function random( $number = null ) {
+	public function random( $number = null, bool $preserve_keys = false ) {
 		if ( is_null( $number ) ) {
 			return Arr::random( $this->items );
 		}
 
-		return new static( Arr::random( $this->items, $number ) );
+		return new static( Arr::random( $this->items, $number, $preserve_keys ) );
 	}
 
 	/**
@@ -1235,12 +1248,29 @@ class Collection implements ArrayAccess, Enumerable {
 	}
 
 	/**
-	 * Get and remove the first item from the collection.
+	 * Get and remove the first item or items from the collection.
 	 *
-	 * @return TValue|null
+	 * @param int $count Optional. Number of items. More than one returns them as a collection.
+	 * @return ($count is 1 ? TValue|null : static<int, TValue>)
+	 *
+	 * @throws InvalidArgumentException If the count is negative.
 	 */
-	public function shift(): mixed {
-		return array_shift( $this->items );
+	public function shift( int $count = 1 ): mixed {
+		if ( $count < 0 ) {
+			throw new InvalidArgumentException( 'Number of shifted items may not be less than zero.' );
+		}
+
+		if ( 1 === $count ) {
+			return array_shift( $this->items );
+		}
+
+		$results = [];
+
+		while ( $count-- > 0 && ! empty( $this->items ) ) {
+			$results[] = array_shift( $this->items );
+		}
+
+		return new static( $results );
 	}
 
 	/**
@@ -1348,17 +1378,18 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Chunk the collection into chunks of the given size.
 	 *
-	 * @param int $size
+	 * @param int  $size Number of items in each chunk.
+	 * @param bool $preserve_keys Optional. Keep the original keys.
 	 * @return static<int, static>
 	 */
-	public function chunk( $size ) {
+	public function chunk( $size, bool $preserve_keys = true ) {
 		if ( $size <= 0 ) {
 			return new static();
 		}
 
 		$chunks = [];
 
-		foreach ( array_chunk( $this->items, $size, true ) as $chunk ) {
+		foreach ( array_chunk( $this->items, $size, $preserve_keys ) as $chunk ) {
 			$chunks[] = new static( $chunk );
 		}
 

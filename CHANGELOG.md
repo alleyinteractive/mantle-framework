@@ -11,12 +11,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Str::limit()` and `Stringable::limit()` accept `$preserve_words` to stop at the last whole word. In that mode HTML tags are removed and line breaks become spaces ([#1100](https://github.com/alleyinteractive/mantle-framework/issues/1100)).
 - `chop_start()`, `chop_end()`, `replace_start()` and `replace_end()` on `Str` and `Stringable`, to remove or replace a string only when it is at the start or end ([#1101](https://github.com/alleyinteractive/mantle-framework/issues/1101)).
+- New options and methods on the string, array and collection helpers, all off by default ([#1102](https://github.com/alleyinteractive/mantle-framework/issues/1102)):
+  - `Str::trim()`, `ltrim()`, `rtrim()` and `replace_matches()`, and `Stringable::transliterate()`.
+  - `is()` takes `$ignore_case`, `is_uuid()` takes `$version`, `plural()` takes `$prepend_count`, `Str::password()` takes `$spaces`, and `markdown()` and `inline_markdown()` take `$extensions`.
+  - `Collection::pop()` and `shift()` take `$count`, and `Collection::chunk()`, `Collection::random()` and `Arr::random()` take `$preserve_keys`.
+  - `Arr::dot()` takes `$depth`, and `Arr::sort_recursive()` takes `$options` and `$descending`.
 
 ### Changed
 
 - Allow `voku/portable-ascii` v3 alongside v2. Version 3 changes some transliterations, so `Str::ascii()` and `Str::slug()` can return a different result for some characters (e.g. Ukrainian, Greek or Hindi) once it is installed.
 
 ### Fixed
+
+These three change the result for some strings, to match Laravel ([#1102](https://github.com/alleyinteractive/mantle-framework/issues/1102)):
+
+- `Str::camel()`, `Str::studly()` and `Str::headline()` treat line breaks, tabs and Unicode spaces as word separators instead of keeping them, so `"spaced \n text"` becomes `spacedText`. `headline()` also ignores leading and trailing spaces when it decides how to split, so `' helloWorld '` becomes `Hello World` instead of `Helloworld`.
+- `Str::squish()` removes invisible characters, such as a zero-width space, from the ends.
+- `Stringable::trim()`, `ltrim()` and `rtrim()` remove non-breaking spaces and invisible characters when no characters are given.
+
+Other fixes:
 
 - Testing: keep the default permalink structure after installing WordPress, so post types and taxonomies registered on `init` get their pretty-permalink rewrites without setting `permalink_structure` in the bootstrap. `get_option( 'permalink_structure' )` is now the default structure when `init` fires, so a `with_option( 'permalink_structure', … )` workaround for the default can be removed. This matches WordPress core's tests ([#1091](https://github.com/alleyinteractive/mantle-framework/issues/1091)).
 
