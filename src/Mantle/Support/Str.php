@@ -38,7 +38,7 @@ class Str {
 	 * Unicode spaces and invisible characters that are trimmed by default, for use
 	 * inside a regular expression character class.
 	 */
-	public const INVISIBLE_CHARACTERS = '\x{0009}\x{0020}\x{00A0}\x{00AD}\x{034F}\x{061C}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180E}\x{2000}\x{2001}\x{2002}\x{2003}\x{2004}\x{2005}\x{2006}\x{2007}\x{2008}\x{2009}\x{200A}\x{200B}\x{200C}\x{200D}\x{200E}\x{200F}\x{202F}\x{205F}\x{2060}\x{2061}\x{2062}\x{2063}\x{2064}\x{2065}\x{206A}\x{206B}\x{206C}\x{206D}\x{206E}\x{206F}\x{3000}\x{2800}\x{3164}\x{FEFF}\x{FFA0}\x{1D159}\x{1D173}\x{1D174}\x{1D175}\x{1D176}\x{1D177}\x{1D178}\x{1D179}\x{1D17A}\x{E0020}';
+	public const string INVISIBLE_CHARACTERS = '\x{0009}\x{0020}\x{00A0}\x{00AD}\x{034F}\x{061C}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180E}\x{2000}\x{2001}\x{2002}\x{2003}\x{2004}\x{2005}\x{2006}\x{2007}\x{2008}\x{2009}\x{200A}\x{200B}\x{200C}\x{200D}\x{200E}\x{200F}\x{202F}\x{205F}\x{2060}\x{2061}\x{2062}\x{2063}\x{2064}\x{2065}\x{206A}\x{206B}\x{206C}\x{206D}\x{206E}\x{206F}\x{3000}\x{2800}\x{3164}\x{FEFF}\x{FFA0}\x{1D159}\x{1D173}\x{1D174}\x{1D175}\x{1D176}\x{1D177}\x{1D178}\x{1D179}\x{1D17A}\x{E0020}';
 
 	/**
 	 * The cache of snake-cased words.
@@ -383,9 +383,9 @@ class Str {
 	/**
 	 * Determine if a given string matches a given pattern.
 	 *
-	 * @param string|iterable<string> $pattern
-	 * @param string                  $value
-	 * @param bool                    $ignore_case Ignore upper and lower case. The
+	 * @param string|iterable<string> $pattern Pattern or patterns, where `*` matches anything.
+	 * @param string|null             $value String to check.
+	 * @param bool                    $ignore_case Optional. Ignore upper and lower case. The
 	 *                                             wildcard then also matches line breaks.
 	 */
 	public static function is( string|iterable $pattern, ?string $value, bool $ignore_case = false ): bool {
@@ -453,8 +453,8 @@ class Str {
 	/**
 	 * Determine if a given string is a valid UUID.
 	 *
-	 * @param string          $value
-	 * @param int|string|null $version Also require this UUID version. Use 0 or
+	 * @param string          $value String to check.
+	 * @param int|string|null $version Optional. Also require this UUID version. Use 0 or
 	 *                                 'nil' for the nil UUID and 'max' for the max UUID.
 	 */
 	public static function is_uuid( $value, int|string|null $version = null ): bool {
@@ -564,9 +564,9 @@ class Str {
 	/**
 	 * Converts GitHub flavored Markdown into HTML.
 	 *
-	 * @param string               $string
-	 * @param array<mixed>         $options Options for the Markdown environment.
-	 * @param ExtensionInterface[] $extensions Extra CommonMark extensions.
+	 * @param string               $string Markdown to convert.
+	 * @param array<mixed>         $options Optional. Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Optional. Extra CommonMark extensions.
 	 */
 	public static function markdown( string $string, array $options = [], array $extensions = [] ): string {
 		$converter = new GithubFlavoredMarkdownConverter( $options );
@@ -581,9 +581,9 @@ class Str {
 	/**
 	 * Converts inline Markdown into HTML.
 	 *
-	 * @param string               $string
-	 * @param array<mixed>         $options Options for the Markdown environment.
-	 * @param ExtensionInterface[] $extensions Extra CommonMark extensions.
+	 * @param string               $string Markdown to convert.
+	 * @param array<mixed>         $options Optional. Options for the Markdown environment.
+	 * @param ExtensionInterface[] $extensions Optional. Extra CommonMark extensions.
 	 */
 	public static function inline_markdown( string $string, array $options = [], array $extensions = [] ): string {
 		$environment = new Environment( $options );
@@ -748,9 +748,9 @@ class Str {
 	/**
 	 * Get the plural form of an English word.
 	 *
-	 * @param string                      $value
-	 * @param int|array<mixed>|\Countable $count
-	 * @param bool                        $prepend_count Start the result with the count, e.g. `3 posts`.
+	 * @param string                      $value Word to pluralize.
+	 * @param int|array<mixed>|\Countable $count Optional. Number that decides between singular and plural.
+	 * @param bool                        $prepend_count Optional. Start the result with the count, e.g. `3 posts`.
 	 */
 	public static function plural( string $value, int|array|\Countable $count = 2, bool $prepend_count = false ): string {
 		if ( ! $prepend_count ) {
@@ -785,11 +785,11 @@ class Str {
 	 *
 	 * @deprecated Use wp_generate_password() instead.
 	 *
-	 * @param int  $length
-	 * @param bool $letters
-	 * @param bool $numbers
-	 * @param bool $symbols
-	 * @param bool $spaces Allow spaces. Passwords longer than one character get at least one.
+	 * @param int  $length Optional. Number of characters.
+	 * @param bool $letters Optional. Not used: passwords always have letters.
+	 * @param bool $numbers Optional. Not used: passwords always allow numbers.
+	 * @param bool $symbols Optional. Allow symbols.
+	 * @param bool $spaces Optional. Allow spaces. Passwords longer than one character get at least one.
 	 */
 	public static function password( $length = 32, $letters = true, $numbers = true, $symbols = true, bool $spaces = false ): string {
 		$password = wp_generate_password( $length, $symbols, false );
@@ -1175,17 +1175,17 @@ class Str {
 	 * @return string
 	 */
 	public static function squish( $value ): ?string {
-		return (string) preg_replace( '~(\s|\x{3164}|\x{1160})+~u', ' ', static::trim( $value ) );
+		return (string) preg_replace( '~(\s|\x{3164}|\x{1160})+~u', ' ', static::trim( (string) $value ) );
 	}
 
 	/**
 	 * Strip characters from both ends of the string.
 	 *
-	 * @param string      $value
-	 * @param string|null $characters Characters to strip. Defaults to whitespace,
+	 * @param string      $value String to strip.
+	 * @param string|null $characters Optional. Characters to strip. Defaults to whitespace,
 	 *                                including Unicode spaces and invisible characters.
 	 */
-	public static function trim( $value, $characters = null ): string {
+	public static function trim( string $value, ?string $characters = null ): string {
 		if ( null !== $characters ) {
 			return trim( $value, $characters );
 		}
@@ -1199,10 +1199,10 @@ class Str {
 	/**
 	 * Strip characters from the start of the string.
 	 *
-	 * @param string      $value
-	 * @param string|null $characters Characters to strip. See `trim()` for the default.
+	 * @param string      $value String to strip.
+	 * @param string|null $characters Optional. Characters to strip. See `trim()` for the default.
 	 */
-	public static function ltrim( $value, $characters = null ): string {
+	public static function ltrim( string $value, ?string $characters = null ): string {
 		if ( null !== $characters ) {
 			return ltrim( $value, $characters );
 		}
@@ -1213,10 +1213,10 @@ class Str {
 	/**
 	 * Strip characters from the end of the string.
 	 *
-	 * @param string      $value
-	 * @param string|null $characters Characters to strip. See `trim()` for the default.
+	 * @param string      $value String to strip.
+	 * @param string|null $characters Optional. Characters to strip. See `trim()` for the default.
 	 */
-	public static function rtrim( $value, $characters = null ): string {
+	public static function rtrim( string $value, ?string $characters = null ): string {
 		if ( null !== $characters ) {
 			return rtrim( $value, $characters );
 		}
@@ -1230,14 +1230,14 @@ class Str {
 	/**
 	 * Replace the patterns matching the given regular expression.
 	 *
-	 * @param string|string[] $pattern
-	 * @param \Closure|string $replace
-	 * @param string|string[] $subject
-	 * @param int             $limit
+	 * @param string|string[]          $pattern Regular expression or expressions.
+	 * @param \Closure|string|string[] $replace Replacement, or a closure that receives the matches and returns it.
+	 * @param string|string[]          $subject String or strings to change.
+	 * @param int                      $limit Optional. Maximum replacements per pattern, or -1 for no limit.
 	 * @return string|string[]|null Null on a regex error.
 	 * @phpstan-return ($subject is string ? string|null : array<string>|null)
 	 */
-	public static function replace_matches( $pattern, $replace, $subject, $limit = -1 ): string|array|null {
+	public static function replace_matches( string|array $pattern, Closure|string|array $replace, string|array $subject, int $limit = -1 ): string|array|null {
 		if ( $replace instanceof Closure ) {
 			return preg_replace_callback( $pattern, $replace, $subject, $limit );
 		}

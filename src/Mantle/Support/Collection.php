@@ -1014,7 +1014,7 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Get and remove the last item or items from the collection.
 	 *
-	 * @param int $count Number of items. More than one returns them as a collection.
+	 * @param int $count Optional. Number of items. More than one returns them as a collection.
 	 * @return ($count is 1 ? TValue|null : static<int, TValue>)
 	 */
 	public function pop( int $count = 1 ): mixed {
@@ -1114,8 +1114,8 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Get one or a specified number of items randomly from the collection.
 	 *
-	 * @param (callable(self<TKey, TValue>): int)|int|numeric-string|null $number
-	 * @param bool                                                        $preserve_keys Keep the original keys.
+	 * @param (callable(self<TKey, TValue>): int)|int|numeric-string|null $number Optional. Number of items, or a callback that returns it.
+	 * @param bool                                                        $preserve_keys Optional. Keep the original keys.
 	 * @return static<int, TValue>|TValue
 	 * @phpstan-return ($number is null ? TValue : ($preserve_keys is true ? static<TKey, TValue> : static<int, TValue>))
 	 *
@@ -1250,7 +1250,7 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Get and remove the first item or items from the collection.
 	 *
-	 * @param int $count Number of items. More than one returns them as a collection.
+	 * @param int $count Optional. Number of items. More than one returns them as a collection.
 	 * @return ($count is 1 ? TValue|null : static<int, TValue>)
 	 *
 	 * @throws InvalidArgumentException If the count is negative.
@@ -1378,8 +1378,8 @@ class Collection implements ArrayAccess, Enumerable {
 	/**
 	 * Chunk the collection into chunks of the given size.
 	 *
-	 * @param int  $size
-	 * @param bool $preserve_keys Keep the original keys.
+	 * @param int  $size Number of items in each chunk.
+	 * @param bool $preserve_keys Optional. Keep the original keys.
 	 * @return static<int, static>
 	 */
 	public function chunk( $size, bool $preserve_keys = true ) {

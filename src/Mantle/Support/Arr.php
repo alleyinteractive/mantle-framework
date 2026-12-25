@@ -105,8 +105,8 @@ class Arr {
 	 * Flatten a multi-dimensional associative array with dots.
 	 *
 	 * @param iterable<mixed> $array Array to process.
-	 * @param string          $prepend String to prepend, optional.
-	 * @param int|float       $depth How many levels to flatten, all by default.
+	 * @param string          $prepend Optional. String to prepend.
+	 * @param int|float       $depth Optional. How many levels to flatten, all by default.
 	 * @return array<mixed>
 	 */
 	public static function dot( $array, string $prepend = '', int|float $depth = INF ): array {
@@ -475,8 +475,8 @@ class Arr {
 	 * Get one or a specified number of random values from an array.
 	 *
 	 * @param array<mixed> $array Array to process.
-	 * @param int|null     $number Number to pull.
-	 * @param bool         $preserve_keys Keep the original keys when pulling a number of items.
+	 * @param int|null     $number Optional. Number to pull.
+	 * @param bool         $preserve_keys Optional. Keep the original keys when pulling a number of items.
 	 * @return mixed
 	 *
 	 * @throws InvalidArgumentException Thrown when the requested number of items is greater
@@ -590,8 +590,8 @@ class Arr {
 	 * Recursively sort an array by keys and values.
 	 *
 	 * @param array<mixed> $array Array to process.
-	 * @param int          $options Sort flags, as for `sort()`.
-	 * @param bool         $descending Sort in descending order.
+	 * @param int          $options Optional. Sort flags, as for `sort()`.
+	 * @param bool         $descending Optional. Sort in descending order.
 	 * @return array<mixed>
 	 */
 	public static function sort_recursive( $array, int $options = SORT_REGULAR, bool $descending = false ) {
