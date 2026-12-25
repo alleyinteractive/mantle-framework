@@ -16,9 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `is()` takes `$ignore_case`, `is_uuid()` takes `$version`, `plural()` takes `$prepend_count`, `Str::password()` takes `$spaces`, and `markdown()` and `inline_markdown()` take `$extensions`.
   - `Collection::pop()` and `shift()` take `$count`, and `Collection::chunk()`, `Collection::random()` and `Arr::random()` take `$preserve_keys`.
   - `Arr::dot()` takes `$depth`, and `Arr::sort_recursive()` takes `$options` and `$descending`.
+- `rescue()` helper to run a callback, report anything it throws and return a default instead. `value()` now passes extra arguments to the closure it is given ([#1103](https://github.com/alleyinteractive/mantle-framework/issues/1103)).
 
 ### Changed
 
+- Several `Str`, `Stringable`, `Arr` and `Collection` methods have new optional parameters. A subclass that overrides one of them must add the parameters too.
 - Allow `voku/portable-ascii` v3 alongside v2. Version 3 changes some transliterations, so `Str::ascii()` and `Str::slug()` can return a different result for some characters (e.g. Ukrainian, Greek or Hindi) once it is installed.
 
 ### Fixed
@@ -31,6 +33,7 @@ These three change the result for some strings, to match Laravel ([#1102](https:
 
 Other fixes:
 
+- `report()` uses the project's own exception handler, set with `with_exception_handler()`, instead of always using Mantle's ([#1103](https://github.com/alleyinteractive/mantle-framework/issues/1103)).
 - Testing: keep the default permalink structure after installing WordPress, so post types and taxonomies registered on `init` get their pretty-permalink rewrites without setting `permalink_structure` in the bootstrap. `get_option( 'permalink_structure' )` is now the default structure when `init` fires, so a `with_option( 'permalink_structure', … )` workaround for the default can be removed. This matches WordPress core's tests ([#1091](https://github.com/alleyinteractive/mantle-framework/issues/1091)).
 
 ## v1.25.0

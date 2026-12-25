@@ -11,8 +11,11 @@
  */
 
 use Mantle\Contracts\Application;
+use Mantle\Contracts\Exceptions\Handler as ExceptionHandlerContract;
 use Mantle\Framework\Bootloader;
 use Mantle\Framework\Exceptions\Handler as ExceptionHandler;
+
+use function Mantle\Support\Helpers\value;
 
 if ( ! function_exists( 'report' ) ) {
 	/**
@@ -25,7 +28,35 @@ if ( ! function_exists( 'report' ) ) {
 			$exception = new Exception( $exception );
 		}
 
-		app( ExceptionHandler::class )->report( $exception );
+		// A project binds its own handler to the contract.
+		app( app()->bound( ExceptionHandlerContract::class ) ? ExceptionHandlerContract::class : ExceptionHandler::class )->report( $exception );
+	}
+}
+
+if ( ! function_exists( 'rescue' ) ) {
+	/**
+	 * Run a callback and return a default value instead of throwing.
+	 *
+	 * @template TValue
+	 * @template TFallback
+	 *
+	 * @param callable(): TValue                             $callback Callback to run.
+	 * @param (\Closure(\Throwable): TFallback)|TFallback    $rescue Optional. Value to return if the callback
+	 *                                                                 throws. A closure receives the exception.
+	 * @param bool|(\Closure(\Throwable): bool)              $report Optional. Whether to report the exception.
+	 *                                                                 A closure receives it and decides.
+	 * @return TValue|TFallback
+	 */
+	function rescue( callable $callback, mixed $rescue = null, bool|Closure $report = true ): mixed {
+		try {
+			return $callback();
+		} catch ( Throwable $e ) {
+			if ( value( $report, $e ) ) {
+				report( $e );
+			}
+
+			return value( $rescue, $e );
+		}
 	}
 }
 
