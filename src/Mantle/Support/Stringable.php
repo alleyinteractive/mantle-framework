@@ -162,6 +162,24 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	}
 
 	/**
+	 * Remove the given string if it exists at the start of the current string.
+	 *
+	 * @param string|string[] $needle Text to remove. Only the first match is removed.
+	 */
+	public function chop_start( string|array $needle ): static {
+		return new static( Str::chop_start( $this->value, $needle ) );
+	}
+
+	/**
+	 * Remove the given string if it exists at the end of the current string.
+	 *
+	 * @param string|string[] $needle Text to remove. Only the first match is removed.
+	 */
+	public function chop_end( string|array $needle ): static {
+		return new static( Str::chop_end( $this->value, $needle ) );
+	}
+
+	/**
 	 * Determine if a given string contains a given substring.
 	 *
 	 * @param string|iterable<string> $needles
@@ -577,6 +595,26 @@ class Stringable implements ArrayAccess, JsonSerializable, \Stringable {
 	 */
 	public function replace_last( $search, $replace ): static {
 		return new static( Str::replace_last( $search, $replace, $this->value ) );
+	}
+
+	/**
+	 * Replace the first occurrence of the given value if it exists at the start of the string.
+	 *
+	 * @param string $search Text to look for.
+	 * @param string $replace Text to put in its place.
+	 */
+	public function replace_start( string $search, string $replace ): static {
+		return new static( Str::replace_start( $search, $replace, $this->value ) );
+	}
+
+	/**
+	 * Replace the last occurrence of a given value if it appears at the end of the string.
+	 *
+	 * @param string $search Text to look for.
+	 * @param string $replace Text to put in its place.
+	 */
+	public function replace_end( string $search, string $replace ): static {
+		return new static( Str::replace_end( $search, $replace, $this->value ) );
 	}
 
 	/**

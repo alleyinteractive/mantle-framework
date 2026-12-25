@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Str::limit()` and `Stringable::limit()` accept `$preserve_words` to stop at the last whole word. In that mode HTML tags are removed and line breaks become spaces ([#1100](https://github.com/alleyinteractive/mantle-framework/issues/1100)).
+- `chop_start()`, `chop_end()`, `replace_start()` and `replace_end()` on `Str` and `Stringable`, to remove or replace a string only when it is at the start or end ([#1101](https://github.com/alleyinteractive/mantle-framework/issues/1101)).
 
 ### Changed
 

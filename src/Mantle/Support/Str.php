@@ -212,6 +212,38 @@ class Str {
 	}
 
 	/**
+	 * Remove the given string if it exists at the start of the subject.
+	 *
+	 * @param string          $subject String to change.
+	 * @param string|string[] $needle Text to remove. Only the first match is removed.
+	 */
+	public static function chop_start( string $subject, string|array $needle ): string {
+		foreach ( (array) $needle as $n ) {
+			if ( '' !== $n && str_starts_with( $subject, $n ) ) {
+				return mb_substr( $subject, mb_strlen( $n ) );
+			}
+		}
+
+		return $subject;
+	}
+
+	/**
+	 * Remove the given string if it exists at the end of the subject.
+	 *
+	 * @param string          $subject String to change.
+	 * @param string|string[] $needle Text to remove. Only the first match is removed.
+	 */
+	public static function chop_end( string $subject, string|array $needle ): string {
+		foreach ( (array) $needle as $n ) {
+			if ( '' !== $n && str_ends_with( $subject, $n ) ) {
+				return mb_substr( $subject, 0, -mb_strlen( $n ) );
+			}
+		}
+
+		return $subject;
+	}
+
+	/**
 	 * Determine if a given string contains a given substring.
 	 *
 	 * @param string                  $haystack
@@ -888,6 +920,32 @@ class Str {
 		}
 
 		return $subject;
+	}
+
+	/**
+	 * Replace the first occurrence of the given value if it exists at the start of the string.
+	 *
+	 * @param string $search Text to look for.
+	 * @param string $replace Text to put in its place.
+	 * @param string $subject String to change.
+	 */
+	public static function replace_start( string $search, string $replace, string $subject ): string {
+		return static::starts_with( $subject, $search )
+			? static::replace_first( $search, $replace, $subject )
+			: $subject;
+	}
+
+	/**
+	 * Replace the last occurrence of a given value if it appears at the end of the string.
+	 *
+	 * @param string $search Text to look for.
+	 * @param string $replace Text to put in its place.
+	 * @param string $subject String to change.
+	 */
+	public static function replace_end( string $search, string $replace, string $subject ): string {
+		return static::ends_with( $subject, $search )
+			? static::replace_last( $search, $replace, $subject )
+			: $subject;
 	}
 
 	/**
