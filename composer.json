@@ -73,7 +73,7 @@
         "spatie/ray": "^1.41.4",
         "squizlabs/php_codesniffer": "^3.13.6",
         "symplify/monorepo-builder": "^10.3.3",
-        "szepeviktor/phpstan-wordpress": "^2.0.1"
+        "szepeviktor/phpstan-wordpress": "^2.0.6"
     },
     "replace": {
         "mantle-framework/assets": "self.version",
