@@ -43,7 +43,7 @@
         "sort-packages": true
     },
     "conflict": {
-        "masterminds/html5": "<2.9"
+        "masterminds/html5": "<2.12"
     },
     "suggest": {
         "mantle-framework/console": "Required to load Mantle Console Commands",

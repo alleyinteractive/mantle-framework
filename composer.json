@@ -103,7 +103,7 @@
         "mantle-framework/view": "self.version"
     },
     "conflict": {
-        "masterminds/html5": "<2.9"
+        "masterminds/html5": "<2.12"
     },
     "suggest": {
         "mantle-framework/testing-dependencies": "For additional packages used with the Mantle testing framework."
