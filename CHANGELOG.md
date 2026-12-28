@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Security
+
+- Raise dependency constraint floors to patched releases within the same major: `league/commonmark` to `^2.12.0`, `nesbot/carbon` to `^3.17.0`, the 2.x range of `laravel/serializable-closure` to `^2.0.16`, and conflict with `masterminds/html5` below 2.12. `laravel/serializable-closure` 1.x is still allowed but has no patched release, so prefer 2.x ([#1112](https://github.com/alleyinteractive/mantle-framework/pull/1112)).
+
 ### Changed
 
 - Allow `voku/portable-ascii` v3 alongside v2. Version 3 changes some transliterations, so `Str::ascii()` and `Str::slug()` can return a different result for some characters (e.g. Ukrainian, Greek or Hindi) once it is installed.
