@@ -456,6 +456,21 @@ class Pending_Request {
 	}
 
 	/**
+	 * Reject URLs that WordPress considers unsafe, such as private IP addresses,
+	 * for the request and any redirects.
+	 *
+	 * Use this when the URL comes from user input.
+	 *
+	 * @see wp_safe_remote_request()
+	 *
+	 * @param bool $reject Whether to reject unsafe URLs.
+	 */
+	public function reject_unsafe_urls( bool $reject = true ): static {
+		$this->options['reject_unsafe_urls'] = $reject;
+		return $this;
+	}
+
+	/**
 	 * Indicate that TLS certificates should not be verified.
 	 */
 	public function without_verifying(): static {
@@ -828,6 +843,10 @@ class Pending_Request {
 
 		if ( ! empty( $this->options['user-agent'] ) ) {
 			$args['user-agent'] = $this->options['user-agent'];
+		}
+
+		if ( isset( $this->options['reject_unsafe_urls'] ) ) {
+			$args['reject_unsafe_urls'] = $this->options['reject_unsafe_urls'];
 		}
 
 		// Ensure the request ID is always included.

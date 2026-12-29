@@ -543,6 +543,36 @@ EOF
 		$this->assertSame( 'Another point!', (string) ( $response->xml( '/slideshow/slide[@type="specific"]/point' )[0] ?? '' ) );
 	}
 
+	public function test_reject_unsafe_urls(): void {
+		$this->fake_request();
+
+		$rejected = [];
+
+		add_filter(
+			'http_request_args',
+			static function ( array $args ) use ( &$rejected ): array {
+				$rejected[] = $args['reject_unsafe_urls'];
+
+				return $args;
+			},
+		);
+
+		$this->http_factory->get( 'https://example.com/' );
+		$this->http_factory->reject_unsafe_urls()->get( 'https://example.com/' );
+		$this->http_factory->reject_unsafe_urls()->reject_unsafe_urls( false )->get( 'https://example.com/' );
+
+		$this->assertSame( [ false, true, false ], $rejected );
+	}
+
+	public function test_reject_unsafe_urls_blocks_private_address(): void {
+		$this->allow_stray_requests();
+
+		$response = $this->http_factory->reject_unsafe_urls()->get( 'http://10.0.0.1/' );
+
+		$this->assertTrue( $response->is_wp_error() );
+		$this->assertSame( 'A valid URL was not provided.', $response->body() );
+	}
+
 	public function test_pool_requests(): void {
 		$this->fake_request( [
 			'https://example.com/async/' => Mock_Http_Response::create()->with_status( 200 ),
