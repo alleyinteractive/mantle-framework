@@ -52,6 +52,11 @@ trait Rsync_Installation {
 	protected ?string $rsync_subdir = '';
 
 	/**
+	 * Whether to install WordPress to a directory specific to the project.
+	 */
+	protected bool $use_project_core_dir = false;
+
+	/**
 	 * Plugin slugs or URLs to ZIP files to install after rsyncing the codebase.
 	 *
 	 * @var array<int, array{0: string, 1: string|null}>
@@ -420,10 +425,101 @@ trait Rsync_Installation {
 	}
 
 	/**
+	 * Install WordPress to a persistent directory that is specific to the project
+	 * instead of the shared temporary directory.
+	 *
+	 * The `WP_CORE_DIR` environment variable takes precedence and CI environments
+	 * continue to use the temporary directory.
+	 *
+	 * @param bool $enable Whether to use a project-specific directory.
+	 */
+	public function with_project_core_dir( bool $enable = true ): static {
+		$this->use_project_core_dir = $enable;
+
+		return $this;
+	}
+
+	/**
 	 * Retrieve the default installation path to rsync to.
 	 */
 	public function get_installation_path(): string {
-		return getenv( 'WP_CORE_DIR' ) ?: sys_get_temp_dir() . '/wordpress';
+		if ( $core_dir = getenv( 'WP_CORE_DIR' ) ) {
+			return $core_dir;
+		}
+
+		if ( $this->use_project_core_dir && ! Utils::is_ci() ) {
+			return $this->get_project_installation_path();
+		}
+
+		return sys_get_temp_dir() . '/wordpress';
+	}
+
+	/**
+	 * Retrieve the installation path that is specific to the project.
+	 *
+	 * Named after the folder that contains the content directory, or the project
+	 * itself when it isn't inside of one. Includes a hash of the path to keep
+	 * checkouts with the same name separate.
+	 */
+	protected function get_project_installation_path(): string {
+		$content_directory = preg_quote( Utils::content_directory_name(), '#' );
+
+		$root = rtrim( $this->rsync_from ?? Utils::cwd(), '/' );
+		$root = (string) preg_replace( "#(?<=.)/{$content_directory}(/.*)?$#", '', $root );
+
+		$name = (string) preg_replace( '/[^A-Za-z0-9._-]+/', '-', basename( $root ) );
+
+		$cache = getenv( 'XDG_CACHE_HOME' ) ?: ( getenv( 'HOME' ) ?: sys_get_temp_dir() ) . '/.cache';
+
+		return sprintf( '%s/mantle/%s-%s', rtrim( $cache, '/' ), $name, substr( md5( $root ), 0, 8 ) );
+	}
+
+	/**
+	 * Check if there is a WordPress installation that can be used.
+	 *
+	 * Operating systems clear old files out of the temporary directory one at a
+	 * time, which can leave a partial installation behind. The directories that
+	 * Mantle picks are removed to be installed again. A custom `WP_CORE_DIR` is
+	 * never removed.
+	 *
+	 * @param string $path Path to the WordPress installation.
+	 */
+	protected function has_usable_installation( string $path ): bool {
+		$missing = Utils::missing_installation_files( $path, Utils::env_bool( 'MANTLE_USE_SQLITE', false ) );
+
+		if ( empty( $missing ) ) {
+			return true;
+		}
+
+		if ( ! is_dir( $path ) ) {
+			return false;
+		}
+
+		$message = "The WordPress installation at <em>{$path}</em> is missing or has the wrong version of: " . implode( ', ', $missing ) . '.';
+
+		if ( getenv( 'WP_CORE_DIR' ) || Utils::is_ci() ) {
+			if ( in_array( 'wp-load.php', $missing, true ) ) {
+				return false;
+			}
+
+			Utils::error( "{$message} Delete the directory to have it installed again.", 'Install Rsync' );
+
+			return true;
+		}
+
+		Utils::info( "{$message} Installing it again...", 'Install Rsync' );
+
+		$retval = -1;
+
+		Utils::command( 'rm -rf ' . escapeshellarg( $path ), $retval );
+
+		if ( 0 !== $retval ) {
+			Utils::error( "Unable to remove the incomplete WordPress installation at <em>{$path}</em>", 'Install Rsync' );
+
+			exit( 1 );
+		}
+
+		return false;
 	}
 
 	/**
@@ -470,7 +566,7 @@ trait Rsync_Installation {
 		defined( 'ABSPATH' ) || define( 'ABSPATH', ensure_trailingslash( $base_install_path ) );
 
 		// Install WordPress at the base installation if it doesn't exist yet.
-		if ( ! is_dir( $base_install_path ) || ! is_file( "{$base_install_path}/wp-load.php" ) ) {
+		if ( ! $this->has_usable_installation( $base_install_path ) ) {
 			Utils::info(
 				"Installing WordPress at <em>{$base_install_path}</em> ...",
 				'Install Rsync'
