@@ -5,6 +5,7 @@ use Carbon\Carbon;
 use Mantle\Contracts\Exceptions\Handler as ExceptionHandler;
 use Mantle\Contracts\Queue\Can_Queue;
 use Mantle\Contracts\Queue\Job;
+use Mantle\Queue\Admin\Queue_Job_Admin_Page;
 use Mantle\Queue\Attributes\RetryBackoff;
 use Mantle\Queue\Attributes\Timeout;
 use Mantle\Queue\Attributes\Tries;
@@ -59,6 +60,41 @@ class DatabaseQueueTest extends FrameworkTestCase {
 		// Ensure that the queued job post was deleted.
 		$this->assertDatabaseDoesNotHave( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::PENDING->value ] );
 		$this->assertDatabaseHas( 'mantle_queue', [ 'queue' => 'default', 'status' => Status::COMPLETED->value ] );
+	}
+
+	public function test_admin_escapes_job_arguments_and_log(): void {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+
+		$this->acting_as( 'administrator' );
+		set_current_screen( 'tools_page_mantle-queue' );
+
+		Job_With_Markup::dispatch( '<img src=x onerror=alert(1)>' );
+
+		$this->dispatch_queue();
+
+		$record = Database_Job_Record::query()->where( 'status', Status::FAILED->value )->first();
+
+		$this->assertInstanceOf( Database_Job_Record::class, $record );
+
+		ob_start();
+		( new Queue_Job_Admin_Page() )->render();
+		$table = (string) ob_get_clean();
+
+		$_GET['job'] = $record->id;
+
+		ob_start();
+		( new Queue_Job_Admin_Page() )->render();
+		$single = (string) ob_get_clean();
+
+		unset( $_GET['job'] );
+		set_current_screen( 'front' );
+
+		$this->assertStringNotContainsString( '<img', $table );
+		$this->assertSame( 1, substr_count( $table, '&lt;img src=x' ) );
+
+		// Once in the arguments and once in the exception message in the log.
+		$this->assertStringNotContainsString( '<img', $single );
+		$this->assertSame( 2, substr_count( $single, '&lt;img src=x' ) );
 	}
 
 	public function test_reclaims_expired_running_job(): void {
@@ -714,5 +750,15 @@ class Job_With_An_Exceptionally_Long_Class_Name_For_Testing_The_Type_Column exte
 class Job_With_Throwing_Failed_Handler extends Job_To_Fail {
 	public function failed(): void {
 		throw new RuntimeException( 'The failure handler broke.' );
+	}
+}
+
+class Job_With_Markup implements Job, Can_Queue {
+	use Queueable, Dispatchable;
+
+	public function __construct( public string $value ) {}
+
+	public function handle(): void {
+		throw new RuntimeException( $this->value );
 	}
 }
