@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Security
+
+- An invalid `.env` file no longer shows the parse error, which can include the value of a secret, to site visitors. The request now ends with a generic message and a 500 status, and the detail is sent to the PHP error log. Reported by Ugur Celik (ucsurf).
+
 ### Added
 
 - `Mantle\Support\Reflector` can now read built attribute instances, cached per class: `class_attribute()` / `class_attributes()` walk parent classes (child first) and `method_attribute()` / `method_attributes()` read a method as the class resolves it. Subclasses of the attribute match, and the return type is generic for PHPStan.
