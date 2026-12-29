@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Testing: keep the default permalink structure after installing WordPress, so post types and taxonomies registered on `init` get their pretty-permalink rewrites without setting `permalink_structure` in the bootstrap. `get_option( 'permalink_structure' )` is now the default structure when `init` fires, so a `with_option( 'permalink_structure', … )` workaround for the default can be removed. This matches WordPress core's tests ([#1091](https://github.com/alleyinteractive/mantle-framework/issues/1091)).
+- Testing: flush every output buffer left open during a request, as WordPress does at shutdown. The `wp_template_enhancement_output_buffer` filter now applies to test responses, and tests are no longer marked risky for the unclosed buffer ([#1088](https://github.com/alleyinteractive/mantle-framework/issues/1088)).
 
 ## v1.25.0
 
