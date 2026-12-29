@@ -26,6 +26,19 @@ class UserObjectTest extends FrameworkTestCase {
 		}
 	}
 
+	public function test_sensitive_attributes_are_hidden(): void {
+		$user = User::find( static::factory()->user->create_and_get() );
+
+		$this->assertInstanceOf( User::class, $user );
+
+		$array = $user->to_array();
+
+		$this->assertArrayNotHasKey( 'user_pass', $array );
+		$this->assertArrayNotHasKey( 'user_activation_key', $array );
+		$this->assertArrayHasKey( 'display_name', $array );
+		$this->assertNotEmpty( $user->get( 'user_pass' ) );
+	}
+
 	public function test_find_user(): void {
 		$user_id = $this->get_random_user_id();
 		$object = User::find_or_fail( $user_id );

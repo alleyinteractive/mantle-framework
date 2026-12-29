@@ -45,6 +45,16 @@ class User extends Model implements Contracts\Database\Core_Object, Contracts\Da
 	];
 
 	/**
+	 * The attributes that should be hidden for serialization.
+	 *
+	 * @var string[]
+	 */
+	protected $hidden = [
+		'user_activation_key',
+		'user_pass',
+	];
+
+	/**
 	 * Object type for the model.
 	 *
 	 * @var string

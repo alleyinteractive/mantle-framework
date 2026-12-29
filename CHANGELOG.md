@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The `User` model no longer includes `user_pass` and `user_activation_key` when it is converted to an array or JSON. Call `make_visible()` to include them. Reported by Ugur Celik (ucsurf).
 - Allow `voku/portable-ascii` v3 alongside v2. Version 3 changes some transliterations, so `Str::ascii()` and `Str::slug()` can return a different result for some characters (e.g. Ukrainian, Greek or Hindi) once it is installed.
 
 ### Fixed
