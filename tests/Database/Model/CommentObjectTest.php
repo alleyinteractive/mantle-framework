@@ -5,6 +5,27 @@ use Mantle\Database\Model\Comment;
 use Mantle\Testing\FrameworkTestCase;
 
 class CommentObjectTest extends FrameworkTestCase {
+	public function test_sensitive_attributes_are_hidden(): void {
+		$comment = Comment::find(
+			static::factory()->comment->create_and_get(
+				[
+					'comment_author_email' => 'author@example.com',
+					'comment_author_IP'    => '192.0.2.1',
+				]
+			)
+		);
+
+		$this->assertInstanceOf( Comment::class, $comment );
+
+		$array = $comment->to_array();
+
+		$this->assertArrayNotHasKey( 'comment_author_email', $array );
+		$this->assertArrayNotHasKey( 'comment_author_IP', $array );
+		$this->assertArrayHasKey( 'comment_content', $array );
+		$this->assertSame( 'author@example.com', $comment->get( 'comment_author_email' ) );
+		$this->assertTrue( $comment->is_guarded( 'comment_ID' ) );
+	}
+
 	public function test_comment_object(): void {
 		$comment = static::factory()->comment->create_and_get();
 		$object  = Comment::find_or_fail( $comment );

@@ -10,6 +10,7 @@ namespace Mantle\Database\Model;
 use Mantle\Contracts;
 use Mantle\Database\Attributes\Alias;
 use Mantle\Database\Attributes\Guarded;
+use Mantle\Database\Attributes\Hidden;
 use Mantle\Database\Attributes\ObjectName;
 use Mantle\Support\Helpers;
 
@@ -22,6 +23,7 @@ use Mantle\Support\Helpers;
  */
 #[ObjectName( 'user' )]
 #[Guarded( [ 'ID' ] )]
+#[Hidden( [ 'user_activation_key', 'user_email', 'user_pass' ] )]
 #[Alias( 'email', 'user_email' )]
 #[Alias( 'id', 'ID' )]
 #[Alias( 'name', 'display_name' )]
