@@ -6,7 +6,7 @@ use Mantle\Testing\Utils;
 use PHPUnit\Framework\TestCase;
 
 class InstallationPathTest extends TestCase {
-	private const array ENV = [ 'WP_CORE_DIR', 'XDG_CACHE_HOME', 'HOME' ];
+	private const array ENV = [ 'WP_CORE_DIR', 'XDG_CACHE_HOME', 'HOME', 'MANTLE_USE_SQLITE' ];
 
 	private const array CI = [ 'CI', 'GITHUB_ENV', 'GITHUB_REPOSITORY_OWNER', 'GITHUB_WORKFLOW', 'GITHUB_EVENT_NAME' ];
 
@@ -33,6 +33,7 @@ class InstallationPathTest extends TestCase {
 
 		putenv( 'WP_CORE_DIR' );
 		putenv( 'XDG_CACHE_HOME=/cache' );
+		putenv( 'MANTLE_USE_SQLITE=0' );
 
 		$this->directory = sys_get_temp_dir() . '/mantle-installation-path-' . uniqid();
 
@@ -121,15 +122,58 @@ class InstallationPathTest extends TestCase {
 		$this->assertSame( [], Utils::missing_installation_files( $this->directory, true ) );
 	}
 
+	public function test_complete_installation_is_kept(): void {
+		$this->create_installation();
+
+		$this->assertTrue( $this->manager()->is_usable( $this->directory ) );
+		$this->assertFileExists( "{$this->directory}/wp-load.php" );
+	}
+
+	public function test_incomplete_installation_is_removed(): void {
+		touch( "{$this->directory}/wp-load.php" );
+
+		$this->assertFalse( $this->manager()->is_usable( $this->directory ) );
+		$this->assertDirectoryDoesNotExist( $this->directory );
+	}
+
+	public function test_incomplete_custom_core_dir_is_never_removed(): void {
+		putenv( "WP_CORE_DIR={$this->directory}" );
+		touch( "{$this->directory}/wp-load.php" );
+
+		$this->assertTrue( $this->manager()->is_usable( $this->directory ) );
+		$this->assertFileExists( "{$this->directory}/wp-load.php" );
+	}
+
+	public function test_custom_core_dir_without_wordpress_is_installed_into_without_being_removed(): void {
+		putenv( "WP_CORE_DIR={$this->directory}" );
+
+		$this->assertFalse( $this->manager()->is_usable( $this->directory ) );
+		$this->assertDirectoryExists( "{$this->directory}/wp-content" );
+	}
+
+	public function test_incomplete_installation_is_not_removed_in_ci(): void {
+		$_SERVER['CI'] = 'true';
+		touch( "{$this->directory}/wp-load.php" );
+
+		$this->assertTrue( $this->manager()->is_usable( $this->directory ) );
+		$this->assertFileExists( "{$this->directory}/wp-load.php" );
+	}
+
 	private function create_installation(): void {
 		foreach ( [ 'wp-load.php', 'wp-settings.php', 'wp-tests-config.php' ] as $file ) {
 			touch( "{$this->directory}/{$file}" );
 		}
 	}
 
-	private function manager(): Installation_Manager {
-		return new class() extends Installation_Manager {
-			public function __construct() {}
-		};
+	private function manager(): Testable_Installation_Manager {
+		return new Testable_Installation_Manager();
+	}
+}
+
+class Testable_Installation_Manager extends Installation_Manager {
+	public function __construct() {}
+
+	public function is_usable( string $path ): bool {
+		return $this->has_usable_installation( $path );
 	}
 }
