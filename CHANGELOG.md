@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The `Comment` model now applies its class attributes, such as `#[Guarded]`; its constructor previously skipped them.
 - Testing: `#[Acting_As_Super_Admin]` tests are skipped on single site with PHPUnit before 12.5.40, instead of erroring ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).
 - A taxonomy model's object types can name a registrable model class again; it previously called a `get_registration_name()` method that no longer exists ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
 - A discovered listener method with more than one `#[Action]` attribute is now registered for each of them instead of only the last ([#1049](https://github.com/alleyinteractive/mantle-framework/pull/1049)).
@@ -29,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** the `User` model no longer includes `user_pass`, `user_activation_key` and `user_email`, and the `Comment` model no longer includes `comment_author_email` and `comment_author_IP`, when converted to an array or JSON. Call `make_visible()` to include them. Reported by Ugur Celik (ucsurf).
 - Testing: The installer prints one summary line, such as `WordPress 7.1.5 · single site · 2 active plugins`. Progress details print only in debug mode or when an install script fails ([#1035](https://github.com/alleyinteractive/mantle-framework/issues/1035)).
 - `Mantle\Contracts\Database\Registrable` no longer requires `get_registration_args()`, since a registrable model can be configured entirely with `#[PostType]` or `#[Taxonomy]` ([#1055](https://github.com/alleyinteractive/mantle-framework/pull/1055)).
 - **Breaking: requires PHPUnit 12.5.23+ or 13.1.7+.** The framework, `mantle-framework/testkit`, and `mantle-framework/testing-dependencies` now require `phpunit/phpunit: ^12.5.23 || ^13.1.7`. PHPUnit 10 and 11 are no longer supported ([#737](https://github.com/alleyinteractive/mantle-framework/issues/737)).

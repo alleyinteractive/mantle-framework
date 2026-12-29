@@ -10,6 +10,7 @@ namespace Mantle\Database\Model;
 use Mantle\Contracts;
 use Mantle\Database\Attributes\Alias;
 use Mantle\Database\Attributes\Guarded;
+use Mantle\Database\Attributes\Hidden;
 use Mantle\Support\Helpers;
 
 /**
@@ -20,6 +21,7 @@ use Mantle\Support\Helpers;
  * @method static \Mantle\Database\Factory\Comment_Factory<static, \WP_Comment, static> factory( array<mixed>|callable|null $state = null )
  */
 #[Guarded( [ 'comment_ID' ] )]
+#[Hidden( [ 'comment_author_email', 'comment_author_IP' ] )]
 #[Alias( 'description', 'comment_content' )]
 #[Alias( 'id', 'comment_ID' )]
 #[Alias( 'name', 'comment_author' )]
@@ -34,6 +36,8 @@ class Comment extends Model implements Contracts\Database\Core_Object, Contracts
 	 * @param mixed $object Model object.
 	 */
 	public function __construct( $object = [] ) {
+		parent::__construct();
+
 		$this->attributes = (array) $object;
 	}
 
