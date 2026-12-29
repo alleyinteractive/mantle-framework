@@ -34,11 +34,14 @@ trait Loads_Environment_Variables {
 				exit( 1 );
 			}
 
-			// Because this runs so early, the configuration hasn't been loaded and we
-			// can't have a fancy error message.
-			esc_html_e( 'The Mantle environment file is invalid!', 'mantle' );
-			echo esc_html( PHP_EOL . $e->getMessage() );
-			exit( 1 );
+			// The parser error can include the value of a secret, so it is only logged.
+			error_log( 'The Mantle environment file is invalid! ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+
+			wp_die(
+				esc_html__( 'The Mantle environment file is invalid!', 'mantle' ),
+				'',
+				[ 'response' => 500 ],
+			);
 		}
 	}
 

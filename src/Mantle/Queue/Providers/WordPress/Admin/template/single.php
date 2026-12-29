@@ -100,7 +100,7 @@ $log = is_array( $log ) ? $log : [];
 			</p>
 			<h3><?php esc_html_e( 'Arguments', 'mantle' ); ?></h3>
 			<code>
-				<?php echo wp_json_encode( is_object( $worker_job->get_job() ) ? get_object_vars( $worker_job->get_job() ) : '' ); ?>
+				<?php echo esc_html( (string) wp_json_encode( is_object( $worker_job->get_job() ) ? get_object_vars( $worker_job->get_job() ) : '' ) ); ?>
 			</code>
 			<h3><?php esc_html_e( 'Queue', 'mantle' ); ?></h3>
 			<p>
@@ -141,7 +141,7 @@ $log = is_array( $log ) ? $log : [];
 						</p>
 
 						<?php if ( ! empty( $entry['payload'] ) ) : ?>
-							<pre><?php echo wp_json_encode( $entry['payload'], JSON_PRETTY_PRINT ); ?></pre>
+							<pre><?php echo esc_html( (string) wp_json_encode( $entry['payload'], JSON_PRETTY_PRINT ) ); ?></pre>
 						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
