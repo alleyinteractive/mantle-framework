@@ -37,4 +37,28 @@ define( 'MANTLE_PHPUNIT_TEMPLATE_PATH', __DIR__ . '/template-parts' );
 		'co-authors-plus/co-authors-plus.php',
 	] )
 	->without_local_object_cache()
+	// Register a post type and taxonomy on 'init', as a theme or plugin would,
+	// to test that the installation leaves the default permalink structure in
+	// place for their rewrite rules.
+	->init(
+		static function (): void {
+			register_post_type(
+				'mantle_init_type',
+				[
+					'public'      => true,
+					'has_archive' => true,
+					'rewrite'     => [ 'slug' => 'mantle-init-type' ],
+				],
+			);
+
+			register_taxonomy(
+				'mantle_init_tax',
+				'mantle_init_type',
+				[
+					'public'  => true,
+					'rewrite' => [ 'slug' => 'mantle-init-tax' ],
+				],
+			);
+		},
+	)
 	->install();
