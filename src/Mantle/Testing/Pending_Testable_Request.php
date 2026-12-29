@@ -387,7 +387,7 @@ class Pending_Testable_Request {
 				// Prevent an exception from being thrown.
 				$response_status  = $e->status;
 				$redirected       = true;
-				$response_content = ob_get_clean();
+				$response_content = $this->get_buffered_output( $ob_level );
 
 				if ( $e instanceof WP_Redirect_Exception ) {
 					$response_headers['Location'] = $e->location;
@@ -410,7 +410,9 @@ class Pending_Testable_Request {
 
 			if ( $this->rest_api_response ) {
 				// Use the response from the REST API server.
-				ob_end_clean();
+				while ( ob_get_level() > $ob_level ) {
+					ob_end_clean();
+				}
 
 				$response_content = $this->rest_api_response['body'];
 				$response_headers = array_merge( (array) $response_headers, $this->rest_api_response['headers'] );
@@ -442,7 +444,7 @@ class Pending_Testable_Request {
 					throw $e;
 				}
 
-				$response_content = ob_get_clean();
+				$response_content = $this->get_buffered_output( $ob_level );
 			}
 
 			$this->remove_request_interceptors( $intercept_status, $intercept_headers, $intercept_redirect );
@@ -695,6 +697,23 @@ class Pending_Testable_Request {
 		remove_filter( 'wp_redirect', $intercept_redirect, 9999 );
 		remove_filter( 'exit_on_http_head', '__return_false', 9999 );
 		remove_filter( 'wp_using_themes', '__return_true', 9999 );
+	}
+
+	/**
+	 * Close the output buffers opened during the request and get their contents.
+	 *
+	 * Nested buffers are flushed, as {@see wp_ob_end_flush_all()} does at
+	 * shutdown. Cleaning them would skip their callbacks, such as the one that
+	 * applies the `wp_template_enhancement_output_buffer` filter.
+	 *
+	 * @param int $ob_level Output buffer level before the request's buffer was opened.
+	 */
+	protected function get_buffered_output( int $ob_level ): string|false {
+		while ( ob_get_level() > $ob_level + 1 ) {
+			ob_end_flush();
+		}
+
+		return ob_get_clean();
 	}
 
 	/**
