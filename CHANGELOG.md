@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `reject_unsafe_urls()` to the HTTP client to refuse unsafe URLs, such as private IP addresses, for a request and its redirects. Use it when a URL comes from user input.
 - Testing: add `with_project_core_dir()` to the installation manager to install WordPress to a persistent directory for each project (`~/.cache/mantle/<project>-<hash>`) instead of sharing the temporary directory. `WP_CORE_DIR` takes precedence and CI continues to use the temporary directory.
 
 ### Changed

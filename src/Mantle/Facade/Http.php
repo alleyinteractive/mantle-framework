@@ -43,6 +43,7 @@ use Mantle\Http_Client\Factory;
  * @method static \Mantle\Http_Client\Pending_Request with_cookie(\WP_Http_Cookie $cookie)
  * @method static \Mantle\Http_Client\Pending_Request without_redirecting()
  * @method static \Mantle\Http_Client\Pending_Request with_redirecting(int $times = 5)
+ * @method static \Mantle\Http_Client\Pending_Request reject_unsafe_urls(bool $reject = true)
  * @method static \Mantle\Http_Client\Pending_Request without_verifying()
  * @method static \Mantle\Http_Client\Pending_Request timeout(int $seconds)
  * @method static \Mantle\Http_Client\Pending_Request middleware(callable $middleware)
