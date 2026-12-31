@@ -196,7 +196,7 @@ trait Query_Bindings {
 			$value = array_values( $value );
 
 			if ( empty( $value ) ) {
-				return " {$boolean} {$table}.{$column} {$operator} ()";
+				return 'NOT IN' === $operator ? " {$boolean} 1 = 1" : " {$boolean} 1 = 0";
 			}
 
 			$placeholders = collect( $value )

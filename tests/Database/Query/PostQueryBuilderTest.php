@@ -527,6 +527,21 @@ class PostQueryBuilderTest extends FrameworkTestCase {
 		$this->assertSame( $result->id(), $post_id );
 	}
 
+	public function test_where_raw_empty_list(): void {
+		global $wpdb;
+
+		$post_id = static::get_random_post_id();
+
+		$this->assertCount( 0, Testable_Post::query()->where( 'id', $post_id )->where_raw( 'ID', 'IN', [] )->get() );
+		$this->assertSame( '', $wpdb->last_error );
+
+		$this->assertCount( 1, Testable_Post::query()->where( 'id', $post_id )->where_raw( 'ID', 'NOT IN', [] )->get() );
+		$this->assertSame( '', $wpdb->last_error );
+
+		$this->assertCount( 0, Testable_Post::query()->where( 'id', $post_id )->where_raw( 'ID', '=', [] )->get() );
+		$this->assertSame( '', $wpdb->last_error );
+	}
+
 	public function test_where_raw_like(): void {
 		$post_id = static::get_random_post_id();
 
