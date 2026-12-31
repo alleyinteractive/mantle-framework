@@ -142,6 +142,39 @@ class ApplicationTest extends \Mockery\Adapter\Phpunit\MockeryTestCase {
 		$app->environment_file( 'fake-file' );
 		$app->load_environment_variables();
 	}
+
+	public function test_invalid_env_file_does_not_expose_contents(): void {
+		$log          = tempnam( sys_get_temp_dir(), 'mantle-env' );
+		$previous_log = ini_set( 'error_log', $log );
+		$die_args     = [];
+		$die          = static function ( $message, $title, $args ) use ( &$die_args ): never {
+			$die_args = [ $message, $args['response'] ];
+
+			throw new \RuntimeException( 'wp_die' );
+		};
+		$die_handler  = static fn () => $die;
+
+		add_filter( 'wp_die_handler', $die_handler, PHP_INT_MAX );
+
+		$app = new Application();
+		$app->environment_path( __DIR__ . '/../fixtures/config' );
+		$app->environment_file( 'invalid-env-file' );
+
+		$this->expectOutputString( '' );
+
+		try {
+			$app->load_environment_variables();
+			$this->fail( 'Expected wp_die() to be called.' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'wp_die', $e->getMessage() );
+			$this->assertSame( [ 'The Mantle environment file is invalid!', 500 ], $die_args );
+			$this->assertStringContainsString( 'example-secret', (string) file_get_contents( $log ) );
+		} finally {
+			remove_filter( 'wp_die_handler', $die_handler, PHP_INT_MAX );
+			ini_set( 'error_log', (string) $previous_log );
+			unlink( $log );
+		}
+	}
 }
 
 

@@ -6,6 +6,7 @@ use Mantle\Contracts\Queue\Job;
 use Mantle\Database\Model\Model_Exception;
 use Mantle\Queue\Dispatchable;
 use Mantle\Queue\Events\Job_Failed;
+use Mantle\Queue\Providers\WordPress\Admin\Queue_Job_Admin_Page;
 use Mantle\Queue\Providers\WordPress\Meta_Key;
 use Mantle\Queue\Providers\WordPress\Post_Status;
 use Mantle\Queue\Providers\WordPress\Provider;
@@ -334,6 +335,41 @@ class WordPressCronQueueTest extends FrameworkTestCase {
 		$this->dispatch_queue();
 	}
 
+	public function test_admin_escapes_job_arguments_and_log(): void {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+
+		$this->acting_as( 'administrator' );
+		set_current_screen( 'tools_page_mantle-queue' );
+
+		Job_With_Markup::dispatch( '<img src=x onerror=alert(1)>' );
+
+		$this->dispatch_queue();
+
+		$record = Queue_Record::query()->where( 'post_status', Post_Status::FAILED->value )->first();
+
+		$this->assertInstanceOf( Queue_Record::class, $record );
+
+		ob_start();
+		( new Queue_Job_Admin_Page() )->render();
+		$table = (string) ob_get_clean();
+
+		$_GET['job'] = $record->id;
+
+		ob_start();
+		( new Queue_Job_Admin_Page() )->render();
+		$single = (string) ob_get_clean();
+
+		unset( $_GET['job'] );
+		set_current_screen( 'front' );
+
+		$this->assertStringNotContainsString( '<img', $table );
+		$this->assertSame( 1, substr_count( $table, '&lt;img src=x' ) );
+
+		// Once in the arguments and once in the exception message in the log.
+		$this->assertStringNotContainsString( '<img', $single );
+		$this->assertSame( 2, substr_count( $single, '&lt;img src=x' ) );
+	}
+
 	public function test_retry_failed_job(): void {
 		$_SERVER['__failed_run'] = 0;
 
@@ -484,5 +520,15 @@ class Slashed_Job implements Job, Can_Queue {
 
 	public function handle(): void {
 		$_SERVER['__slashed_job'] = $this->value;
+	}
+}
+
+class Job_With_Markup implements Job, Can_Queue {
+	use Queueable, Dispatchable;
+
+	public function __construct( public string $value ) {}
+
+	public function handle(): void {
+		throw new RuntimeException( $this->value );
 	}
 }

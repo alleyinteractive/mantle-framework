@@ -259,7 +259,7 @@ class Queue_Jobs_Table extends WP_List_Table {
 	 * @param array $item The current item.
 	 */
 	public function column_arguments( $item ): void {
-		echo '<code>' . wp_json_encode( $item['arguments'] ) . '</code>';
+		echo '<code>' . esc_html( (string) wp_json_encode( $item['arguments'] ) ) . '</code>';
 	}
 
 	/**

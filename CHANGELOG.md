@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Security
+
+- Escape job arguments and log entries in the queue admin screens, so markup in a job's data or exception message can't run in an administrator's browser. Reported by Ugur Celik (ucsurf).
+- An invalid `.env` file no longer shows the parse error, which can include the value of a secret, to site visitors. The request now ends with a generic message and a 500 status, and the detail is sent to the PHP error log. Reported by Ugur Celik (ucsurf).
+
 ### Added
 
 - Testing: add `with_project_core_dir()` to the installation manager to install WordPress to a persistent directory for each project (`~/.cache/mantle/<project>-<hash>`) instead of sharing the temporary directory. `WP_CORE_DIR` takes precedence and CI continues to use the temporary directory.
